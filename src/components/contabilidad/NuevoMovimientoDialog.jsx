@@ -3,7 +3,7 @@ import { X, Plus } from "lucide-react";
 import { api } from "@/api/client";
 import { useAuth } from "@/components/auth/AuthContext";
 
-const CATEGORIAS = ["cuota", "compra", "subvencion", "evento", "deuda", "cerveza", "loteria", "ticket", "otros"];
+const CATEGORIAS = ["cuota", "compra", "donacion", "subvencion", "evento", "deuda", "cerveza", "loteria", "ticket", "otros"];
 
 export default function NuevoMovimientoDialog({ open, onClose, onSaved }) {
   const { sesion } = useAuth();

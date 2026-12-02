@@ -19,16 +19,16 @@ Como ejemplo de una entidad ya terminada, mira el paquete [`appconfig`](../appco
 
 ## Archivos que tienes que crear (en esta carpeta)
 
-- [ ] Migración `V<n>__create_supplier_debt.sql` (en `src/main/resources/db/migration/`)
-- [ ] `SupplierDebt.java`: la entidad (la tabla en Java)
-- [ ] `SupplierDebtRepository.java`: acceso a la base de datos
-- [ ] `SupplierDebtRequest.java`: lo que llega del frontend al **crear**
-- [ ] `SupplierDebtPatch.java`: lo que llega del frontend al **modificar**
-- [ ] `SupplierDebtResponse.java`: lo que se devuelve al frontend
-- [ ] `SupplierDebtService.java`: la lógica (con `@Service` y `@Transactional`)
-- [ ] `SupplierDebtController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/DeudaProveedor")`)
-- [ ] `SupplierDebtControllerTest.java` en `src/test/java/com/penaelchole/backend/supplierdebt/`
-- [ ] Marcar la casilla de `DeudaProveedor` en `ROADMAP.md`
+- [x] Migración `V<n>__create_supplier_debt.sql` (en `src/main/resources/db/migration/`)
+- [x] `SupplierDebt.java`: la entidad (la tabla en Java)
+- [x] `SupplierDebtRepository.java`: acceso a la base de datos
+- [x] `SupplierDebtRequest.java`: lo que llega del frontend al **crear**
+- [x] ~~`SupplierDebtPatch.java`~~ (ya no hace falta: PATCH genérico con `PatchApplier`): lo que llega del frontend al **modificar**
+- [x] `SupplierDebtResponse.java`: lo que se devuelve al frontend
+- [x] `SupplierDebtService.java`: la lógica (con `@Service` y `@Transactional`)
+- [x] `SupplierDebtController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/DeudaProveedor")`)
+- [x] `SupplierDebtControllerTest.java` en `src/test/java/com/penaelchole/backend/supplierdebt/`
+- [x] Marcar la casilla de `DeudaProveedor` en `ROADMAP.md`
 
 ## Campos
 
@@ -67,11 +67,11 @@ Archivos del frontend que usan `DeudaProveedor`:
 
 ## Tests mínimos
 
-- [ ] Sin token → `401`.
-- [ ] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
-- [ ] `GET` por id → `200`; con un id que no existe → `404`.
-- [ ] Ordenar con `sort=-created_date` devuelve el orden correcto.
-- [ ] Ordenar con `sort=-fecha` devuelve el orden correcto.
-- [ ] `PATCH` de un campo → `200` y el cambio **se ha guardado** (haz un `GET` después, o mira el repositorio).
-- [ ] `PATCH` sin un campo → ese campo no cambia.
-- [ ] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.
+- [x] Sin token → `401`.
+- [x] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
+- [x] `GET` por id → `200`; con un id que no existe → `404`.
+- [x] Ordenar con `sort=-created_date` devuelve el orden correcto.
+- [x] Ordenar con `sort=-fecha` devuelve el orden correcto.
+- [x] `PATCH` de un campo → `200` y el cambio **se ha guardado** (haz un `GET` después, o mira el repositorio).
+- [x] `PATCH` sin un campo → ese campo no cambia.
+- [x] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.

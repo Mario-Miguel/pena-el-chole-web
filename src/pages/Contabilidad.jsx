@@ -22,6 +22,10 @@ function Contabilidad() {
   const [loading, setLoading] = useState(true);
   const [movimientos, setMovimientos] = useState([]);
   const [balances, setBalances] = useState([]);
+  // Deudas con proveedores sin pagar: no restan del total, se enseñan aparte
+  const [pendienteProveedores, setPendienteProveedores] = useState({ total: 0, cantidad: 0 });
+  // Presupuestos: solo para comparar, no se suman (serían gastos contados dos veces)
+  const [presupuestos, setPresupuestos] = useState([]);
   const [showNuevo, setShowNuevo] = useState(false);
 
   const cargar = useCallback(async () => {
@@ -30,7 +34,7 @@ function Contabilidad() {
       // Cargar todas las fuentes en paralelo
       const [
         movCaja, tickets, cuotas, integrantes, consumosCerveza, cervezasPago,
-        pagosRegistrados, lotesCerveza, deudasProveedor, loteria, talonarios
+        pagosRegistrados, lotesCerveza, deudasProveedor, loteria, talonarios, proveedores, listaPresupuestos
       ] = await Promise.all([
         api.entities.MovimientoCaja.list("-fecha", 500),
         api.entities.TicketFactura.list("-created_date", 200),
@@ -40,10 +44,13 @@ function Contabilidad() {
         api.entities.CervezaPago.list("-fecha", 500),
         api.entities.PagoRegistrado.list("-created_date", 500),
         api.entities.LoteCerveza.list("-fecha", 200),
-        api.entities.DeudaProveedor.list("-fecha", 200),
+        api.entities.DeudaProveedor.list("-created_date", 200),
         api.entities.Loteria.list("-created_date", 50),
         api.entities.TalonarioLoteria.list("-created_date", 500),
+        api.entities.Proveedor.list("nombre"),
+        api.entities.Presupuesto.list("-anio"),
       ]);
+      const nombreProveedor = Object.fromEntries((proveedores || []).map(p => [p.id, p.nombre]));
 
       const movs = [];
       const userMap = {}; // nombre → { debe, haber, detalle }
@@ -181,12 +188,22 @@ function Contabilidad() {
         });
       });
 
-      // 7. Deudas con proveedores → gastos (pendientes)
+      // 7. Deudas con proveedores: solo las pagadas son dinero que ha salido.
+      //    Las pendientes se cuentan aparte (pendienteProveedores).
+      let pendienteTotal = 0;
+      let pendienteCantidad = 0;
       (deudasProveedor || []).forEach(d => {
         const importe = parseFloat(d.importe) || 0;
         if (importe <= 0) return;
+        if (!d.pagado) {
+          pendienteTotal += importe;
+          pendienteCantidad += 1;
+          return;
+        }
         movs.push({
-          fecha: d.fecha_vencimiento || d.created_date, concepto: `Deuda: ${d.proveedor} - ${d.concepto || ""}`,
+          // Sin fecha de pago: se usa cuándo se marcó como pagada
+          fecha: d.updated_date || d.created_date,
+          concepto: `Pago a proveedor: ${nombreProveedor[d.proveedor_id] || "Proveedor eliminado"}${d.concepto ? ` - ${d.concepto}` : ""}`,
           categoria: "deuda", tipo: "gasto", cantidad: importe,
           fuente: "deuda",
         });
@@ -214,6 +231,8 @@ function Contabilidad() {
 
       setMovimientos(movs);
       setBalances(Object.values(userMap));
+      setPendienteProveedores({ total: pendienteTotal, cantidad: pendienteCantidad });
+      setPresupuestos(listaPresupuestos || []);
     } catch (e) {
       console.error("Error cargando contabilidad:", e);
     } finally {
@@ -279,7 +298,10 @@ function Contabilidad() {
           </div>
         ) : (
           <>
-            {tab === "resumen" && <ResumenGeneral movimientos={movimientos} />}
+            {tab === "resumen" && (
+              <ResumenGeneral movimientos={movimientos} pendienteProveedores={pendienteProveedores}
+                presupuestos={presupuestos} />
+            )}
             {tab === "movimientos" && <MovimientosConsolidados movimientos={movimientos} />}
             {tab === "usuarios" && <BalanceUsuarios balances={balances} />}
           </>

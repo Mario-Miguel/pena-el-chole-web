@@ -1,17 +1,18 @@
 import React, { useState, useMemo } from "react";
 import { Search, TrendingUp, TrendingDown, Filter } from "lucide-react";
+import { etiquetaCategoria } from "@/lib/finanzas";
 
 function fmt(v) {
   const n = parseFloat(v) || 0;
   return n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
 
-const CATEGORIAS = ["todas", "cuota", "compra", "subvencion", "evento", "deuda", "cerveza", "loteria", "ticket", "otros"];
+const CATEGORIAS = ["todas", "cuota", "compra", "donacion", "subvencion", "evento", "deuda", "cerveza", "loteria", "ticket", "otros"];
 const FUENTES = ["todas", "manual", "ticket", "cuota", "cerveza", "loteria", "pago", "deuda", "compra"];
 
 const FUENTE_LABEL = {
   manual: "Manual", ticket: "Ticket", cuota: "Cuota", cerveza: "Cerveza",
-  loteria: "Lotería", pago: "Pago", deuda: "Deuda", compra: "Compra",
+  loteria: "Lotería", pago: "Pago", deuda: "Proveedor", compra: "Compra",
 };
 
 export default function MovimientosConsolidados({ movimientos }) {
@@ -56,7 +57,7 @@ export default function MovimientosConsolidados({ movimientos }) {
             <option value="gasto">Gastos</option>
           </select>
           <select value={catFiltro} onChange={e => setCatFiltro(e.target.value)} className="text-xs border border-gray-200 rounded-lg px-2 py-1.5">
-            {CATEGORIAS.map(c => <option key={c} value={c}>{c === "todas" ? "Todas categorías" : c}</option>)}
+            {CATEGORIAS.map(c => <option key={c} value={c}>{c === "todas" ? "Todas categorías" : etiquetaCategoria(c)}</option>)}
           </select>
           <select value={fuenteFiltro} onChange={e => setFuenteFiltro(e.target.value)} className="text-xs border border-gray-200 rounded-lg px-2 py-1.5">
             {FUENTES.map(f => <option key={f} value={f}>{f === "todas" ? "Todas fuentes" : FUENTE_LABEL[f] || f}</option>)}
@@ -83,7 +84,7 @@ export default function MovimientosConsolidados({ movimientos }) {
                     <span>{m.fecha ? new Date(m.fecha).toLocaleDateString("es-ES") : "—"}</span>
                     {m.usuario && <span>· {m.usuario}</span>}
                     <span>· {FUENTE_LABEL[m.fuente] || m.fuente}</span>
-                    <span className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px]">{m.categoria}</span>
+                    <span className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px]">{etiquetaCategoria(m.categoria)}</span>
                   </div>
                 </div>
                 <p className={`text-sm font-bold flex-shrink-0 ${esIngreso ? "text-emerald-600" : "text-red-600"}`}>

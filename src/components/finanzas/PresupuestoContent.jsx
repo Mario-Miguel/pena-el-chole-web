@@ -7,6 +7,10 @@ import { useAuth } from "../auth/AuthContext";
 
 const CATEGORIAS = ["Materiales", "Transporte", "Servicios", "Alimentación", "Decoración", "Otros"];
 
+// Las partidas con apartado son las del Panel de cargos (PanelPresupuesto):
+// aquí no se muestran ni se tocan, pero se conservan al guardar.
+const esDelPanelCargos = (p) => !!p?.apartado;
+
 function ResumenCard({ label, valor, color, emoji }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 text-center">
@@ -67,7 +71,7 @@ function IngresoRow({ item, idx, onRemove, onChange, disabled }) {
 function PresupuestoCard({ ppto, onDelete }) {
   const { puedeConfigurar } = useAuth();
   const [expanded, setExpanded] = useState(false);
-  const [partidas, setPartidas] = useState(ppto.partidas || []);
+  const [partidas, setPartidas] = useState((ppto.partidas || []).filter(p => !esDelPanelCargos(p)));
   const [ingresos, setIngresos] = useState(ppto.ingresos || []);
   const [guardando, setGuardando] = useState(false);
 
@@ -82,7 +86,11 @@ function PresupuestoCard({ ppto, onDelete }) {
 
   const handleGuardar = async () => {
     setGuardando(true);
-    await api.entities.Presupuesto.update(ppto.id, { partidas, ingresos });
+    // Se leen del servidor justo antes de guardar por si alguien las ha
+    // cambiado desde el Panel de cargos
+    const actual = await api.entities.Presupuesto.get(ppto.id);
+    const delPanel = (actual?.partidas || []).filter(esDelPanelCargos);
+    await api.entities.Presupuesto.update(ppto.id, { partidas: [...partidas, ...delPanel], ingresos });
     setGuardando(false);
   };
 

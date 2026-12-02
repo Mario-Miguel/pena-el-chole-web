@@ -116,7 +116,13 @@ function PanelPresupuesto() {
   const handleGuardar = async (pptoId) => {
     setGuardando(g => ({ ...g, [pptoId]: true }));
     const d = datos[pptoId] || {};
+    // Este panel solo maneja las partidas con apartado. Las demás son las de
+    // Finanzas (PresupuestoContent) y hay que conservarlas: se leen del
+    // servidor justo antes de guardar por si alguien las ha cambiado desde allí.
+    const actual = await api.entities.Presupuesto.get(pptoId);
+    const otrasPartidas = (actual?.partidas || []).filter(x => !APARTADOS.some(a => a.key === x.apartado));
     const partidas = [
+      ...otrasPartidas,
       ...(d.inicial || []).map(f => ({ ...f, apartado: "inicial" })),
       ...(d.deducciones || []).map(f => ({ ...f, apartado: "deducciones" })),
       ...(d.resto || []).map(f => ({ ...f, apartado: "resto" })),

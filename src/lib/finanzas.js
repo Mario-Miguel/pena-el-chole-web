@@ -14,6 +14,28 @@ export function fmt(v) {
   return toNum(v).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
 
+/**
+ * Categorías de los movimientos de Contabilidad, en el orden en que se
+ * muestran en el desglose. Las que no estén aquí salen al final con su clave.
+ */
+export const CATEGORIAS_FINANZAS = {
+  cuota:      "Cuotas",
+  cerveza:    "Cerveza",
+  loteria:    "Lotería",
+  donacion:   "Donaciones",
+  subvencion: "Subvenciones",
+  evento:     "Eventos",
+  ticket:     "Tickets y facturas",
+  compra:     "Compras",
+  deuda:      "Pagos a proveedores",
+  otros:      "Otros",
+};
+
+/** Nombre legible de una categoría de movimiento. */
+export function etiquetaCategoria(categoria) {
+  return CATEGORIAS_FINANZAS[categoria] || categoria || "Otros";
+}
+
 /** Suma total de ingresos de una lista de movimientos. */
 export function calcIngresos(movimientos = []) {
   return movimientos
@@ -42,7 +64,29 @@ export function agruparPorCategoria(movimientos = []) {
     if (m.tipo === "ingreso") map[cat].ingresos += toNum(m.cantidad);
     else if (m.tipo === "gasto") map[cat].gastos += toNum(m.cantidad);
   }
-  return Object.values(map);
+  // Orden fijo de CATEGORIAS_FINANZAS; las desconocidas, al final
+  const orden = Object.keys(CATEGORIAS_FINANZAS);
+  const pos = (c) => (orden.includes(c) ? orden.indexOf(c) : orden.length);
+  return Object.values(map).sort((a, b) => pos(a.categoria) - pos(b.categoria));
+}
+
+/**
+ * Totales de un Presupuesto (solo las partidas de Finanzas: las del Panel de
+ * cargos llevan "apartado" y otro formato).
+ */
+export function totalesPresupuesto(ppto) {
+  const partidas = (ppto?.partidas || []).filter(p => !p.apartado);
+  const ingresos = ppto?.ingresos || [];
+  const sum = (lista, campo) => lista.reduce((s, x) => s + toNum(x[campo]), 0);
+  const gastoPrevisto = sum(partidas, "importe_estimado");
+  const gastoReal = sum(partidas, "importe_real");
+  const ingresoPrevisto = sum(ingresos, "importe_estimado");
+  const ingresoReal = sum(ingresos, "importe_real");
+  return {
+    gastoPrevisto, gastoReal, ingresoPrevisto, ingresoReal,
+    balancePrevisto: ingresoPrevisto - gastoPrevisto,
+    balanceReal: ingresoReal - gastoReal,
+  };
 }
 
 /**

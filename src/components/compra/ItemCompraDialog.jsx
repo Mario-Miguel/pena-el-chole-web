@@ -86,20 +86,9 @@ export default function ItemCompraDialog({ open, onOpenChange, item, integrantes
 
   const handleSave = async () => {
     if (!form.nombre?.trim()) return;
-    
-    // Si es "Otro" y está comprado → crear deuda externa
-    if (usandoOtro && form.comprador_nombre?.trim() && form.comprado) {
-      const importe = (form.precio || 0) * (form.cantidad || 1);
-      if (importe > 0) {
-        await api.entities.DeudaProveedor.create({
-          proveedor: form.comprador_nombre.trim(),
-          concepto: form.nombre,
-          importe,
-          pagado: !!form.pagado,
-        });
-      }
-    }
-    
+    // Lo que debe la peña a un comprador "Otro" se lleva en Cuentas externas
+    // (CuentasExternasPanel + PagoRegistrado). Ya no se crea una DeudaProveedor:
+    // las deudas con proveedores solo se apuntan a un proveedor del catálogo.
     onSave(form);
   };
 

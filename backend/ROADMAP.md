@@ -133,7 +133,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `MovimientoCaja`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list` · sort: `-fecha`, `-created_date`
 - used in 6 file(s): `src/components/contabilidad/NuevoMovimientoDialog.jsx`, `src/components/finanzas/LibroCajaContent.jsx`, `src/components/inicio/WidgetsDashboard.jsx` …
 
@@ -165,7 +165,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `PagoRegistrado`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list` · sort: `-created_date`
 - used in 8 file(s): `src/components/cargos/HerramientasCargo.jsx`, `src/components/cargos/PanelTesorero.jsx`, `src/components/compra/ArchivoCompras.jsx` …
 
@@ -177,7 +177,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `Presupuesto`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-anio`
 - used in 3 file(s): `src/components/cargos/PanelPresupuesto.jsx`, `src/components/finanzas/PresupuestoContent.jsx`, `src/pages/Presupuesto.jsx`
 
@@ -213,7 +213,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `Proveedor`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list` · sort: `nombre`
 - used in 1 file(s): `src/pages/Tickets.jsx`
 
@@ -223,7 +223,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `DeudaProveedor`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-created_date`, `-fecha`
 - used in 3 file(s): `src/components/compra/ItemCompraDialog.jsx`, `src/components/tickets/DeudasPanel.jsx`, `src/pages/Contabilidad.jsx`
 

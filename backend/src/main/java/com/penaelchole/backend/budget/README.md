@@ -19,16 +19,16 @@ Como ejemplo de una entidad ya terminada, mira el paquete [`appconfig`](../appco
 
 ## Archivos que tienes que crear (en esta carpeta)
 
-- [ ] Migración `V<n>__create_budget.sql` (en `src/main/resources/db/migration/`)
-- [ ] `Budget.java`: la entidad (la tabla en Java)
-- [ ] `BudgetRepository.java`: acceso a la base de datos
-- [ ] `BudgetRequest.java`: lo que llega del frontend al **crear**
-- [ ] `BudgetPatch.java`: lo que llega del frontend al **modificar**
-- [ ] `BudgetResponse.java`: lo que se devuelve al frontend
-- [ ] `BudgetService.java`: la lógica (con `@Service` y `@Transactional`)
-- [ ] `BudgetController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/Presupuesto")`)
-- [ ] `BudgetControllerTest.java` en `src/test/java/com/penaelchole/backend/budget/`
-- [ ] Marcar la casilla de `Presupuesto` en `ROADMAP.md`
+- [x] Migración `V<n>__create_budget.sql` (en `src/main/resources/db/migration/`)
+- [x] `Budget.java`: la entidad (la tabla en Java)
+- [x] `BudgetRepository.java`: acceso a la base de datos
+- [x] `BudgetRequest.java`: lo que llega del frontend al **crear**
+- [x] ~~`BudgetPatch.java`~~ (ya no hace falta: PATCH genérico con `PatchApplier`): lo que llega del frontend al **modificar**
+- [x] `BudgetResponse.java`: lo que se devuelve al frontend
+- [x] `BudgetService.java`: la lógica (con `@Service` y `@Transactional`)
+- [x] `BudgetController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/Presupuesto")`)
+- [x] `BudgetControllerTest.java` en `src/test/java/com/penaelchole/backend/budget/`
+- [x] Marcar la casilla de `Presupuesto` en `ROADMAP.md`
 
 ## Campos
 
@@ -67,11 +67,11 @@ Archivos del frontend que usan `Presupuesto`:
 
 ## Tests mínimos
 
-- [ ] Sin token → `401`.
-- [ ] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
-- [ ] `GET` por id → `200`; con un id que no existe → `404`.
-- [ ] Ordenar con `sort=-anio` devuelve el orden correcto.
-- [ ] `PATCH` de un campo → `200` y el cambio **se ha guardado** (haz un `GET` después, o mira el repositorio).
-- [ ] `PATCH` sin un campo → ese campo no cambia.
-- [ ] Los campos `jsonb` se guardan y se devuelven igual (listas vacías, con elementos, y con `null`).
-- [ ] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.
+- [x] Sin token → `401`.
+- [x] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
+- [x] `GET` por id → `200`; con un id que no existe → `404`.
+- [x] Ordenar con `sort=-anio` devuelve el orden correcto.
+- [x] `PATCH` de un campo → `200` y el cambio **se ha guardado** (haz un `GET` después, o mira el repositorio).
+- [x] `PATCH` sin un campo → ese campo no cambia.
+- [x] Los campos `jsonb` se guardan y se devuelven igual (listas vacías, con elementos, y con `null`).
+- [x] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.

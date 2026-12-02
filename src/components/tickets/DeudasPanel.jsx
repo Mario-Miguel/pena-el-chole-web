@@ -8,15 +8,26 @@ import { es } from "date-fns/locale";
 
 const fmt = (v) => (parseFloat(v) || 0).toFixed(2);
 
+// La deuda solo guarda proveedor_id: el proveedor se elige del catálogo
+// ("Tiendas / Proveedores" en Tickets) y no se puede escribir a mano.
+const FORM_VACIO = { proveedor_id: "", concepto: "", importe: "", fecha_vencimiento: "", notas: "" };
+
 function DeudasPanel({ puedeGestionar }) {
   const qc = useQueryClient();
   const [showNew, setShowNew] = useState(false);
-  const [form, setForm] = useState({ proveedor: "", concepto: "", importe: "", fecha_vencimiento: "", notas: "" });
+  const [form, setForm] = useState(FORM_VACIO);
+  const [error, setError] = useState("");
 
   const { data: deudas = [] } = useQuery({
     queryKey: ["deudas_proveedor"],
     queryFn: () => api.entities.DeudaProveedor.list("-created_date"),
   });
+  // Misma clave que el catálogo de Tickets.jsx: al crear un proveedor allí aparece aquí
+  const { data: proveedores = [] } = useQuery({
+    queryKey: ["proveedores_catalogo"],
+    queryFn: () => api.entities.Proveedor.list("nombre"),
+  });
+  const nombreProveedor = (id) => proveedores.find(p => p.id === id)?.nombre || "Proveedor eliminado";
 
   const createMut = useMutation({
     mutationFn: (d) => api.entities.DeudaProveedor.create(d),
@@ -42,12 +53,18 @@ function DeudasPanel({ puedeGestionar }) {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    await createMut.mutateAsync({
-      ...form,
-      importe: parseFloat(form.importe) || 0,
-    });
-    setForm({ proveedor: "", concepto: "", importe: "", fecha_vencimiento: "", notas: "" });
-    setShowNew(false);
+    if (!form.proveedor_id) return;
+    setError("");
+    try {
+      await createMut.mutateAsync({
+        ...form,
+        importe: parseFloat(form.importe) || 0,
+      });
+      setForm(FORM_VACIO);
+      setShowNew(false);
+    } catch (err) {
+      setError(err.message || "No se pudo crear la deuda");
+    }
   };
 
   return (
@@ -81,8 +98,16 @@ function DeudasPanel({ puedeGestionar }) {
       {/* New debt form */}
       {showNew && puedeGestionar && (
         <form onSubmit={handleCreate} className="px-3 pb-3 space-y-2">
+          {proveedores.length === 0 && (
+            <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
+              No hay proveedores. Crea primero uno en "Tiendas / Proveedores" para poder apuntarle una deuda.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2">
-            <input className="border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="Proveedor *" value={form.proveedor} onChange={e => setForm(f => ({ ...f, proveedor: e.target.value }))} required />
+            <select className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white" value={form.proveedor_id} onChange={e => setForm(f => ({ ...f, proveedor_id: e.target.value }))} required>
+              <option value="">Proveedor *</option>
+              {proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+            </select>
             <input type="number" step="0.01" min="0" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="Importe (€) *" value={form.importe} onChange={e => setForm(f => ({ ...f, importe: e.target.value }))} required />
           </div>
           <input className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="Concepto" value={form.concepto} onChange={e => setForm(f => ({ ...f, concepto: e.target.value }))} />
@@ -92,11 +117,12 @@ function DeudasPanel({ puedeGestionar }) {
               <input type="date" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" value={form.fecha_vencimiento} onChange={e => setForm(f => ({ ...f, fecha_vencimiento: e.target.value }))} />
             </div>
             <div className="flex items-end gap-1">
-              <button type="submit" className="flex-1 bg-[#630027] text-white rounded-lg py-2 text-sm font-medium">Crear</button>
+              <button type="submit" disabled={!form.proveedor_id} className="flex-1 bg-[#630027] text-white rounded-lg py-2 text-sm font-medium disabled:opacity-50">Crear</button>
               <button type="button" onClick={() => setShowNew(false)} className="p-2 border border-gray-200 rounded-lg text-gray-400"><X size={16} /></button>
             </div>
           </div>
           <textarea className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none" rows={2} placeholder="Notas" value={form.notas} onChange={e => setForm(f => ({ ...f, notas: e.target.value }))} />
+          {error && <p className="text-xs text-red-500">{error}</p>}
         </form>
       )}
 
@@ -108,7 +134,7 @@ function DeudasPanel({ puedeGestionar }) {
           deudas.map(d => (
             <div key={d.id} className={`flex items-center gap-2 rounded-xl px-3 py-2 border ${d.pagado ? "bg-green-50/50 border-green-100" : "bg-red-50/50 border-red-100"}`}>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-800 truncate">{d.proveedor}</p>
+                <p className="text-sm font-semibold text-gray-800 truncate">{nombreProveedor(d.proveedor_id)}</p>
                 {d.concepto && <p className="text-xs text-gray-400 truncate">{d.concepto}</p>}
                 <div className="flex items-center gap-2 mt-0.5">
                   {d.fecha_vencimiento && <span className="text-[10px] text-gray-400">Vence: {format(new Date(d.fecha_vencimiento), "d MMM yy", { locale: es })}</span>}
@@ -138,4 +164,4 @@ function DeudasPanel({ puedeGestionar }) {
   );
 }
 
-export default conBackend(DeudasPanel, ["DeudaProveedor"], { compacto: true, titulo: "Deudas con proveedores" });
+export default conBackend(DeudasPanel, ["DeudaProveedor", "Proveedor"], { compacto: true, titulo: "Deudas con proveedores" });

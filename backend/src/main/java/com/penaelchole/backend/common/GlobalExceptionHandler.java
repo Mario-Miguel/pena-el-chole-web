@@ -38,7 +38,11 @@ public class GlobalExceptionHandler {
             Map.entry("lottery_book_delivery_member_id_fkey", "Ese integrante no existe"),
             Map.entry("lottery_book_delivery_book_id_fkey", "Ese talonario no existe"),
             Map.entry("lottery_book_lottery_id_fkey", "Esa lotería no existe"),
-            Map.entry("lottery_book_delivery_lottery_id_fkey", "Esa lotería no existe"));
+            Map.entry("lottery_book_delivery_lottery_id_fkey", "Esa lotería no existe"),
+            Map.entry("recorded_payment_member_id_fkey", "Ese integrante no existe"),
+            Map.entry("supplier_name_key", "Ya existe un proveedor con ese nombre"),
+            Map.entry("supplier_debt_supplier_id_fkey", "Ese proveedor no existe"),
+            Map.entry("budget_year_key", "Ya hay un presupuesto para ese año"));
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -92,6 +96,12 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Map<String, String> forbidden(AccessDeniedException e) {
         return Map.of("message", Objects.requireNonNullElse(e.getMessage(), "No tienes permiso"));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> conflict(ConflictException e) {
+        return Map.of("message", e.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

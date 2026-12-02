@@ -19,16 +19,16 @@ Como ejemplo de una entidad ya terminada, mira el paquete [`appconfig`](../appco
 
 ## Archivos que tienes que crear (en esta carpeta)
 
-- [ ] Migración `V<n>__create_recorded_payment.sql` (en `src/main/resources/db/migration/`)
-- [ ] `RecordedPayment.java`: la entidad (la tabla en Java)
-- [ ] `RecordedPaymentRepository.java`: acceso a la base de datos
-- [ ] `RecordedPaymentRequest.java`: lo que llega del frontend al **crear**
-- [ ] `RecordedPaymentPatch.java`: lo que llega del frontend al **modificar**
-- [ ] `RecordedPaymentResponse.java`: lo que se devuelve al frontend
-- [ ] `RecordedPaymentService.java`: la lógica (con `@Service` y `@Transactional`)
-- [ ] `RecordedPaymentController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/PagoRegistrado")`)
-- [ ] `RecordedPaymentControllerTest.java` en `src/test/java/com/penaelchole/backend/recordedpayment/`
-- [ ] Marcar la casilla de `PagoRegistrado` en `ROADMAP.md`
+- [x] Migración `V<n>__create_recorded_payment.sql` (en `src/main/resources/db/migration/`)
+- [x] `RecordedPayment.java`: la entidad (la tabla en Java)
+- [x] `RecordedPaymentRepository.java`: acceso a la base de datos
+- [x] `RecordedPaymentRequest.java`: lo que llega del frontend al **crear**
+- [x] ~~`RecordedPaymentPatch.java`~~ (ya no hace falta: PATCH genérico con `PatchApplier`): lo que llega del frontend al **modificar**
+- [x] `RecordedPaymentResponse.java`: lo que se devuelve al frontend
+- [x] `RecordedPaymentService.java`: la lógica (con `@Service` y `@Transactional`)
+- [x] `RecordedPaymentController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/PagoRegistrado")`)
+- [x] `RecordedPaymentControllerTest.java` en `src/test/java/com/penaelchole/backend/recordedpayment/`
+- [x] Marcar la casilla de `PagoRegistrado` en `ROADMAP.md`
 
 ## Campos
 
@@ -71,8 +71,8 @@ Archivos del frontend que usan `PagoRegistrado`:
 
 ## Tests mínimos
 
-- [ ] Sin token → `401`.
-- [ ] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
-- [ ] `GET` por id → `200`; con un id que no existe → `404`.
-- [ ] Ordenar con `sort=-created_date` devuelve el orden correcto.
-- [ ] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.
+- [x] Sin token → `401`.
+- [x] Crear con los datos que manda el frontend → `201`, y la respuesta trae las claves en español.
+- [x] `GET` por id → `200`; con un id que no existe → `404`.
+- [x] Ordenar con `sort=-created_date` devuelve el orden correcto.
+- [x] Borrar → `204` y ya no existe. Si está protegido, un usuario normal recibe `403`.

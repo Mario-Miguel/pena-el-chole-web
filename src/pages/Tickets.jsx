@@ -634,6 +634,8 @@ function Tickets() {
   const deleteProvMut = useMutation({
     mutationFn: (id) => api.entities.Proveedor.delete(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["proveedores_catalogo"] }),
+    // 409 si el proveedor tiene deudas apuntadas
+    onError: (err) => window.alert(err.message || "No se pudo borrar el proveedor"),
   });
 
   const createMut = useMutation({
