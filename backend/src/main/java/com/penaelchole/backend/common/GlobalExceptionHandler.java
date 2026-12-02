@@ -25,14 +25,20 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Nombre de la constraint de Postgres -> mensaje para el usuario
-    private static final Map<String, String> CONSTRAINT_MESSAGES = Map.of(
-            "user_account_username_key", "Ese usuario ya existe",
-            "user_account_member_id_key", "Ese integrante ya tiene una cuenta",
-            "beer_consumption_member_id_fkey", "Ese integrante no existe o tiene cervezas apuntadas",
-            "beer_payment_member_id_fkey", "Ese integrante no existe o tiene pagos de cerveza",
-            "fee_member_id_fkey", "Ese integrante no existe o tiene cuotas",
-            "fee_member_month_key", "Ese mes ya está apuntado",
-            "invoice_member_id_fkey", "Ese integrante no existe");
+    // (Map.ofEntries: Map.of solo admite hasta 10 parejas)
+    private static final Map<String, String> CONSTRAINT_MESSAGES = Map.ofEntries(
+            Map.entry("user_account_username_key", "Ese usuario ya existe"),
+            Map.entry("user_account_member_id_key", "Ese integrante ya tiene una cuenta"),
+            Map.entry("beer_consumption_member_id_fkey", "Ese integrante no existe o tiene cervezas apuntadas"),
+            Map.entry("beer_payment_member_id_fkey", "Ese integrante no existe o tiene pagos de cerveza"),
+            Map.entry("fee_member_id_fkey", "Ese integrante no existe o tiene cuotas"),
+            Map.entry("fee_member_month_key", "Ese mes ya está apuntado"),
+            Map.entry("invoice_member_id_fkey", "Ese integrante no existe"),
+            Map.entry("lottery_book_member_id_fkey", "Ese integrante no existe"),
+            Map.entry("lottery_book_delivery_member_id_fkey", "Ese integrante no existe"),
+            Map.entry("lottery_book_delivery_book_id_fkey", "Ese talonario no existe"),
+            Map.entry("lottery_book_lottery_id_fkey", "Esa lotería no existe"),
+            Map.entry("lottery_book_delivery_lottery_id_fkey", "Esa lotería no existe"));
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

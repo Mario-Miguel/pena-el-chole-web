@@ -15,6 +15,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import HelpIcon from "../components/layout/HelpIcon";
 import HerramientasGestion from "../components/loteria/HerramientasGestion";
 import { Wrench } from "lucide-react";
+import { claveTitular, nombresExternos } from "@/lib/loteria";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Exportar PDF / CSV
@@ -56,7 +57,7 @@ function exportarPDF(loterias, talonarios, anioFiltro) {
       const vendidas = t.cantidad_vendida || 0;
       const asignadas = t.cantidad_asignada || 0;
       const recaudado = vendidas * (l.precio_participacion || 1);
-      html += `<tr><td>${t.integrante_nombre}</td><td>${t.numeros_inicio}</td><td>${t.numeros_fin}</td><td>${asignadas}</td><td>${vendidas}</td><td>${Math.max(0, asignadas - vendidas)}</td><td>${recaudado.toFixed(2)}€</td><td>${t.entregado ? "✓ Sí" : "No"}</td></tr>`;
+      html += `<tr><td>${t.integrante_nombre}${t.externo ? " (externo)" : ""}</td><td>${t.numeros_inicio}</td><td>${t.numeros_fin}</td><td>${asignadas}</td><td>${vendidas}</td><td>${Math.max(0, asignadas - vendidas)}</td><td>${recaudado.toFixed(2)}€</td><td>${t.entregado ? "✓ Sí" : "No"}</td></tr>`;
     });
     html += `<tr class="total-row"><td colspan="3">TOTAL</td><td>${totalAsignadas}</td><td>${totalVendidas}</td><td>${Math.max(0, totalAsignadas - totalVendidas)}</td><td>${totalRec.toFixed(2)}€</td><td></td></tr>`;
     html += `</tbody></table>`;
@@ -86,7 +87,7 @@ function exportarCSV(loterias, talonarios, anioFiltro) {
       tals.forEach(t => {
         const vendidas = t.cantidad_vendida || 0;
         const recaudado = vendidas * (l.precio_participacion || 1);
-        rows.push([l.nombre, l.precio_participacion, l.fecha_limite || "", l.estado, t.integrante_nombre, t.numeros_inicio, t.numeros_fin, t.cantidad_asignada || 0, vendidas, Math.max(0, (t.cantidad_asignada || 0) - vendidas), recaudado.toFixed(2), t.entregado ? "Sí" : "No"]);
+        rows.push([l.nombre, l.precio_participacion, l.fecha_limite || "", l.estado, t.externo ? `${t.integrante_nombre} (externo)` : t.integrante_nombre, t.numeros_inicio, t.numeros_fin, t.cantidad_asignada || 0, vendidas, Math.max(0, (t.cantidad_asignada || 0) - vendidas), recaudado.toFixed(2), t.entregado ? "Sí" : "No"]);
       });
       const totalVendidas = tals.reduce((s, t) => s + (t.cantidad_vendida || 0), 0);
       const totalAsignadas = tals.reduce((s, t) => s + (t.cantidad_asignada || 0), 0);
@@ -116,6 +117,7 @@ function Badge({ children, color = "gray" }) {
     gray: "bg-gray-100 text-gray-500",
     blue: "bg-blue-100 text-blue-700",
     orange: "bg-orange-100 text-orange-700",
+    purple: "bg-purple-100 text-purple-700",
   };
   return <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${colors[color] || colors.gray}`}>{children}</span>;
 }
@@ -248,7 +250,8 @@ function ConfigTalonarios({ loteria, talonarios, integrantes, onGuardado }) {
     return Math.max(...talonarios.map(t => t.numeros_fin || 0)) + 1;
   });
   const [talonariosPorPersona, setTalonariosPorPersona] = useState({});
-  const [formManual, setFormManual] = useState({ integrante_id: "", numeros_inicio: "", numeros_fin: "" });
+  const FORM_MANUAL_VACIO = { externo: false, integrante_id: "", nombre_externo: "", contacto: "", numeros_inicio: "", numeros_fin: "" };
+  const [formManual, setFormManual] = useState(FORM_MANUAL_VACIO);
   const [guardando, setGuardando] = useState(false);
 
   const siguienteNumeroLibre = talonarios.length === 0 ? 1 : Math.max(...talonarios.map(t => t.numeros_fin || 0)) + 1;
@@ -320,24 +323,39 @@ function ConfigTalonarios({ loteria, talonarios, integrantes, onGuardado }) {
     onGuardado();
   };
 
+  const titularManualOk = formManual.externo ? formManual.nombre_externo.trim() : formManual.integrante_id;
+
   const guardarManual = async () => {
-    const { integrante_id, numeros_inicio, numeros_fin } = formManual;
+    const { externo, integrante_id, nombre_externo, contacto, numeros_inicio, numeros_fin } = formManual;
     const cantidad = Math.max(0, parseInt(numeros_fin) - parseInt(numeros_inicio) + 1);
-    const integ = integrantes.find(i => i.id === integrante_id);
-    await api.entities.TalonarioLoteria.create({
-      loteria_id: loteriaId, integrante_id,
-      integrante_nombre: integ?.nombre || "",
+    const numeros = {
       numeros_inicio: parseInt(numeros_inicio),
       numeros_fin: parseInt(numeros_fin),
       cantidad_asignada: cantidad, cantidad_vendida: 0,
-    });
-    // Notificar al socio
-    api.entities.Notificacion.create({
-      titulo: `🎫 Te han asignado un talonario de lotería`,
-      mensaje: `Se te ha asignado el talonario de números ${numeros_inicio}–${numeros_fin} (${cantidad} papeletas) para la lotería "${loteria.nombre}".`,
-      tipo: "otro",
-    }).catch(() => {});
-    setFormManual({ integrante_id: "", numeros_inicio: "", numeros_fin: "" });
+    };
+    if (externo) {
+      // Alguien de fuera de la peña (comercio, etc.): sin integrante ni notificación
+      await api.entities.TalonarioLoteria.create({
+        loteria_id: loteriaId, externo: true,
+        integrante_nombre: nombre_externo.trim(),
+        contacto: contacto.trim(),
+        ...numeros,
+      });
+    } else {
+      const integ = integrantes.find(i => i.id === integrante_id);
+      await api.entities.TalonarioLoteria.create({
+        loteria_id: loteriaId, integrante_id,
+        integrante_nombre: integ?.nombre || "",
+        ...numeros,
+      });
+      // Notificar al socio
+      api.entities.Notificacion.create({
+        titulo: `🎫 Te han asignado un talonario de lotería`,
+        mensaje: `Se te ha asignado el talonario de números ${numeros_inicio}–${numeros_fin} (${cantidad} papeletas) para la lotería "${loteria.nombre}".`,
+        tipo: "otro",
+      }).catch(() => {});
+    }
+    setFormManual(FORM_MANUAL_VACIO);
     setOpen(false);
     onGuardado();
   };
@@ -465,11 +483,35 @@ function ConfigTalonarios({ loteria, talonarios, integrantes, onGuardado }) {
             </>
           ) : (
             <>
-              <select value={formManual.integrante_id} onChange={e => setFormManual(p => ({ ...p, integrante_id: e.target.value }))}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
-                <option value="">Seleccionar socio...</option>
-                {elegibles.map(i => <option key={i.id} value={i.id}>{i.nombre}</option>)}
-              </select>
+              <div className="flex gap-1 bg-white rounded-lg border border-gray-200 p-0.5 w-fit">
+                <button onClick={() => setFormManual(p => ({ ...p, externo: false }))}
+                  className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${!formManual.externo ? "bg-[#630027] text-white" : "text-gray-500"}`}>
+                  Socio
+                </button>
+                <button onClick={() => setFormManual(p => ({ ...p, externo: true }))}
+                  className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${formManual.externo ? "bg-[#630027] text-white" : "text-gray-500"}`}>
+                  Externo
+                </button>
+              </div>
+              {formManual.externo ? (
+                <div className="space-y-2">
+                  <input value={formManual.nombre_externo} onChange={e => setFormManual(p => ({ ...p, nombre_externo: e.target.value }))}
+                    list={`externos-${loteriaId}`} placeholder="Nombre (comercio, persona...)"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white" />
+                  <datalist id={`externos-${loteriaId}`}>
+                    {nombresExternos(talonarios).map(n => <option key={n} value={n} />)}
+                  </datalist>
+                  <input value={formManual.contacto} onChange={e => setFormManual(p => ({ ...p, contacto: e.target.value }))}
+                    placeholder="Contacto: teléfono, dirección... (opcional)"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white" />
+                </div>
+              ) : (
+                <select value={formManual.integrante_id} onChange={e => setFormManual(p => ({ ...p, integrante_id: e.target.value }))}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
+                  <option value="">Seleccionar socio...</option>
+                  {elegibles.map(i => <option key={i.id} value={i.id}>{i.nombre}</option>)}
+                </select>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs text-gray-500 block mb-1">Número inicio</label>
@@ -491,7 +533,7 @@ function ConfigTalonarios({ loteria, talonarios, integrantes, onGuardado }) {
               )}
               <div className="flex gap-2">
                 <button onClick={() => setOpen(false)} className="flex-1 border border-gray-200 text-gray-600 text-sm rounded-xl py-2 hover:bg-white">Cancelar</button>
-                <button onClick={guardarManual} disabled={!formManual.integrante_id || !formManual.numeros_inicio || !formManual.numeros_fin || cantidadManual <= 0 || sobreAsignadoManual}
+                <button onClick={guardarManual} disabled={!titularManualOk || !formManual.numeros_inicio || !formManual.numeros_fin || cantidadManual <= 0 || sobreAsignadoManual}
                   className="flex-1 bg-[#630027] text-white text-sm font-semibold rounded-xl py-2 hover:bg-[#4a001d] disabled:opacity-50">
                   Asignar
                 </button>
@@ -678,7 +720,11 @@ function TalonarioRow({ talonario, precio, puedeEditar, onUpdate, onDelete, todo
       />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-gray-50 last:border-0 gap-2">
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-gray-800 text-sm">{talonario.integrante_nombre}</p>
+          <p className="font-semibold text-gray-800 text-sm flex items-center gap-1.5">
+            {talonario.integrante_nombre}
+            {talonario.externo && <Badge color="purple">Externo</Badge>}
+          </p>
+          {talonario.externo && talonario.contacto && <p className="text-xs text-gray-400">{talonario.contacto}</p>}
           {editNumeros ? (
             <div className="flex items-center gap-1 mt-1">
               <input type="number" value={numInicio} onChange={e => setNumInicio(e.target.value)} onFocus={e => e.target.select()}
@@ -1043,7 +1089,10 @@ function GrupoSocioTalonarios({ grupo, precio, puedeEditar, onUpdate, onDelete, 
               : <ChevronDown className="w-3 h-3 text-gray-400" />}
           </div>
           <div className="min-w-0">
-            <p className="font-semibold text-gray-800 text-sm">{nombre}</p>
+            <p className="font-semibold text-gray-800 text-sm flex items-center gap-1.5">
+              {nombre}
+              {talonarios[0].externo && <Badge color="purple">Externo</Badge>}
+            </p>
             <p className="text-xs text-gray-400">{talonarios.length} talonario{talonarios.length !== 1 ? "s" : ""} ({totalAsignado} papeletas)</p>
           </div>
         </button>
@@ -1051,11 +1100,11 @@ function GrupoSocioTalonarios({ grupo, precio, puedeEditar, onUpdate, onDelete, 
           {puedeEditar && (
             <div className="flex items-center gap-1">
               <button
-                onClick={(e) => { e.stopPropagation(); onRemoveTalonario(talonarios[0].integrante_id); }}
+                onClick={(e) => { e.stopPropagation(); onRemoveTalonario(talonarios[0]); }}
                 title="Quitar 1 talonario"
                 className="w-6 h-6 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-red-50 hover:text-red-500 text-sm font-bold transition-colors">−</button>
               <button
-                onClick={(e) => { e.stopPropagation(); onAddTalonario(talonarios[0].integrante_id, nombre); }}
+                onClick={(e) => { e.stopPropagation(); onAddTalonario(talonarios[0]); }}
                 title="Añadir 1 talonario"
                 className="w-6 h-6 rounded border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-green-50 hover:text-green-600 text-sm font-bold transition-colors">+</button>
             </div>
@@ -1117,14 +1166,17 @@ function PanelLoteria({ loteria, talonarios, integrantes, puedeEditar, onRefresh
     onRefresh();
   };
 
-  const handleAddTalonario = async (integranteId, integranteNombre) => {
-    const socioTals = talLoteria.filter(t => t.integrante_id === integranteId);
+  // `modelo` es un talonario del titular (socio o externo) al que se añade otro
+  const handleAddTalonario = async (modelo) => {
+    const socioTals = talLoteria.filter(t => claveTitular(t) === claveTitular(modelo));
     const ppp = socioTals.length > 0 ? (socioTals[0].cantidad_asignada || 20) : 20;
     const nextStart = talLoteria.length > 0 ? Math.max(...talLoteria.map(t => t.numeros_fin || 0)) + 1 : 1;
+    const titular = modelo.externo
+      ? { externo: true, integrante_nombre: modelo.integrante_nombre, contacto: modelo.contacto || "" }
+      : { integrante_id: modelo.integrante_id, integrante_nombre: modelo.integrante_nombre };
     await api.entities.TalonarioLoteria.create({
       loteria_id: loteria.id,
-      integrante_id: integranteId,
-      integrante_nombre: integranteNombre,
+      ...titular,
       numeros_inicio: nextStart,
       numeros_fin: nextStart + ppp - 1,
       cantidad_asignada: ppp,
@@ -1133,12 +1185,12 @@ function PanelLoteria({ loteria, talonarios, integrantes, puedeEditar, onRefresh
     onRefresh();
   };
 
-  const handleRemoveTalonario = (integranteId) => {
+  const handleRemoveTalonario = (modelo) => {
     const socioTals = talLoteria
-      .filter(t => t.integrante_id === integranteId)
+      .filter(t => claveTitular(t) === claveTitular(modelo))
       .sort((a, b) => (b.numeros_fin || 0) - (a.numeros_fin || 0));
     if (socioTals.length === 0) return;
-    setConfirmRemove({ integranteId, nombre: socioTals[0].integrante_nombre, talonarioId: socioTals[0].id });
+    setConfirmRemove({ nombre: socioTals[0].integrante_nombre, talonarioId: socioTals[0].id });
   };
 
   const doRemoveTalonario = async () => {
@@ -1300,11 +1352,12 @@ function PanelLoteria({ loteria, talonarios, integrantes, puedeEditar, onRefresh
             {talLoteria.length === 0
               ? <p className="text-sm text-gray-300 py-2">No hay talonarios asignados aún</p>
               : (() => {
-                  // Agrupar por integrante
+                  // Agrupar por titular (socio o externo)
                   const grupos = {};
                   talLoteria.forEach(t => {
-                    if (!grupos[t.integrante_id]) grupos[t.integrante_id] = { nombre: t.integrante_nombre, talonarios: [] };
-                    grupos[t.integrante_id].talonarios.push(t);
+                    const clave = claveTitular(t);
+                    if (!grupos[clave]) grupos[clave] = { clave, nombre: t.integrante_nombre || "", talonarios: [] };
+                    grupos[clave].talonarios.push(t);
                   });
                   const sortedGrupos = Object.values(grupos).sort((a, b) => {
                     if (sortBy === "vendidas") return b.talonarios.reduce((s,t) => s+(t.cantidad_vendida||0),0) - a.talonarios.reduce((s,t) => s+(t.cantidad_vendida||0),0);
@@ -1317,7 +1370,7 @@ function PanelLoteria({ loteria, talonarios, integrantes, puedeEditar, onRefresh
                     return a.nombre.localeCompare(b.nombre, "es");
                   });
                   return sortedGrupos.map(grupo => (
-                    <GrupoSocioTalonarios key={grupo.talonarios[0].integrante_id}
+                    <GrupoSocioTalonarios key={grupo.clave}
                       grupo={grupo} precio={loteria.precio_participacion || 1}
                       puedeEditar={puedeEditar} onUpdate={updateTalonario} onDelete={deleteTalonario}
                       todosLosTalonarios={talLoteria} loteria={loteria} integrantes={integrantes}

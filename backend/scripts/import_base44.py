@@ -183,6 +183,227 @@ def import_app_config(entities):
     return rows
 
 
+def imported_member_ids(entities):
+    """Ids de los integrantes que import_member mete en la tabla (los que tienen nombre)."""
+    return {m["id"] for m in entities.get("Integrante", []) if (m.get("nombre") or "").strip()}
+
+
+def day(value):
+    """Fecha sin hora: '2026-06-26' o '2026-06-26T10:00:00Z' -> '2026-06-26'. "" -> None."""
+    if not value:
+        return None
+    value = value[:10]
+    date.fromisoformat(value)  # falla aquí si el formato no es AAAA-MM-DD
+    return value
+
+
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+         "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def month_from_concept(concept):
+    """'Cuota Mayo 2026' -> '2026-05' (lo contrario de FeeService.monthConcept)."""
+    parts = (concept or "").split()
+    if len(parts) == 3 and parts[0].casefold() == "cuota" and parts[1].casefold() in MESES \
+            and parts[2].isdigit() and len(parts[2]) == 4:
+        return f"{parts[2]}-{MESES.index(parts[1].casefold()) + 1:02d}"
+    return None
+
+
+def import_fee(entities):
+    # En Base44 no había "mes": se saca del concepto para que las cuotas
+    # mensuales antiguas cuenten como ese mes (y no se puedan duplicar).
+    members = imported_member_ids(entities)
+    rows = []
+    months = set()
+    for r in entities.get("Cuota", []):
+        member_id = r.get("integrante_id")
+        if member_id not in members:
+            # member_id es NOT NULL con clave foránea
+            warn(f"Cuota {r['id']} ('{r.get('concepto')}' de {r.get('integrante_nombre')}): "
+                 f"el integrante {member_id} no está en la copia (o no tiene nombre); se salta")
+            continue
+        month = month_from_concept(r.get("concepto"))
+        if month and (member_id, month) in months:
+            warn(f"Cuota {r['id']}: {r.get('integrante_nombre')} ya tiene una cuota de {month}; "
+                 "se importa sin mes")
+            month = None
+        if month:
+            months.add((member_id, month))
+        rows.append({
+            **base_columns(r),
+            "member_id": member_id,
+            "member_name": r.get("integrante_nombre") or "",
+            "concept": r.get("concepto") or "Cuota",
+            "amount": to_money(r.get("importe")),
+            "paid": bool(r.get("pagada")),
+            "payment_date": day(r.get("fecha_pago")),
+            "month": month,
+        })
+    return rows
+
+
+def import_invoice(entities):
+    # compra_id/compra_nombre (enlace a una compra) no existen en la tabla nueva.
+    members = imported_member_ids(entities)
+    rows = []
+    for r in entities.get("TicketFactura", []):
+        member_id = r.get("integrante_id") or None
+        if member_id and member_id not in members:
+            warn(f"TicketFactura {r['id']}: el integrante {member_id} no se importa; "
+                 "se deja sin integrante (se conserva el nombre)")
+            member_id = None
+        if r.get("compra_id"):
+            warn(f"TicketFactura {r['id']}: se pierde el enlace a la compra {r['compra_id']}")
+        rows.append({
+            **base_columns(r),
+            "type": r.get("tipo"),
+            "name": r.get("nombre"),
+            "supplier": r.get("proveedor"),
+            "date": day(r.get("fecha")),
+            # Base44 guardaba el total sin redondear (91.05000000000001)
+            "amount": to_money(r.get("importe")),
+            "member_id": member_id,
+            "member_name": r.get("integrante_nombre"),
+            "folder": r.get("carpeta"),
+            "items": r.get("items") or [],
+            "photos": r.get("fotos") or [],
+            "notes": r.get("notas"),
+            "paid": bool(r.get("pagado")),
+            "payment_date": day(r.get("fecha_pago")),
+        })
+    return rows
+
+
+def import_useful_link(entities):
+    rows = []
+    for r in entities.get("EnlaceUtil", []):
+        if not r.get("titulo") or not r.get("url"):
+            warn(f"EnlaceUtil {r['id']} sin título o sin URL: se salta")
+            continue
+        rows.append({
+            **base_columns(r),
+            "title": r["titulo"],
+            "url": r["url"],
+            "description": r.get("descripcion"),
+            "folder": r.get("carpeta"),
+            "icon": r.get("icono"),
+        })
+    return rows
+
+
+def number_text(value):
+    """Base44 guardaba numeros_inicio/fin como número (701); la tabla los guarda como texto."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value)
+
+
+def import_lottery(entities):
+    rows = []
+    for r in entities.get("Loteria", []):
+        if not (r.get("nombre") or "").strip():
+            warn(f"Loteria {r['id']} sin nombre: se salta")
+            continue
+        estado = r.get("estado") or "activa"
+        if estado not in ("activa", "cerrada"):
+            warn(f"Loteria {r['id']}: estado '{estado}' desconocido; se importa como cerrada")
+            estado = "cerrada"
+        rows.append({
+            **base_columns(r),
+            "name": r["nombre"],
+            "description": r.get("descripcion") or None,
+            "status": estado,
+            "due_date": day(r.get("fecha_limite")),
+            "lottery_number": number_text(r.get("numero_que_se_juega")),
+            "float_price": to_money(r.get("precio_carroza")),
+            # el frontend lee precio_participacion con "|| 1"
+            "share_price": to_money(r.get("precio_participacion")) if r.get("precio_participacion") not in (None, "") else 1,
+            "total_tickets": to_int(r.get("total_papeletas"), 0),
+            "ticket_image_url": r.get("imagen_papeleta_url") or None,
+        })
+    return rows
+
+
+def imported_lottery_ids(entities):
+    return {row["id"] for row in import_lottery(entities)}
+
+
+def import_lottery_book(entities):
+    # Un talonario sin su lotería no se puede guardar (clave foránea)
+    lotteries = imported_lottery_ids(entities)
+    members = imported_member_ids(entities)
+    rows = []
+    for r in entities.get("TalonarioLoteria", []):
+        if not r.get("loteria_id"):
+            warn(f"TalonarioLoteria {r['id']} sin lotería: se salta")
+            continue
+        if r["loteria_id"] not in lotteries:
+            warn(f"TalonarioLoteria {r['id']}: la lotería {r['loteria_id']} no está en la copia; se salta")
+            continue
+        member_id = r.get("integrante_id") or None
+        if member_id and member_id not in members:
+            warn(f"TalonarioLoteria {r['id']}: el integrante {member_id} no se importa; "
+                 "se deja sin integrante (se conserva el nombre)")
+            member_id = None
+        rows.append({
+            **base_columns(r),
+            "lottery_id": r["loteria_id"],
+            "member_id": member_id,
+            "member_name": r.get("integrante_nombre"),
+            "first_number": number_text(r.get("numeros_inicio")),
+            "last_number": number_text(r.get("numeros_fin")),
+            "assigned_quantity": to_int(r.get("cantidad_asignada"), 0),
+            "sold_quantity": to_int(r.get("cantidad_vendida"), 0),
+            "returned_quantity": to_int(r.get("cantidad_devuelta"), 0),
+            "delivered": bool(r.get("entregado")),
+            "returned": bool(r.get("devuelto")),
+        })
+    return rows
+
+
+def import_lottery_book_delivery(entities):
+    # Es un historial: si el talonario o el integrante ya no están, la entrega
+    # se importa igual sin el id (como haría ON DELETE SET NULL).
+    members = imported_member_ids(entities)
+    lotteries = imported_lottery_ids(entities)
+    books = {row["id"] for row in import_lottery_book(entities)}
+    rows = []
+    for r in entities.get("EntregaTalonario", []):
+        lottery_id = r.get("loteria_id") or None
+        if lottery_id and lottery_id not in lotteries:
+            warn(f"EntregaTalonario {r['id']}: la lotería {lottery_id} no está en la copia; "
+                 "se importa sin lotería (se conserva el nombre)")
+            lottery_id = None
+        book_id = r.get("talonario_id") or None
+        if book_id and book_id not in books:
+            warn(f"EntregaTalonario {r['id']}: el talonario {book_id} no está en la copia; "
+                 "se importa sin talonario")
+            book_id = None
+        member_id = r.get("integrante_id") or None
+        if member_id and member_id not in members:
+            warn(f"EntregaTalonario {r['id']}: el integrante {member_id} no se importa; "
+                 "se deja sin integrante (se conserva el nombre)")
+            member_id = None
+        rows.append({
+            **base_columns(r),
+            "lottery_id": lottery_id,
+            "lottery_name": r.get("loteria_nombre"),
+            "book_id": book_id,
+            "member_id": member_id,
+            "member_name": r.get("integrante_nombre"),
+            "first_number": number_text(r.get("numeros_inicio")),
+            "last_number": number_text(r.get("numeros_fin")),
+            "assigned_quantity": to_int(r.get("cantidad_asignada")),
+            "sold_quantity": to_int(r.get("cantidad_vendida")),
+            "delivery_date": timestamp(r.get("fecha_entrega") or r.get("created_date")),
+            "notes": r.get("notas"),
+        })
+    return rows
+
+
 # --- cerveza ---
 #
 # En Base44, CervezaEntrada tenía un contador por persona (cervezas, pagado) y
@@ -402,6 +623,12 @@ IMPORTERS = [
     ("beer_batch", import_beer_batch),
     ("beer_consumption", import_beer_consumption),
     ("beer_payment", import_beer_payment),
+    ("fee", import_fee),
+    ("invoice", import_invoice),
+    ("useful_link", import_useful_link),
+    ("lottery", import_lottery),
+    ("lottery_book", import_lottery_book),
+    ("lottery_book_delivery", import_lottery_book_delivery),
 ]
 
 

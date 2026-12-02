@@ -105,6 +105,19 @@ There is no per-person beer counter. A person's beers are the sum of `cantidad` 
 - `TicketFactura`: only `importe` (≥ 0) is required. `items` (list of line objects) and `fotos` (list of URLs) are always returned as arrays. `integrante_id: ""` is stored as `null`, and deleting the `Integrante` sets it to `null` while keeping `integrante_nombre`. Any authenticated user may create, update and delete; `bulk` and `delete-many` are admin only.
 - `EnlaceUtil`: `titulo` and `url` are required. Writing is limited to admins, `secretario`, `tesorero` and `vocal` (like `puedeGestionar` in `Enlaces.jsx`).
 
+### Special rules for lotteries (`Loteria`)
+- `nombre` is required. `estado` is `activa` or `cerrada` (anything else is **400**) and defaults to `activa`.
+- `precio_carroza`, `precio_participacion` and `total_papeletas` are numbers ≥ 0 (`null` is **400**). When missing on create they default to `0`, `1` and `0`.
+- `numero_que_se_juega` is a **string** (keeps leading zeros). `fecha_limite` is a day (`"2026-12-20"`; a date-time is cut to the day). `""` in `fecha_limite`, `numero_que_se_juega` or `imagen_papeleta_url` is stored as `null`.
+- Reading is open to any authenticated user. Creating, updating and deleting is limited to admins, `secretario`, `tesorero` and `vocal` (like `CARGOS_EDIT` in `Loteria.jsx`). `bulk` and `delete-many` are admin only. Deleting a lottery also deletes its `TalonarioLoteria` books (`Loteria.jsx` deletes them first anyway); its `EntregaTalonario` entries are kept with `loteria_id` set to `null` and keep `loteria_nombre`.
+
+### Special rules for lottery books (`TalonarioLoteria`, `EntregaTalonario`)
+- `numeros_inicio` and `numeros_fin` are stored and returned as **strings** (to keep leading zeros). On input they also accept JSON numbers (`701` → `"701"`).
+- `loteria_id` must be an existing `Loteria` (**409** otherwise). `integrante_id` must exist (**409** otherwise). Deleting the `Integrante` sets `integrante_id` to `null` in both entities and keeps `integrante_nombre`.
+- `TalonarioLoteria`: `loteria_id` and `integrante_id` (unless `externo`) are required and can't be changed later (**400**). `cantidad_asignada`, `cantidad_vendida` and `cantidad_devuelta` are integers ≥ 0 and default to `0`; `entregado` and `devuelto` default to `false`. Reading is open to any authenticated user. Creating, updating and deleting is limited to admins, `secretario`, `tesorero` and `vocal` (like `CARGOS_EDIT` in `Loteria.jsx`). Any other member may only `PATCH { cantidad_vendida }` on **their own** books (`integrante_id` = their id); anything else is **403**. `bulk` and `delete-many` are admin only.
+- External holders (shops, people outside the club): a `TalonarioLoteria` with `externo: true` has no `integrante_id` (sending one is **400**) and `integrante_nombre` holds the holder's name (required, can't be emptied later: **400**). `contacto` is optional free text (phone, address…); `""` is stored as `null`. `externo` defaults to `false` and can't be changed later (**400**). Only the managing roles can update external books. For a non-external book, `integrante_id` is still required (**400**).
+- `EntregaTalonario` is a history log: a copy of the book when it was delivered (`loteria_id`, `loteria_nombre`, `talonario_id`, `integrante_id`, `integrante_nombre`, `numeros_*`, `cantidad_*`, `fecha_entrega`, `notas`). `fecha_entrega` is an ISO instant and defaults to now. Deleting the book sets `talonario_id` to `null` and keeps the entry (an unknown `talonario_id` is **409**). Reading is open to any authenticated user; creating is limited to the same roles as `TalonarioLoteria`. `PATCH` only changes `notas` (any other field that changes is **400**); `PATCH`, `DELETE`, `bulk` and `delete-many` are admin only.
+
 ### Entities used by the frontend (57)
 ```
 ActaReunion Actividad AdminLog AppConfig Carpeta CervezaPago ChatGrupo ChatMensaje

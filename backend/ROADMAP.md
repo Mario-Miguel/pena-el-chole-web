@@ -770,7 +770,7 @@ Float, contest and results.
 
 #### `Loteria`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-created_date`
 - used in 3 file(s): `src/components/inicio/WidgetsDashboard.jsx`, `src/pages/Contabilidad.jsx`, `src/pages/Loteria.jsx`
 
@@ -787,7 +787,7 @@ Float, contest and results.
 
 #### `TalonarioLoteria`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-created_date`
 - used in 4 file(s): `src/components/inicio/WidgetsDashboard.jsx`, `src/components/loteria/HerramientasGestion.jsx`, `src/pages/Contabilidad.jsx` …
 
@@ -795,6 +795,8 @@ Float, contest and results.
 | ------------------- | ------------------------ |
 | `cantidad_asignada` | number                   |
 | `cantidad_vendida`  | number                   |
+| `cantidad_devuelta` | number                   |
+| `devuelto`          | boolean                  |
 | `entregado`         | boolean                  |
 | `integrante_id`     | String (id → integrante) |
 | `integrante_nombre` | String                   |
@@ -804,7 +806,7 @@ Float, contest and results.
 
 #### `EntregaTalonario`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `list` · sort: `-fecha_entrega`
 - used in 1 file(s): `src/pages/Loteria.jsx`
 
@@ -817,6 +819,7 @@ Float, contest and results.
 | `integrante_nombre` | String                   |
 | `loteria_id`        | String (id → loteria)    |
 | `loteria_nombre`    | String                   |
+| `notas`             | String                   |
 | `numeros_fin`       | String                   |
 | `numeros_inicio`    | String                   |
 | `talonario_id`      | String (id → talonario)  |

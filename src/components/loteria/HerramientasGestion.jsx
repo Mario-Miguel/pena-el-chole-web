@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { claveTitular } from "@/lib/loteria";
 
 function Badge({ children, color = "gray" }) {
   const colors = {
@@ -41,8 +42,9 @@ export default function HerramientasGestion({ loterias, talonarios, onRefresh })
 
   const bySocio = {};
   talsEnFiltro.forEach(t => {
-    if (!bySocio[t.integrante_id]) {
-      bySocio[t.integrante_id] = {
+    const clave = claveTitular(t);
+    if (!bySocio[clave]) {
+      bySocio[clave] = {
         nombre: t.integrante_nombre,
         talonarios: [],
         totalAsignado: 0,
@@ -51,7 +53,7 @@ export default function HerramientasGestion({ loterias, talonarios, onRefresh })
         totalEntregado: 0,
       };
     }
-    const g = bySocio[t.integrante_id];
+    const g = bySocio[clave];
     g.talonarios.push(t);
     g.totalAsignado += t.cantidad_asignada || 0;
     g.totalVendido += t.cantidad_vendida || 0;

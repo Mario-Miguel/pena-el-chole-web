@@ -23,7 +23,7 @@ Como ejemplo de una entidad ya terminada, mira el paquete [`appconfig`](../appco
 - [ ] `Lottery.java`: la entidad (la tabla en Java)
 - [ ] `LotteryRepository.java`: acceso a la base de datos
 - [ ] `LotteryRequest.java`: lo que llega del frontend al **crear**
-- [ ] `LotteryPatch.java`: lo que llega del frontend al **modificar**
+- [x] ~~`LotteryPatch.java`~~ (ya no hace falta: PATCH genérico con `PatchApplier`)
 - [ ] `LotteryResponse.java`: lo que se devuelve al frontend
 - [ ] `LotteryService.java`: la lógica (con `@Service` y `@Transactional`)
 - [ ] `LotteryController.java`: los endpoints (con `@RestController` y `@RequestMapping("/api/entities/Loteria")`)
