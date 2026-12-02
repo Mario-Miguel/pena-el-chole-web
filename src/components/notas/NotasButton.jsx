@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -11,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
  * Botón de notas con panel desplegable (post-it).
  * Se puede usar en el header (variant="header") o en Perfil (variant="page")
  */
-export default function NotasButton({ variant = "header" }) {
+function NotasButton({ variant = "header" }) {
   const { sesion } = useAuth();
   const [open, setOpen] = useState(false);
   const [notas, setNotas] = useState([]);
@@ -151,3 +152,5 @@ export default function NotasButton({ variant = "header" }) {
     </div>
   );
 }
+
+export default conBackend(NotasButton, ["NotaPersonal"], { ocultar: true });

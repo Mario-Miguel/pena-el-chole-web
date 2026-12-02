@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "@/api/client";
 import { Plus, Search, ChevronDown, QrCode, BarChart2, Trash2, ArrowLeftRight, ShoppingCart, CheckCircle2, CreditCard, Package } from "lucide-react";
@@ -89,7 +90,7 @@ const CATEGORIAS_DEFAULT = [
 ];
 
 // ─── Tab Inventario ───────────────────────────────────────────────────────────
-function TabInventario({ items, cargar, categorias, setCategorias, puedeGestionar, puedePagar, integrantes }) {
+function TabInventarioBase({ items, cargar, categorias, setCategorias, puedeGestionar, puedePagar, integrantes }) {
   const [categoriaActiva, setCategoriaActiva] = useState("todos");
   const [busqueda, setBusqueda] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -297,7 +298,7 @@ function TabInventario({ items, cargar, categorias, setCategorias, puedeGestiona
 }
 
 // ─── Tab Compras ──────────────────────────────────────────────────────────────
-function TabPedidos({ items: itemsAlmacen, cargarAlmacen, integrantes, puedePagar }) {
+function TabPedidosBase({ items: itemsAlmacen, cargarAlmacen, integrantes, puedePagar }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -521,6 +522,9 @@ function TabPedidos({ items: itemsAlmacen, cargarAlmacen, integrantes, puedePaga
 }
 
 // ─── Página principal ────────────────────────────────────────────────────────
+const TabInventario = conBackend(TabInventarioBase, ["ItemAlmacen"]);
+const TabPedidos = conBackend(TabPedidosBase, ["ItemCompra", "PagoRegistrado"]);
+
 export default function Almacen() {
   const { sesion } = useAuth();
   const [tab, setTab] = useState("inventario");

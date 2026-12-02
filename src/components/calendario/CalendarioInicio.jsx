@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { format } from "date-fns";
@@ -9,7 +10,7 @@ import LeyendaPlazos from "./LeyendaPlazos";
 import AnadirPlazoDialog from "./AnadirPlazoDialog";
 import { useAuth } from "../auth/AuthContext";
 
-export default function CalendarioInicio({ cuentasAtras = [] }) {
+function CalendarioInicio({ cuentasAtras = [] }) {
   const { sesion } = useAuth();
   const puedeConfigurar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "secretario";
 
@@ -91,3 +92,5 @@ export default function CalendarioInicio({ cuentasAtras = [] }) {
     </div>
   );
 }
+
+export default conBackend(CalendarioInicio, ["DiaCalendario"], { compacto: true, titulo: "Calendario" });

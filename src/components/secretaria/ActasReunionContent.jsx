@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -8,7 +9,7 @@ import { notificarNuevaActa } from "../../lib/notificaciones";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function ActasReunionContent() {
+function ActasReunionContent() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "secretario" || sesion?.cargo === "vicepresidente";
   const [actas, setActas] = useState([]);
@@ -336,3 +337,5 @@ export default function ActasReunionContent() {
     </div>
   );
 }
+
+export default conBackend(ActasReunionContent, ["ActaReunion"]);

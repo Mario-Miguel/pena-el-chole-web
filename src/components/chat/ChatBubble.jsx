@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -5,7 +6,7 @@ import { createPageUrl } from "@/utils";
 import { motion } from "framer-motion";
 import { getPref } from "@/lib/uiPrefs";
 
-export default function ChatBubble({ mensajesNoLeidos = 0 }) {
+function ChatBubble({ mensajesNoLeidos = 0 }) {
   const [bottomNavVisible, setBottomNavVisible] = useState(
     () => localStorage.getItem("pena_bottom_nav_hidden") !== "true"
   );
@@ -38,3 +39,5 @@ export default function ChatBubble({ mensajesNoLeidos = 0 }) {
     </Link>
   );
 }
+
+export default conBackend(ChatBubble, ["ChatGrupo", "ChatMensaje"], { ocultar: true });

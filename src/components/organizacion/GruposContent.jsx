@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, Users, UserPlus, UserMinus, ChevronDown } from "lucide-react";
@@ -18,7 +19,7 @@ const COLORES = [
   { label: "Teal",    value: "bg-teal-600" },
 ];
 
-export default function GruposContent() {
+function GruposContent() {
   const { sesion } = useAuth();
   const puedeGestionar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente";
 
@@ -205,3 +206,5 @@ export default function GruposContent() {
     </div>
   );
 }
+
+export default conBackend(GruposContent, ["GrupoTrabajo"]);

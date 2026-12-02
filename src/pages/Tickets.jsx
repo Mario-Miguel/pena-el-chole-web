@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
@@ -586,7 +587,7 @@ function CompraTicketModal({ item, onClose }) {
 }
 
 // ─── Página principal ─────────────────────────────────────────────────────────
-export default function Tickets() {
+function Tickets() {
   const qc = useQueryClient();
   const { sesion } = useAuth();
   const puedeGestionar = sesion?.esAdmin || !!sesion?.cargo;
@@ -926,3 +927,5 @@ export default function Tickets() {
     </div>
   );
 }
+
+export default conBackend(Tickets, ["TicketFactura", "Proveedor"]);

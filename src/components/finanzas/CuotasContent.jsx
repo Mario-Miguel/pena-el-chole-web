@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, Check, ChevronDown, ChevronUp } from "lucide-react";
@@ -5,18 +6,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../auth/AuthContext";
+import MisMesesCuota from "./MisMesesCuota";
+import { cargarCuotaMensual } from "@/lib/cuotas";
 
 const IMPORTES_PRESET = [10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
-const IMPORTE_CONFIG_KEY = "cuota_importe";
 
-export default function CuotasContent() {
+function CuotasContent() {
   const { sesion, puedeConfigurar } = useAuth();
   const esAdmin = sesion?.esAdmin || puedeConfigurar;
 
   const [integrantes, setIntegrantes] = useState([]);
   const [cuotas, setCuotas] = useState([]);
-  const [importe, setImporte] = useState(20);
-  const [importeInput, setImporteInput] = useState("");
+  // Cuota mensual (Admin → Ajustes → General): importe por defecto al crear cuotas
+  const [importe, setImporte] = useState(10);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [pendientesOpen, setPendientesOpen] = useState(true);
@@ -29,30 +31,19 @@ export default function CuotasContent() {
   const [fEnviarNotif, setFEnviarNotif] = useState(false);
 
   const loadData = useCallback(async () => {
-    const [members, cuotasData, configs] = await Promise.all([
+    const [members, cuotasData, cuotaMensual] = await Promise.all([
       api.entities.Integrante.list(),
       api.entities.Cuota.list("-created_date"),
-      api.entities.AppConfig.filter({ clave: IMPORTE_CONFIG_KEY }),
+      cargarCuotaMensual(),
     ]);
     const miembrosConCuota = members.filter(m => m.categoria === "socios" || m.categoria === "cargos");
     setIntegrantes(miembrosConCuota.sort((a, b) => a.nombre.localeCompare(b.nombre)));
     setCuotas(cuotasData);
-    if (configs.length > 0) setImporte(parseFloat(configs[0].valor));
+    setImporte(cuotaMensual);
     setLoading(false);
   }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
-
-  const handleSaveImporte = async (val) => {
-    if (!esAdmin) return;
-    setImporte(val);
-    const existing = await api.entities.AppConfig.filter({ clave: IMPORTE_CONFIG_KEY });
-    if (existing.length > 0) {
-      await api.entities.AppConfig.update(existing[0].id, { valor: val.toString() });
-    } else {
-      await api.entities.AppConfig.create({ clave: IMPORTE_CONFIG_KEY, valor: val.toString() });
-    }
-  };
 
   const handleCrearCuotas = async () => {
     if (!fConcepto.trim() || fIntegrantes.length === 0 || fImporte <= 0) return;
@@ -87,10 +78,7 @@ export default function CuotasContent() {
     await api.entities.Cuota.delete(id);
   };
 
-  const cuotasVista = esAdmin ? cuotas : cuotas.filter(c => {
-    const integrante = integrantes.find(i => i.nombre?.toLowerCase() === sesion?.nombre?.toLowerCase());
-    return integrante && c.integrante_id === integrante.id;
-  });
+  const cuotasVista = esAdmin ? cuotas : cuotas.filter(c => c.integrante_id === sesion?.integranteId);
 
   const pendientes = cuotasVista.filter(c => !c.pagada);
   const pagadas    = cuotasVista.filter(c => c.pagada);
@@ -119,25 +107,6 @@ export default function CuotasContent() {
     <div className="space-y-5">
       {/* Resumen + config importe */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 space-y-3">
-        {esAdmin && (
-          <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Importe por defecto</p>
-            <div className="flex flex-wrap gap-2">
-              {IMPORTES_PRESET.map(v => (
-                <button key={v} onClick={() => handleSaveImporte(v)}
-                  className={`px-3 py-1.5 rounded-xl text-sm font-bold border transition-all ${importe === v ? "bg-[#630027] text-white border-[#630027] shadow-sm" : "bg-white text-gray-600 border-gray-200 hover:border-[#630027]/40"}`}>
-                  {v}€
-                </button>
-              ))}
-              <div className="flex items-center gap-1">
-                <input type="number" value={importeInput} onChange={e => setImporteInput(e.target.value)} placeholder="Otro"
-                  className="w-20 border border-gray-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none" />
-                <button onClick={() => { const v = parseFloat(importeInput); if (v > 0) { handleSaveImporte(v); setImporteInput(""); } }}
-                  className="px-3 py-1.5 bg-[#630027]/10 text-[#630027] rounded-xl text-sm font-bold hover:bg-[#630027]/20 transition-colors">✓</button>
-              </div>
-            </div>
-          </div>
-        )}
         <div className="flex divide-x divide-gray-100">
           <div className="flex-1 text-center pr-4">
             <p className="text-2xl font-black text-red-500">{totalPendiente.toFixed(2).replace(".", ",")}€</p>
@@ -149,6 +118,11 @@ export default function CuotasContent() {
           </div>
         </div>
       </div>
+
+      {/* Meses pagados del propio usuario */}
+      {sesion?.integranteId && (
+        <MisMesesCuota integranteId={sesion.integranteId} integranteNombre={sesion.nombre} onChange={loadData} />
+      )}
 
       {/* Aviso personal */}
       {!esAdmin && pendientes.length > 0 && (
@@ -337,3 +311,5 @@ function CuotaRow({ cuota, onToggle, onDelete, esAdmin }) {
     </div>
   );
 }
+
+export default conBackend(CuotasContent, ["Cuota"]);

@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus } from "lucide-react";
@@ -8,7 +9,7 @@ import FolderCard from "../components/galeria/FolderCard";
 import NewFolderDialog from "../components/galeria/NewFolderDialog";
 import FolderView from "../components/galeria/FolderView";
 
-export default function Memoria() {
+function Memoria() {
   const [carpetas, setCarpetas] = useState([]);
   const [mediaCounts, setMediaCounts] = useState({});
   const [loading, setLoading] = useState(true);
@@ -111,3 +112,5 @@ export default function Memoria() {
     </div>
   );
 }
+
+export default conBackend(Memoria, ["Carpeta", "MediaItem"]);

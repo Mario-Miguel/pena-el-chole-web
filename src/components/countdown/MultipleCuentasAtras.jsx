@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -120,7 +121,7 @@ function FormCuentaAtras({ inicial, onGuardar, onCancelar }) {
   );
 }
 
-export default function MultipleCuentasAtras({ puedeConfigurar }) {
+function MultipleCuentasAtras({ puedeConfigurar }) {
   const [cuentas, setCuentas] = useState([]);
   const [fijadaId, setFijadaId] = useState(null);
   const [timeLeftMap, setTimeLeftMap] = useState({});
@@ -349,3 +350,5 @@ export default function MultipleCuentasAtras({ puedeConfigurar }) {
     </div>
   );
 }
+
+export default conBackend(MultipleCuentasAtras, ["CuentaAtras"], { compacto: true, titulo: "Cuentas atrás" });

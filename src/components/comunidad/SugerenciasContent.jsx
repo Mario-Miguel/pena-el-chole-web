@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Send, ThumbsUp, Trash2, Archive, ChevronDown } from "lucide-react";
@@ -8,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../auth/AuthContext";
 import ConfirmDialog from "../ConfirmDialog";
 
-export default function SugerenciasContent() {
+function SugerenciasContent() {
   const { sesion } = useAuth();
   const usuarioId = sesion?.integranteId || "";
   const esAdmin = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente";
@@ -180,3 +181,5 @@ export default function SugerenciasContent() {
     </div>
   );
 }
+
+export default conBackend(SugerenciasContent, ["Sugerencia"]);

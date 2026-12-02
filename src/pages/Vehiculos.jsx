@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Plus, Truck, CheckCircle, Circle, Trash2, AlertTriangle, ClipboardList, Wrench, ChevronDown, ChevronUp } from "lucide-react";
@@ -23,7 +24,7 @@ const VEHICULO_COLORES = {
 const TABS = ["piezas", "revisiones", "tareas"];
 const TAB_LABELS = { piezas: "Piezas", revisiones: "Revisiones", tareas: "Tareas" };
 
-export default function Vehiculos() {
+function Vehiculos() {
   const { sesion } = useAuth();
   const puedeGestionar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente" || sesion?.cargo === "secretario" || sesion?.cargo === "tesorero" || sesion?.cargo === "vocal";
 
@@ -434,3 +435,5 @@ export default function Vehiculos() {
     </motion.div>
   );
 }
+
+export default conBackend(Vehiculos, ["Vehiculo", "VehiculoPieza", "VehiculoRevision", "VehiculoTarea"]);

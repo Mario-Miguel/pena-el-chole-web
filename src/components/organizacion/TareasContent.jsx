@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, CheckCircle2, ChevronDown, Search } from "lucide-react";
@@ -8,7 +9,7 @@ import { es } from "date-fns/locale";
 import TaskItem from "../tareas/TaskItem";
 import TaskDialog from "../tareas/TaskDialog";
 
-export default function TareasContent() {
+function TareasContent() {
   const [tareas, setTareas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -123,3 +124,5 @@ export default function TareasContent() {
     </div>
   );
 }
+
+export default conBackend(TareasContent, ["Tarea"]);

@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { getPref } from "@/lib/uiPrefs";
 
-export default function NotasBubble() {
+function NotasBubble() {
   const { sesion } = useAuth();
   const [open, setOpen] = useState(false);
   const [notas, setNotas] = useState([]);
@@ -176,3 +177,5 @@ export default function NotasBubble() {
     </>
   );
 }
+
+export default conBackend(NotasBubble, ["NotaPersonal"], { ocultar: true });

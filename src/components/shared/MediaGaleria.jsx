@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Upload, Loader2, Trash2, Link as LinkIcon, Youtube, Video, X, Download, Plus, ExternalLink, FileText, Play } from "lucide-react";
@@ -20,7 +21,7 @@ function getFileExt(url) {
   try { return decodeURIComponent(url.split("/").pop().split("?")[0]).split(".").pop().toLowerCase(); } catch { return ""; }
 }
 
-export default function MediaGaleria({ parentId, seccion, puedeEditar: puedeEditarProp }) {
+function MediaGaleria({ parentId, seccion, puedeEditar: puedeEditarProp }) {
   const { sesion } = useAuth();
   const puedeEditar = puedeEditarProp ?? (sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente");
   const [docs, setDocs] = useState([]);
@@ -310,3 +311,5 @@ export default function MediaGaleria({ parentId, seccion, puedeEditar: puedeEdit
     </div>
   );
 }
+
+export default conBackend(MediaGaleria, ["ObraDocumento"], { compacto: true, titulo: "Galería" });

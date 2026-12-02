@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Archive, ChevronDown, ChevronUp, Trash2, ShoppingBag, CreditCard } from "lucide-react";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export default function ArchivoCompras({ items, onArchivar, onRefresh }) {
+function ArchivoCompras({ items, onArchivar, onRefresh }) {
   const { sesion } = useAuth();
   const puedeArchivar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente";
   const [archivos, setArchivos] = useState([]);
@@ -224,3 +225,5 @@ export default function ArchivoCompras({ items, onArchivar, onRefresh }) {
     </div>
   );
 }
+
+export default conBackend(ArchivoCompras, ["CompraArchivo"], { compacto: true, titulo: "Archivo de compras" });

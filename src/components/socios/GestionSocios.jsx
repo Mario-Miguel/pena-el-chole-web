@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Check, X, ChevronDown, ChevronUp, Search } from "lucide-react";
@@ -17,7 +18,7 @@ function Badge({ pagada }) {
     : <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-500 flex items-center gap-1"><X className="w-3 h-3" />Pendiente</span>;
 }
 
-export default function GestionSocios() {
+function GestionSocios() {
   const [integrantes, setIntegrantes] = useState([]);
   const [cuotas, setCuotas]           = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -267,3 +268,5 @@ export default function GestionSocios() {
     </div>
   );
 }
+
+export default conBackend(GestionSocios, ["Cuota"]);

@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { BookOpen, Plus, RefreshCw, Users, ListFilter, BarChart3 } from "lucide-react";
 import { api } from "@/api/client";
@@ -13,7 +14,7 @@ function fmt(v) {
   return n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
 
-export default function Contabilidad() {
+function Contabilidad() {
   const { sesion } = useAuth();
   const canEdit = sesion?.esAdmin === true || !!sesion?.cargo;
 
@@ -289,3 +290,5 @@ export default function Contabilidad() {
     </div>
   );
 }
+
+export default conBackend(Contabilidad, ["MovimientoCaja", "Cuota", "TicketFactura", "DeudaProveedor", "PagoRegistrado", "Loteria", "TalonarioLoteria"]);

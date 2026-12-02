@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
@@ -7,7 +8,7 @@ import { es } from "date-fns/locale";
 
 const fmt = (v) => (parseFloat(v) || 0).toFixed(2);
 
-export default function DeudasPanel({ puedeGestionar }) {
+function DeudasPanel({ puedeGestionar }) {
   const qc = useQueryClient();
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({ proveedor: "", concepto: "", importe: "", fecha_vencimiento: "", notas: "" });
@@ -136,3 +137,5 @@ export default function DeudasPanel({ puedeGestionar }) {
     </div>
   );
 }
+
+export default conBackend(DeudasPanel, ["DeudaProveedor"], { compacto: true, titulo: "Deudas con proveedores" });

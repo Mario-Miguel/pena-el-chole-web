@@ -1,10 +1,11 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useEffect, useState } from "react";
 import { api } from "@/api/client";
 import { ArrowDown, ArrowUp, Clock } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
-export default function HistorialMovimientos({ itemId }) {
+function HistorialMovimientos({ itemId }) {
   const [movimientos, setMovimientos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,3 +59,5 @@ export default function HistorialMovimientos({ itemId }) {
     </div>
   );
 }
+
+export default conBackend(HistorialMovimientos, ["MovimientoAlmacen"], { compacto: true, titulo: "Historial de movimientos" });

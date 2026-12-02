@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus } from "lucide-react";
@@ -6,7 +7,7 @@ import ObraAnioCard from "../obra/ObraAnioCard";
 import NuevoAnioDialog from "../obra/NuevoAnioDialog";
 import { useAuth } from "../auth/AuthContext";
 
-export default function ObraContent() {
+function ObraContent() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente";
   const [anios, setAnios] = useState([]);
@@ -64,3 +65,5 @@ export default function ObraContent() {
     </div>
   );
 }
+
+export default conBackend(ObraContent, ["ObraAnio", "ObraDocumento"]);

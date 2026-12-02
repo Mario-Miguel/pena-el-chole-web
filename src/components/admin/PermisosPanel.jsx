@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, Shield, Eye, Edit3, Check, X } from "lucide-react";
@@ -150,7 +151,7 @@ function NuevoPermisoForm({ integrantes, onGuardado, onCancelar }) {
   );
 }
 
-export default function PermisosPanel() {
+function PermisosPanel() {
   const [permisos, setPermisos] = useState([]);
   const [integrantes, setIntegrantes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -300,3 +301,5 @@ export default function PermisosPanel() {
     </div>
   );
 }
+
+export default conBackend(PermisosPanel, ["PermisoSeccion"]);

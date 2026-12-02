@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
@@ -7,7 +8,7 @@ import { X, TrendingUp, Package, BarChart2, Archive, ChevronDown, ChevronUp, Tra
 
 const COLORS = ["#630027", "#b91c1c", "#d97706", "#15803d", "#1d4ed8", "#7c3aed", "#be185d", "#0891b2"];
 
-export default function EstadisticasAlmacen({ items, onClose, onArchivar }) {
+function EstadisticasAlmacen({ items, onClose, onArchivar }) {
   const [movimientos, setMovimientos] = useState([]);
   const [archivos, setArchivos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -355,3 +356,5 @@ export default function EstadisticasAlmacen({ items, onClose, onArchivar }) {
     </div>
   );
 }
+
+export default conBackend(EstadisticasAlmacen, ["MovimientoAlmacen"], { compacto: true, titulo: "Estadísticas" });

@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Plus, ThumbsUp, Check, X, Trash2 } from "lucide-react";
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function SugerenciasActividades({ sesion, puedeGestionar }) {
+function SugerenciasActividades({ sesion, puedeGestionar }) {
   const [sugerencias, setSugerencias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(null);
@@ -158,3 +159,5 @@ export default function SugerenciasActividades({ sesion, puedeGestionar }) {
     </div>
   );
 }
+
+export default conBackend(SugerenciasActividades, ["SugerenciaActividad"], { compacto: true, titulo: "Sugerencias de actividades" });

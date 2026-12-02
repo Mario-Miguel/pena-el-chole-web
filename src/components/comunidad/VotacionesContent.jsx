@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, ChevronDown } from "lucide-react";
@@ -7,7 +8,7 @@ import VotacionCard from "../votaciones/VotacionCard";
 import NuevaVotacionDialog from "../votaciones/NuevaVotacionDialog";
 import { useAuth } from "../auth/AuthContext";
 
-export default function VotacionesContent() {
+function VotacionesContent() {
   const { sesion, puedeConfigurar } = useAuth();
   const [votaciones, setVotaciones] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -113,3 +114,5 @@ export default function VotacionesContent() {
     </div>
   );
 }
+
+export default conBackend(VotacionesContent, ["Votacion", "VotoRespuesta"]);

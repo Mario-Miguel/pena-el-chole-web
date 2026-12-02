@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, ChevronDown, ChevronUp, TrendingUp, TrendingDown, Download } from "lucide-react";
@@ -190,7 +191,7 @@ function PresupuestoCard({ ppto, onDelete }) {
   );
 }
 
-export default function PresupuestoContent() {
+function PresupuestoContent() {
   const { puedeConfigurar } = useAuth();
   const [presupuestos, setPresupuestos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -249,3 +250,5 @@ export default function PresupuestoContent() {
     </div>
   );
 }
+
+export default conBackend(PresupuestoContent, ["Presupuesto"]);

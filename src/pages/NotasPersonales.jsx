@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, Save, X } from "lucide-react";
@@ -8,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../components/auth/AuthContext";
 
-export default function NotasPersonales() {
+function NotasPersonales() {
   const { sesion } = useAuth();
   const usuarioId = sesion?.integranteId || "";
   const [notas, setNotas] = useState([]);
@@ -159,3 +160,5 @@ export default function NotasPersonales() {
     </motion.div>);
 
 }
+
+export default conBackend(NotasPersonales, ["NotaPersonal"]);

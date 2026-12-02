@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useRef } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, Upload, Loader2 } from "lucide-react";
@@ -115,7 +116,7 @@ function NuevaMascotaForm({ integrantes, onGuardado, onCancelar }) {
   );
 }
 
-export default function MascotasPanel({ integrantes, puedeGestionar }) {
+function MascotasPanel({ integrantes, puedeGestionar }) {
   const [mascotas, setMascotas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -225,3 +226,5 @@ export default function MascotasPanel({ integrantes, puedeGestionar }) {
     </div>
   );
 }
+
+export default conBackend(MascotasPanel, ["Mascota"], { compacto: true, titulo: "Mascotas" });

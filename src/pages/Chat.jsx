@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "@/api/client";
 import { Plus, ArrowLeft, Send, Upload, X, Users, Info, FileText, Link2, Camera, Paperclip, Image, Archive, Bot, Lock, MessageSquare, Trash2, Reply, SmilePlus } from "lucide-react";
@@ -26,7 +27,7 @@ const FILTROS = [
   { value: "enlaces", label: "🔗 Enlaces", icon: Link2 },
 ];
 
-export default function Chat() {
+function Chat() {
   const { sesion, puedeConfigurar, integrantes: integrantesCtx, cargarIntegrantes } = useAuth();
   const usuarioId = sesion?.integranteId || "";
   const { showNotification } = usePushNotifications();
@@ -778,3 +779,5 @@ Mensaje del usuario: ${textoEnviar}`,
     </div>
   );
 }
+
+export default conBackend(Chat, ["ChatGrupo", "ChatMensaje"]);

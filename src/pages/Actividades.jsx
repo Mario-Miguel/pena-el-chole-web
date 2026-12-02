@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Calendar, Lightbulb, Bell } from "lucide-react";
@@ -17,7 +18,7 @@ const TABS = [
   { id: "sugerencias",label: "Sugerencias",  icon: Lightbulb },
 ];
 
-export default function Actividades() {
+function Actividades() {
   const { sesion, puedeConfigurar } = useAuth();
   const puedeGestionar = puedeConfigurar || sesion?.cargo != null;
   const [tab, setTab] = useState("proximas");
@@ -217,3 +218,5 @@ export default function Actividades() {
     </motion.div>
   );
 }
+
+export default conBackend(Actividades, ["Actividad"]);

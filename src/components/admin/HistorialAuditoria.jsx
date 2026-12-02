@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { RefreshCw } from "lucide-react";
@@ -15,7 +16,7 @@ const ENTIDAD_EMOJIS = {
   AppConfig: "⚙️", PagoRegistrado: "💰", DiaCalendario: "📅",
 };
 
-export default function HistorialAuditoria() {
+function HistorialAuditoria() {
   const [historial, setHistorial] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -85,3 +86,5 @@ export default function HistorialAuditoria() {
     </div>
   );
 }
+
+export default conBackend(HistorialAuditoria, ["AdminLog"]);

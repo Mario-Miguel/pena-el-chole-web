@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, ExternalLink, FolderOpen, Link as LinkIcon, Edit2, Check, X, Pencil } from "lucide-react";
@@ -9,7 +10,7 @@ import HelpIcon from "../components/layout/HelpIcon";
 
 const EMOJIS = ["🔗", "📄", "🌐", "📋", "🎨", "🛠️", "📦", "🏛️", "📸", "🎵", "🗺️", "📞"];
 
-export default function Enlaces() {
+function Enlaces() {
   const { sesion } = useAuth();
   const puedeGestionar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente" || sesion?.cargo === "secretario" || sesion?.cargo === "tesorero" || sesion?.cargo === "vocal";
 
@@ -345,3 +346,5 @@ export default function Enlaces() {
     </motion.div>
   );
 }
+
+export default conBackend(Enlaces, ["EnlaceUtil"]);

@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus } from "lucide-react";
@@ -11,7 +12,7 @@ import AnadirPlazoDialog from "../components/calendario/AnadirPlazoDialog";
 import LeyendaPlazos from "../components/calendario/LeyendaPlazos";
 import { motion } from "framer-motion";
 
-export default function Calendario() {
+function Calendario() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente";
   const [mesActual, setMesActual] = useState(new Date());
@@ -137,3 +138,5 @@ export default function Calendario() {
     </motion.div>
   );
 }
+
+export default conBackend(Calendario, ["DiaCalendario"]);

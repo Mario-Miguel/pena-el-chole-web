@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Search, RefreshCw, Filter } from "lucide-react";
@@ -21,7 +22,7 @@ const ENTIDAD_EMOJIS = {
   Votacion: "📊", DiaCalendario: "📅",
 };
 
-export default function AuditoriaPanel() {
+function AuditoriaPanel() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtroUsuario, setFiltroUsuario] = useState("");
@@ -126,3 +127,5 @@ export default function AuditoriaPanel() {
     </div>
   );
 }
+
+export default conBackend(AuditoriaPanel, ["AdminLog"]);

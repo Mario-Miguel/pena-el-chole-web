@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -51,7 +52,7 @@ function exportarDocPDF(doc) {
   URL.revokeObjectURL(url);
 }
 
-export default function GestionDocumentalContent({ puedeEditar: puedeEditarProp }) {
+function GestionDocumentalContent({ puedeEditar: puedeEditarProp }) {
   const { sesion } = useAuth();
   const puedeEditar = puedeEditarProp !== undefined
     ? puedeEditarProp
@@ -398,3 +399,5 @@ export default function GestionDocumentalContent({ puedeEditar: puedeEditarProp 
     </div>
   );
 }
+
+export default conBackend(GestionDocumentalContent, ["Documento"]);

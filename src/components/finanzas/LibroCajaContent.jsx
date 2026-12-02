@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -15,7 +16,7 @@ const CATEGORIAS = {
   otros:      { label: "Otros",       color: "bg-gray-100 text-gray-700" },
 };
 
-export default function LibroCajaContent() {
+function LibroCajaContent() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "tesorero" || sesion?.cargo === "vicepresidente";
   const [movimientos, setMovimientos] = useState([]);
@@ -170,3 +171,5 @@ export default function LibroCajaContent() {
     </div>
   );
 }
+
+export default conBackend(LibroCajaContent, ["MovimientoCaja"]);

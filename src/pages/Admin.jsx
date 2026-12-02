@@ -20,6 +20,7 @@ import IACreador from "../components/admin/IACreador";
 import AuditoriaPanel from "../components/admin/AuditoriaPanel";
 import PermisosPanel from "../components/admin/PermisosPanel";
 import AjustesApp from "../components/admin/AjustesApp";
+import AjustesGenerales from "@/components/admin/AjustesGenerales";
 import ConfigNotificaciones from "../components/admin/ConfigNotificaciones";
 import HistorialAuditoria from "../components/admin/HistorialAuditoria";
 import { registrarLog } from "../lib/registrarLog";
@@ -677,9 +678,10 @@ export default function Admin() {
 
 // ═══ AJUSTES CON CATEGORÍAS ═══
 function AjustesConCategorias({ disabledPages, savingMenu, togglePageDisabled }) {
-  const [abierto, setAbierto] = useState("apariencia");
+  const [abierto, setAbierto] = useState("general");
 
   const categorias = [
+    { id: "general",    label: "General",    emoji: "⚙️" },
     { id: "apariencia", label: "Apariencia", emoji: "🎨" },
     { id: "menu",       label: "Menú",       emoji: "📋" },
     { id: "privacidad", label: "Privacidad", emoji: "🔒" },
@@ -700,6 +702,7 @@ function AjustesConCategorias({ disabledPages, savingMenu, togglePageDisabled })
 
           {abierto === cat.id && (
             <div className="border-t border-gray-50 px-4 pb-4 pt-3">
+              {cat.id === "general" && <AjustesGenerales />}
               {cat.id === "apariencia" && <AjustesApp />}
 
               {cat.id === "menu" && (

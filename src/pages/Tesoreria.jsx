@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useMemo } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../components/auth/AuthContext";
@@ -14,7 +15,7 @@ function fmtFecha(iso) {
   return `${d.getDate()} ${MESES_SHORT[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-export default function Tesoreria() {
+function Tesoreria() {
   const { sesion, puedeConfigurar } = useAuth();
   const esAdmin = sesion?.esAdmin || puedeConfigurar ||
     ["presidente","vicepresidente","tesorero"].includes(sesion?.cargo);
@@ -207,3 +208,5 @@ export default function Tesoreria() {
     </motion.div>
   );
 }
+
+export default conBackend(Tesoreria, ["Cuota", "MovimientoCaja", "ItemCompra"]);

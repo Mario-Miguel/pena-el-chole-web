@@ -6,7 +6,11 @@
  * En producción se puede apuntar a otro host con VITE_API_URL.
  */
 
-const API_URL = `${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/api`;
+import {
+  configurarSonda, estaNoImplementada, marcarImplementada, marcarNoImplementada,
+} from "@/lib/backendDisponible";
+
+const API_URL =`${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/api`;
 
 const TOKEN_KEY = "pena_token";
 const SESION_KEY = "pena_sesion";
@@ -69,6 +73,40 @@ async function request(method, path, { body, query, form } = {}) {
   return data;
 }
 
+// ─── Entidades aún sin backend ──────────────────────────────────────────────
+// Si el endpoint de una entidad no existe todavía (404 en la colección), las
+// lecturas devuelven [] para que las vistas que mezclan varias entidades sigan
+// funcionando, y las escrituras fallan con un mensaje claro. Las secciones
+// propias de esa entidad muestran <EnConstruccion> (ver components/shared).
+
+export class NoImplementadoError extends ApiError {
+  constructor(entidad) {
+    super("Esta función todavía está en construcción", 404, null);
+    this.entidad = entidad;
+    this.noImplementado = true;
+  }
+}
+
+// Rutas de colección: un 404 en ellas solo puede significar "no existe el endpoint"
+async function requestEntidad(entidad, method, path, opts, { esColeccion = false, vacioSiFalta = false } = {}) {
+  if (estaNoImplementada(entidad)) {
+    if (vacioSiFalta) return [];
+    throw new NoImplementadoError(entidad);
+  }
+  try {
+    const data = await request(method, path, opts);
+    if (esColeccion) marcarImplementada(entidad);
+    return data;
+  } catch (e) {
+    if (esColeccion && e instanceof ApiError && e.status === 404) {
+      marcarNoImplementada(entidad);
+      if (vacioSiFalta) return [];
+      throw new NoImplementadoError(entidad);
+    }
+    throw e;
+  }
+}
+
 // ─── Tiempo real (Server-Sent Events) ───────────────────────────────────────
 // Una única conexión compartida; cada evento es { entity, type, id, data }.
 
@@ -106,22 +144,25 @@ function subscribe(entity, callback) {
 
 function entityClient(name) {
   const base = `/entities/${encodeURIComponent(name)}`;
+  const req = (method, path, opts, flags) => requestEntidad(name, method, path, opts, flags);
+  const lectura = { esColeccion: true, vacioSiFalta: true };
+  const coleccion = { esColeccion: true };
   return {
     list: (sort, limit, skip) =>
-      request("GET", base, { query: { sort, limit, skip } }),
+      req("GET", base, { query: { sort, limit, skip } }, lectura),
     filter: (query = {}, sort, limit, skip) =>
-      request("GET", base, { query: { ...query, sort, limit, skip } }),
-    get: (id) => request("GET", `${base}/${id}`),
-    create: (data) => request("POST", base, { body: data }),
-    bulkCreate: (items) => request("POST", `${base}/bulk`, { body: items }),
-    update: (id, data) => request("PATCH", `${base}/${id}`, { body: data }),
-    delete: (id) => request("DELETE", `${base}/${id}`),
+      req("GET", base, { query: { ...query, sort, limit, skip } }, lectura),
+    get: (id) => req("GET", `${base}/${id}`),
+    create: (data) => req("POST", base, { body: data }, coleccion),
+    bulkCreate: (items) => req("POST", `${base}/bulk`, { body: items }, coleccion),
+    update: (id, data) => req("PATCH", `${base}/${id}`, { body: data }),
+    delete: (id) => req("DELETE", `${base}/${id}`),
     // Acepta un array de ids o el formato heredado { id: { $in: [...] } }
     deleteMany: (idsOrQuery) => {
       const ids = Array.isArray(idsOrQuery) ? idsOrQuery : idsOrQuery?.id?.$in || [];
-      return request("POST", `${base}/delete-many`, { body: { ids } });
+      return req("POST", `${base}/delete-many`, { body: { ids } }, coleccion);
     },
-    schema: () => request("GET", `${base}/schema`),
+    schema: () => req("GET", `${base}/schema`, undefined, coleccion),
     subscribe: (callback) => subscribe(name, callback),
   };
 }
@@ -173,3 +214,6 @@ async function generateImage({ prompt }) {
 }
 
 export const api = { entities, auth, uploadFile, invokeLLM, generateImage };
+
+// <EnConstruccion> pregunta por cada entidad con un listado de 1 elemento
+configurarSonda((entidad) => entities[entidad].list(undefined, 1));

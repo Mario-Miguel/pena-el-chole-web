@@ -10,6 +10,7 @@ import { createPageUrl } from "@/utils";
 import { Link } from "react-router-dom";
 import NotasButton from "../components/notas/NotasButton";
 import MiCervezaPerfil from "../components/cerveza/MiCervezaPerfil";
+import MisMesesCuota from "../components/finanzas/MisMesesCuota";
 import { cargarMiCuentaCerveza, cargarPrecioCerveza } from "@/lib/cerveza";
 
 export default function Perfil() {
@@ -336,6 +337,11 @@ export default function Perfil() {
               })}
             </div>
           </motion.div>
+        )}
+
+        {/* Meses de cuota pagados */}
+        {!sesion.esAdmin && sesion.integranteId && (
+          <MisMesesCuota integranteId={sesion.integranteId} integranteNombre={integrante?.nombre || sesion.nombre} />
         )}
 
         {/* Mi cuenta de cervezas */}

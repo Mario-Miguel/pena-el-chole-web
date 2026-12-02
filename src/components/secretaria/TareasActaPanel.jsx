@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -11,7 +12,7 @@ const ESTADOS = [
   { value: "completada", label: "Completada", icon: CheckCircle2, color: "text-green-500", bg: "bg-green-50" },
 ];
 
-export default function TareasActaPanel({ actaId, actaFecha }) {
+function TareasActaPanel({ actaId, actaFecha }) {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "secretario" || sesion?.cargo === "vicepresidente";
   const [tareas, setTareas] = useState([]);
@@ -154,3 +155,5 @@ export default function TareasActaPanel({ actaId, actaFecha }) {
     </div>
   );
 }
+
+export default conBackend(TareasActaPanel, ["TareaReunion"], { compacto: true, titulo: "Tareas del acta" });

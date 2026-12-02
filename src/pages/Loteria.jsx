@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "../components/auth/AuthContext";
@@ -1519,7 +1520,7 @@ function MiTalonarioCard({ talonario, loteria, precio, vencida, integrante }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Página principal
 // ─────────────────────────────────────────────────────────────────────────────
-export default function Loteria() {
+function Loteria() {
   const { sesion, integrantes: integrantesCtx } = useAuth();
   const [loterias, setLoterias] = useState([]);
   const [talonarios, setTalonarios] = useState([]);
@@ -1742,3 +1743,5 @@ export default function Loteria() {
     </div>
   );
 }
+
+export default conBackend(Loteria, ["Loteria", "TalonarioLoteria", "EntregaTalonario"]);

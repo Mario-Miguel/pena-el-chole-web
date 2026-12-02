@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
@@ -10,7 +11,7 @@ const COLUMNAS = [
   { id: "completada", label: "Completada", color: "bg-green-50", headerColor: "text-green-600", dot: "bg-green-500" },
 ];
 
-export default function KanbanTareas() {
+function KanbanTareas() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "secretario" || sesion?.cargo === "vicepresidente";
   const [tareas, setTareas] = useState([]);
@@ -139,3 +140,5 @@ export default function KanbanTareas() {
     </div>
   );
 }
+
+export default conBackend(KanbanTareas, ["TareaReunion"]);

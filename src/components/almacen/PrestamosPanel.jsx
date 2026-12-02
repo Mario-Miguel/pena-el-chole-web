@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, CheckCircle, Package, ArrowLeftRight } from "lucide-react";
@@ -99,7 +100,7 @@ function NuevoPrestamoForm({ items, onGuardado, onCancelar }) {
   );
 }
 
-export default function PrestamosPanel({ items, puedeGestionar }) {
+function PrestamosPanel({ items, puedeGestionar }) {
   const [prestamos, setPrestamos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -261,3 +262,5 @@ export default function PrestamosPanel({ items, puedeGestionar }) {
     </div>
   );
 }
+
+export default conBackend(PrestamosPanel, ["PrestamoAlmacen"], { compacto: true, titulo: "Préstamos" });

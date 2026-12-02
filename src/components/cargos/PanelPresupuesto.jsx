@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
@@ -41,7 +42,7 @@ function FilaPartida({ fila, idx, onChange, onRemove, disabled }) {
   );
 }
 
-export default function PanelPresupuesto() {
+function PanelPresupuesto() {
   const { puedeConfigurar } = useAuth();
   const [anios, setAnios] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -243,3 +244,5 @@ export default function PanelPresupuesto() {
     </div>
   );
 }
+
+export default conBackend(PanelPresupuesto, ["Presupuesto"], { compacto: true, titulo: "Presupuesto" });

@@ -1,9 +1,10 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus } from "lucide-react";
 import ResultadoAnioCard from "../resultados/ResultadoAnioCard";
 
-export default function ResultadosContent() {
+function ResultadosContent() {
   const [resultados, setResultados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [nuevoAnio, setNuevoAnio] = useState("");
@@ -70,3 +71,5 @@ export default function ResultadosContent() {
     </div>
   );
 }
+
+export default conBackend(ResultadosContent, ["ResultadoAnio"]);

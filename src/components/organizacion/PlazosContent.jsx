@@ -1,3 +1,4 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -270,7 +271,7 @@ function DialogNuevoPlazo({ open, onOpenChange, onGuardar }) {
   );
 }
 
-export default function PlazosContent() {
+function PlazosContent() {
   const { sesion } = useAuth();
   const puedeEditar = sesion?.esAdmin || sesion?.cargo === "presidente" || sesion?.cargo === "vicepresidente" || sesion?.cargo === "secretario";
   const [plazos, setPlazos] = useState([]);
@@ -361,3 +362,5 @@ export default function PlazosContent() {
     </div>
   );
 }
+
+export default conBackend(PlazosContent, ["PlazoCalendario"]);

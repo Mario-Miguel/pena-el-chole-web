@@ -1,7 +1,8 @@
+import { conBackend } from "@/components/shared/EnConstruccion";
 import React from "react";
 import ConcursoSeccionPanel from "../concurso/ConcursoSeccionPanel";
 
-export default function ConcursoContent() {
+function ConcursoContent() {
   return (
     <div className="space-y-5">
       <ConcursoSeccionPanel tipo="bases" />
@@ -10,3 +11,5 @@ export default function ConcursoContent() {
     </div>
   );
 }
+
+export default conBackend(ConcursoContent, ["ConcursoSeccion"]);
