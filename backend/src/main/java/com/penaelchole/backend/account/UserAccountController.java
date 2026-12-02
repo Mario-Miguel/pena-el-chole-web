@@ -8,10 +8,12 @@ import com.penaelchole.backend.common.BaseEntityController;
 @RestController
 @RequestMapping("/api/entities/SesionUsuario")
 public class UserAccountController
-        extends BaseEntityController<UserAccountRequest, UserAccountResponse, UserAccountPatch> {
+        extends BaseEntityController<UserAccountRequest, UserAccountResponse> {
 
     public UserAccountController(UserAccountService service) {
-        super(service, UserAccountPatch::from);
+        // El PATCH llega como JsonNode; UserAccountService trata la contraseña y
+        // el resto lo aplica PatchApplier
+        super(service);
     }
 
 }

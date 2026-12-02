@@ -8,14 +8,19 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
 
-@Service
-public class BeerBatchService implements BaseEntityService<BeerBatchRequest, BeerBatchResponse, BeerBatchPatch> {
-    private final BeerBatchRepository repository;
+import tools.jackson.databind.JsonNode;
 
-    public BeerBatchService(BeerBatchRepository repository) {
+@Service
+public class BeerBatchService implements BaseEntityService<BeerBatchRequest, BeerBatchResponse> {
+    private final BeerBatchRepository repository;
+    private final PatchApplier patchApplier;
+
+    public BeerBatchService(BeerBatchRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -50,10 +55,10 @@ public class BeerBatchService implements BaseEntityService<BeerBatchRequest, Bee
 
     @Override
     @Transactional
-    public BeerBatchResponse update(String id, BeerBatchPatch changes) {
+    public BeerBatchResponse update(String id, JsonNode changes) {
         BeerBatch beerBatch = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se ha encontrado el lote"));
-        beerBatch.applyChanges(changes);
+        patchApplier.apply(beerBatch, changes);
         return BeerBatchResponse.from(beerBatch);
     }
 

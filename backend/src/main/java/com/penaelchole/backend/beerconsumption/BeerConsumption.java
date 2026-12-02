@@ -5,16 +5,25 @@ import com.penaelchole.backend.common.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 /**
  * Una o varias cervezas apuntadas a un integrante. Las cervezas de alguien son
  * la suma de "quantity" de sus consumos sin archivar.
+ *
+ * La cantidad se valida con anotaciones (PatchApplier en los PATCH, Hibernate
+ * antes de guardar). La regla de integrante_id (null sí, "" no) sigue en el
+ * setter.
  */
 @Entity
 public class BeerConsumption extends BaseEntity {
 
     @ApiName("cantidad")
     @Column(nullable = false)
+    // @NotNull solo sirve para el mensaje cuando un PATCH manda "cantidad": null
+    @NotNull(message = "La cantidad no puede estar vacía")
+    @Positive(message = "La cantidad tiene que ser mayor que 0")
     private int quantity;
 
     /** id del Integrante (tabla member). null = invitados. */
@@ -35,7 +44,7 @@ public class BeerConsumption extends BaseEntity {
     }
 
     public BeerConsumption(int quantity, String memberId, String type) {
-        this.quantity = checkQuantity(quantity);
+        this.quantity = quantity;
         this.memberId = checkMemberId(memberId);
         this.type = type;
     }
@@ -45,7 +54,7 @@ public class BeerConsumption extends BaseEntity {
     }
 
     public void setQuantity(int quantity) {
-        this.quantity = checkQuantity(quantity);
+        this.quantity = quantity;
     }
 
     public String getMemberId() {
@@ -78,38 +87,6 @@ public class BeerConsumption extends BaseEntity {
 
     public void setArchiveYear(Integer archiveYear) {
         this.archiveYear = archiveYear;
-    }
-
-    // null = el campo no venía en el JSON (no se toca)
-    // Optional.empty() = venía con valor null
-    public void applyChanges(BeerConsumptionPatch changes) {
-        if (changes.quantity() != null) {
-            setQuantity(changes.quantity()
-                    .orElseThrow(() -> new IllegalArgumentException("La cantidad no puede estar vacía")));
-        }
-
-        if (changes.memberId() != null) {
-            setMemberId(changes.memberId().orElse(null));
-        }
-
-        if (changes.type() != null) {
-            setType(changes.type().orElse(null));
-        }
-
-        if (changes.archived() != null) {
-            setArchived(changes.archived().orElse(false));
-        }
-
-        if (changes.archiveYear() != null) {
-            setArchiveYear(changes.archiveYear().orElse(null));
-        }
-    }
-
-    private static int checkQuantity(int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad tiene que ser mayor que 0");
-        }
-        return quantity;
     }
 
     // null está permitido (invitados), pero "" no: sería un error del cliente

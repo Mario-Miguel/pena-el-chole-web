@@ -8,12 +8,18 @@ import com.penaelchole.backend.common.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotNull;
 
+/**
+ * Lote de cervezas comprado. Cantidad, coste y fecha son obligatorios (@NotNull):
+ * PatchApplier lo comprueba en los PATCH y Hibernate antes de guardar.
+ */
 @Entity
 public class BeerBatch extends BaseEntity {
 
     @ApiName("cantidad")
     @Column(nullable = false)
+    @NotNull(message = "La cantidad no puede estar vacía")
     private Integer quantity;
 
     @ApiName("consumido_ajuste")
@@ -21,10 +27,12 @@ public class BeerBatch extends BaseEntity {
 
     @ApiName("coste")
     @Column(nullable = false)
+    @NotNull(message = "El coste no puede estar vacío")
     private BigDecimal cost;
 
     @ApiName("fecha")
     @Column(nullable = false)
+    @NotNull(message = "La fecha no puede estar vacía")
     private LocalDate date;
 
     @ApiName("notas")
@@ -110,40 +118,5 @@ public class BeerBatch extends BaseEntity {
 
     public void setType(String type) {
         this.type = type;
-    }
-
-    // null = el campo no venía en el JSON (no se toca)
-    // Optional.empty() = venía con valor null
-    public void applyChanges(BeerBatchPatch changes) {
-        if (changes.quantity() != null) {
-            setQuantity(changes.quantity()
-                    .orElseThrow(() -> new IllegalArgumentException("La cantidad no puede estar vacía")));
-        }
-
-        if (changes.consumedAdjustment() != null) {
-            setConsumedAdjustment(changes.consumedAdjustment().orElse(null));
-        }
-
-        if (changes.cost() != null) {
-            setCost(changes.cost()
-                    .orElseThrow(() -> new IllegalArgumentException("El coste no puede estar vacío")));
-        }
-
-        if (changes.date() != null) {
-            setDate(changes.date()
-                    .orElseThrow(() -> new IllegalArgumentException("La fecha no puede estar vacía")));
-        }
-
-        if (changes.notes() != null) {
-            setNotes(changes.notes().orElse(null));
-        }
-
-        if (changes.minimumStock() != null) {
-            setMinimumStock(changes.minimumStock().orElse(null));
-        }
-
-        if (changes.type() != null) {
-            setType(changes.type().orElse(null));
-        }
     }
 }

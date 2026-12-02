@@ -9,7 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 /**
  * Los logros se gestionan desde el panel de Admin (GamificacionesPanel.jsx),
@@ -18,12 +21,14 @@ import com.penaelchole.backend.common.ResourceNotFoundException;
 @Service
 @PreAuthorize("hasRole('ADMIN')")
 public class AchievementService
-        implements BaseEntityService<AchievementRequest, AchievementResponse, AchievementPatch> {
+        implements BaseEntityService<AchievementRequest, AchievementResponse> {
 
     private final AchievementRepository repository;
+    private final PatchApplier patchApplier;
 
-    public AchievementService(AchievementRepository repository) {
+    public AchievementService(AchievementRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -60,10 +65,10 @@ public class AchievementService
 
     @Override
     @Transactional
-    public AchievementResponse update(String id, AchievementPatch changes) {
+    public AchievementResponse update(String id, JsonNode changes) {
         Achievement achievement = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se ha encontrado el logro"));
-        achievement.applyChanges(changes);
+        patchApplier.apply(achievement, changes);
         return AchievementResponse.from(achievement);
     }
 

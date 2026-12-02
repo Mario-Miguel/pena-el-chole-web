@@ -9,7 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 /**
  * Los pagos los gestionan solo presidente, vicepresidente y admins
@@ -19,12 +22,14 @@ import com.penaelchole.backend.common.ResourceNotFoundException;
 @Service
 @PreAuthorize("hasRole('ADMIN')")
 public class BeerPaymentService
-        implements BaseEntityService<BeerPaymentRequest, BeerPaymentResponse, BeerPaymentPatch> {
+        implements BaseEntityService<BeerPaymentRequest, BeerPaymentResponse> {
 
     private final BeerPaymentRepository repository;
+    private final PatchApplier patchApplier;
 
-    public BeerPaymentService(BeerPaymentRepository repository) {
+    public BeerPaymentService(BeerPaymentRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -58,9 +63,9 @@ public class BeerPaymentService
 
     @Override
     @Transactional
-    public BeerPaymentResponse update(String id, BeerPaymentPatch changes) {
+    public BeerPaymentResponse update(String id, JsonNode changes) {
         BeerPayment payment = find(id);
-        payment.applyChanges(changes);
+        patchApplier.apply(payment, changes);
         return BeerPaymentResponse.from(payment);
     }
 

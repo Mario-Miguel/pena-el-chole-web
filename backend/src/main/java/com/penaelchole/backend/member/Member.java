@@ -7,6 +7,7 @@ import com.penaelchole.backend.common.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * Miembro de la peña. Se mapea a la tabla "member"
@@ -14,13 +15,16 @@ import jakarta.persistence.Entity;
  * Spring Boot traduce los nombres camelCase a snake_case: birthDate ->
  * birth_date.
  * 
- * @ApiName indica el nombre que usa el frontend en filtros y sort.
+ * @ApiName indica el nombre que usa el frontend en filtros, sort y PATCH.
+ * Las reglas de los campos están en las anotaciones (@NotBlank): las usa
+ * PatchApplier en los PATCH y Hibernate antes de guardar.
  */
 @Entity
 public class Member extends BaseEntity {
 
     @ApiName("nombre")
     @Column(nullable = false)
+    @NotBlank(message = "El nombre no puede estar vacío")
     private String name;
 
     /** cargos, socios, contribuyentes, socios_honorificos, patitas, especial... */
@@ -78,26 +82,4 @@ public class Member extends BaseEntity {
     public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
-
-    public void applyChanges(MemberPatch changes) {
-        if (changes.name() != null) {
-            String newName = changes.name().orElse(null);
-            if (newName == null || newName.isBlank()) {
-                throw new IllegalArgumentException("El nombre no puede estar vacío");
-            }
-            setName(newName);
-        }
-        if (changes.category() != null) {
-            setCategory(changes.category().orElse(null));
-        }
-
-        if (changes.role() != null) {
-            setRole(changes.role().orElse(null));
-        }
-
-        if (changes.birthDate() != null) {
-            setBirthDate(changes.birthDate().orElse(null));
-        }
-    }
-
 }

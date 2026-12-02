@@ -10,16 +10,21 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class NotificationService
-        implements BaseEntityService<NotificationRequest, NotificationResponse, NotificationPatch> {
+        implements BaseEntityService<NotificationRequest, NotificationResponse> {
 
     private final NotificationRepository repository;
+    private final PatchApplier patchApplier;
 
-    public NotificationService(NotificationRepository repository) {
+    public NotificationService(NotificationRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -55,10 +60,10 @@ public class NotificationService
 
     @Override
     @Transactional
-    public NotificationResponse update(String id, NotificationPatch changes) {
+    public NotificationResponse update(String id, JsonNode changes) {
         Notification notification = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Notificacion no encontrada"));
-        notification.applyChanges(changes);
+        patchApplier.apply(notification, changes);
         return NotificationResponse.from(notification);
     }
 

@@ -285,6 +285,31 @@ class BeerBatchControllerTest {
     }
 
     @Test
+    void patchIgnoresSystemFieldsAndUnknownKeys() throws Exception {
+        patchLote(mahouMarzo.getId(), """
+                {"id": "otro-id", "created_date": "2020-01-01T00:00:00Z", "quantity": 1, "cantidad": 30}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(mahouMarzo.getId()))
+                .andExpect(jsonPath("$.cantidad").value(30));
+        assertThat(repository.existsById("otro-id")).isFalse();
+    }
+
+    @Test
+    void patchFechaAcceptsDateTimeFromToIsoString() throws Exception {
+        patchLote(mahouMarzo.getId(), "{\"fecha\": \"2026-04-02T10:15:00.000Z\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fecha").value("2026-04-02"));
+    }
+
+    @Test
+    void emptyFechaIsLikeNullAndReturns400() throws Exception {
+        patchLote(mahouMarzo.getId(), "{\"fecha\": \"\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La fecha no puede estar vacía"));
+    }
+
+    @Test
     void patchOfMissingBatchReturns404() throws Exception {
         patchLote("no-existe", "{\"stock_minimo\": 1}")
                 .andExpect(status().isNotFound());

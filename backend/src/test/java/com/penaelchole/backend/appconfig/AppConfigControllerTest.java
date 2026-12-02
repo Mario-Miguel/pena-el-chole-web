@@ -295,4 +295,32 @@ class AppConfigControllerTest {
                 .andExpect(status().isNoContent());
         assertThat(repository.count()).isZero();
     }
+
+    // --- PATCH genérico (PatchApplier) ---
+
+    @Test
+    void patchWithNullClaveIsRejected() throws Exception {
+        patchConfig(precio.getId(), "{\"clave\": null, \"valor\": \"3\"}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La clave no se puede modificar"));
+        assertThat(valueOf(precio)).isEqualTo("1.5");
+    }
+
+    @Test
+    void patchWithBlankValorIsRejected() throws Exception {
+        patchConfig(precio.getId(), "{\"valor\": \"  \"}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El valor no puede estar vacío"));
+        assertThat(valueOf(precio)).isEqualTo("1.5");
+    }
+
+    @Test
+    void patchIgnoresSystemFields() throws Exception {
+        patchConfig(precio.getId(), "{\"id\": \"otro\", \"created_by_id\": \"x\", \"valor\": \"4\"}",
+                adminToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(precio.getId()))
+                .andExpect(jsonPath("$.valor").value("4"));
+        assertThat(repository.existsById("otro")).isFalse();
+    }
 }

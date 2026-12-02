@@ -8,7 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 /**
  * Lógica de negocio de los miembros. El controller solo traduce HTTP <->
@@ -16,13 +19,15 @@ import com.penaelchole.backend.common.ResourceNotFoundException;
  */
 @Service
 public class MemberService
-        implements BaseEntityService<MemberRequest, MemberResponse, MemberPatch> {
+        implements BaseEntityService<MemberRequest, MemberResponse> {
 
     private final MemberRepository repository;
+    private final PatchApplier patchApplier;
 
-    // Inyección por constructor: Spring pasa el repositorio automáticamente
-    public MemberService(MemberRepository repository) {
+    // Inyección por constructor: Spring pasa las dependencias automáticamente
+    public MemberService(MemberRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -58,10 +63,10 @@ public class MemberService
 
     @Override
     @Transactional
-    public MemberResponse update(String id, MemberPatch changes) {
+    public MemberResponse update(String id, JsonNode changes) {
         Member member = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Integrante no encontrado"));
-        member.applyChanges(changes);
+        patchApplier.apply(member, changes);
         return MemberResponse.from(member);
     }
 

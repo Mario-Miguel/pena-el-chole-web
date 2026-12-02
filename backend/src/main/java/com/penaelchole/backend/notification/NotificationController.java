@@ -8,10 +8,11 @@ import com.penaelchole.backend.common.BaseEntityController;
 @RestController
 @RequestMapping("/api/entities/Notificacion")
 public class NotificationController
-        extends BaseEntityController<NotificationRequest, NotificationResponse, NotificationPatch> {
+        extends BaseEntityController<NotificationRequest, NotificationResponse> {
 
+    // El PATCH llega como JsonNode y lo aplica PatchApplier en el servicio
     public NotificationController(NotificationService service) {
-        super(service, NotificationPatch::from);
+        super(service);
     }
 
 }

@@ -8,6 +8,7 @@ import com.penaelchole.backend.common.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Pago de cervezas de un integrante. Lo pagado por alguien es la suma de
@@ -22,6 +23,7 @@ public class BeerPayment extends BaseEntity {
 
     @ApiName("importe")
     @Column(nullable = false)
+    @NotNull(message = "El importe no puede estar vacío ni ser 0")
     private BigDecimal amount;
 
     @ApiName("fecha")
@@ -95,35 +97,8 @@ public class BeerPayment extends BaseEntity {
         this.archiveYear = archiveYear;
     }
 
-    // null = el campo no venía en el JSON (no se toca)
-    // Optional.empty() = venía con valor null
-    public void applyChanges(BeerPaymentPatch changes) {
-        if (changes.memberId() != null) {
-            setMemberId(changes.memberId().orElse(null));
-        }
-
-        if (changes.amount() != null) {
-            setAmount(changes.amount().orElse(null));
-        }
-
-        if (changes.date() != null) {
-            setDate(changes.date().orElse(null));
-        }
-
-        if (changes.notes() != null) {
-            setNotes(changes.notes().orElse(null));
-        }
-
-        if (changes.archived() != null) {
-            setArchived(changes.archived().orElse(false));
-        }
-
-        if (changes.archiveYear() != null) {
-            setArchiveYear(changes.archiveYear().orElse(null));
-        }
-    }
-
-    // Puede ser negativo (una corrección), pero no null ni 0
+    // Puede ser negativo (una corrección), pero no null ni 0. El null ya lo
+    // para @NotNull en los PATCH; aquí se mira también para el constructor.
     private static BigDecimal checkAmount(BigDecimal amount) {
         if (amount == null || amount.signum() == 0) {
             throw new IllegalArgumentException("El importe no puede estar vacío ni ser 0");

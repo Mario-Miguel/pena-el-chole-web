@@ -5,7 +5,12 @@ import com.penaelchole.backend.common.BaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Logro de gamificación. Las reglas de los campos están en las anotaciones:
+ * las usa PatchApplier en los PATCH y Hibernate antes de guardar.
+ */
 @Entity
 public class Achievement extends BaseEntity {
 
@@ -23,6 +28,7 @@ public class Achievement extends BaseEntity {
     private String icon;
 
     @ApiName("nombre")
+    @NotBlank(message = "El nombre no puede estar vacío")
     private String name;
 
     @ApiName("puntos")
@@ -105,41 +111,5 @@ public class Achievement extends BaseEntity {
 
     public void setThreshold(int threshold) {
         this.threshold = threshold;
-    }
-
-    // null = el campo no venía en el JSON (no se toca)
-    // Optional.empty() = venía con valor null
-    public void applyChanges(AchievementPatch changes) {
-        if (changes.active() != null) {
-            setActive(changes.active().orElse(false));
-        }
-
-        if (changes.category() != null) {
-            setCategory(changes.category().orElse(null));
-        }
-
-        if (changes.description() != null) {
-            setDescription(changes.description().orElse(null));
-        }
-
-        if (changes.icon() != null) {
-            setIcon(changes.icon().orElse(null));
-        }
-
-        if (changes.name() != null) {
-            String newName = changes.name().orElse(null);
-            if (newName == null || newName.isBlank()) {
-                throw new IllegalArgumentException("El nombre no puede estar vacío");
-            }
-            setName(newName);
-        }
-
-        if (changes.points() != null) {
-            setPoints(changes.points().orElse(0));
-        }
-
-        if (changes.threshold() != null) {
-            setThreshold(changes.threshold().orElse(0));
-        }
     }
 }

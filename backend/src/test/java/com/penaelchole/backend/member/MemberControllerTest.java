@@ -65,7 +65,6 @@ class MemberControllerTest {
                                 .andExpect(jsonPath("$[0].id").value(notNullValue()))
                                 .andExpect(jsonPath("$[0].nombre").value("Pepe"))
                                 .andExpect(jsonPath("$[0].cargo").value("tesorero"))
-                                .andExpect(jsonPath("$[0].cervezas").value(0))
                                 .andExpect(jsonPath("$[0].fecha_nacimiento").value("1990-05-17"))
                                 .andExpect(jsonPath("$[0].created_date").value(notNullValue()));
         }
@@ -206,7 +205,7 @@ class MemberControllerTest {
                                 .content("""
                                                 [
                                                   {"nombre": "Ana", "categoria": "cargos", "cargo": "tesorero",
-                                                   "cervezas": 7, "fecha_nacimiento": "1990-05-17"},
+                                                   "fecha_nacimiento": "1990-05-17"},
                                                   {"nombre": "Luis"}
                                                 ]
                                                 """))
@@ -216,11 +215,9 @@ class MemberControllerTest {
                                 .andExpect(jsonPath("$[0].nombre").value("Ana"))
                                 .andExpect(jsonPath("$[0].categoria").value("cargos"))
                                 .andExpect(jsonPath("$[0].cargo").value("tesorero"))
-                                .andExpect(jsonPath("$[0].cervezas").value(7))
                                 .andExpect(jsonPath("$[0].fecha_nacimiento").value("1990-05-17"))
                                 .andExpect(jsonPath("$[0].created_date").value(notNullValue()))
                                 .andExpect(jsonPath("$[1].nombre").value("Luis"))
-                                .andExpect(jsonPath("$[1].cervezas").value(0))
                                 .andExpect(jsonPath("$[1].fecha_nacimiento").value(nullValue()));
 
                 assertThat(repository.count()).isEqualTo(2);
@@ -414,17 +411,6 @@ class MemberControllerTest {
         }
 
         @Test
-        void numericFilterConvertsValue() throws Exception {
-                Member ana = new Member("Ana", null, null);
-                repository.saveAndFlush(ana);
-                save("Luis", null, null);
-
-                mockMvc.perform(get("/api/entities/Integrante").with(jwt()).param("cervezas", "7"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$[*].nombre").value(contains("Ana")));
-        }
-
-        @Test
         void filterByDateInSnakeCase() throws Exception {
                 Member ana = new Member("Ana", null, null);
                 ana.setBirthDate(LocalDate.of(1990, 5, 17));
@@ -461,9 +447,9 @@ class MemberControllerTest {
 
         @Test
         void filterWithInvalidValueReturns400WithMessage() throws Exception {
-                mockMvc.perform(get("/api/entities/Integrante").with(jwt()).param("cervezas", "abc"))
+                mockMvc.perform(get("/api/entities/Integrante").with(jwt()).param("fecha_nacimiento", "abc"))
                                 .andExpect(status().isBadRequest())
-                                .andExpect(jsonPath("$.message").value("Valor no válido para cervezas: abc"));
+                                .andExpect(jsonPath("$.message").value("Valor no válido para fecha_nacimiento: abc"));
         }
 
         @Test
@@ -481,14 +467,14 @@ class MemberControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {"nombre": "Ana", "categoria": "cargos", "cargo": "tesorero",
-                                                 "cervezas": 7, "fecha_nacimiento": "1990-05-17"}
+                                                 "fecha_nacimiento": "1990-05-17"}
                                                 """))
                                 .andExpect(status().isCreated())
                                 .andExpect(jsonPath("$.id").value(notNullValue()))
                                 .andExpect(jsonPath("$.nombre").value("Ana"))
                                 .andExpect(jsonPath("$.categoria").value("cargos"))
                                 .andExpect(jsonPath("$.cargo").value("tesorero"))
-                                .andExpect(jsonPath("$.cervezas").value(7))
+                                .andExpect(jsonPath("$.cervezas").doesNotExist())
                                 .andExpect(jsonPath("$.fecha_nacimiento").value("1990-05-17"))
                                 .andReturn().getResponse().getContentAsString();
 
@@ -502,14 +488,15 @@ class MemberControllerTest {
         }
 
         @Test
-        void postWithoutBeersDefaultsToZero() throws Exception {
+        void postWithOnlyNombreLeavesOtherFieldsNull() throws Exception {
                 mockMvc.perform(post("/api/entities/Integrante").with(jwt())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {"nombre": "Luis"}
                                                 """))
                                 .andExpect(status().isCreated())
-                                .andExpect(jsonPath("$.cervezas").value(0))
+                                .andExpect(jsonPath("$.categoria").value(nullValue()))
+                                .andExpect(jsonPath("$.cargo").value(nullValue()))
                                 .andExpect(jsonPath("$.fecha_nacimiento").value(nullValue()));
         }
 
@@ -642,5 +629,59 @@ class MemberControllerTest {
                 Member ana = repository.saveAndFlush(new Member("Ana", null, null));
 
                 assertThat(ana.getCreatedById()).isNull();
+        }
+
+        // --- PATCH genérico (PatchApplier) ---
+
+        @Test
+        void patchWithNullNameReturns400WithMessage() throws Exception {
+                Member pepe = repository.saveAndFlush(new Member("Pepe", "cargos", "vocal"));
+
+                mockMvc.perform(patch("/api/entities/Integrante/{id}", pepe.getId()).with(jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"nombre\": null, \"cargo\": \"tesorero\"}"))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.message").value("El nombre no puede estar vacío"));
+
+                // Un error en un campo no aplica los demás
+                Member stored = repository.findById(pepe.getId()).orElseThrow();
+                assertThat(stored.getName()).isEqualTo("Pepe");
+                assertThat(stored.getRole()).isEqualTo("vocal");
+        }
+
+        @Test
+        void patchIgnoresSystemFieldsAndUnknownKeys() throws Exception {
+                Member pepe = repository.saveAndFlush(new Member("Pepe", "cargos", "vocal"));
+
+                mockMvc.perform(patch("/api/entities/Integrante/{id}", pepe.getId()).with(jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {"id": "otro", "created_date": "2000-01-01T00:00:00Z",
+                                                 "created_by_id": "hacker", "no_existe": 1, "nombre": "José"}
+                                                """))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(pepe.getId()))
+                                .andExpect(jsonPath("$.nombre").value("José"))
+                                .andExpect(jsonPath("$.created_by_id").value(nullValue()));
+
+                assertThat(repository.findById(pepe.getId()).orElseThrow().getCreatedDate())
+                                .isEqualTo(pepe.getCreatedDate());
+        }
+
+        @Test
+        void patchDateAcceptsDateTimeAndEmptyString() throws Exception {
+                Member pepe = repository.saveAndFlush(new Member("Pepe", null, null));
+
+                mockMvc.perform(patch("/api/entities/Integrante/{id}", pepe.getId()).with(jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"fecha_nacimiento\": \"1990-05-17T10:15:00.000Z\"}"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.fecha_nacimiento").value("1990-05-17"));
+
+                mockMvc.perform(patch("/api/entities/Integrante/{id}", pepe.getId()).with(jwt())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"fecha_nacimiento\": \"\"}"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.fecha_nacimiento").value(nullValue()));
         }
 }

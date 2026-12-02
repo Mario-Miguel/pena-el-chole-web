@@ -96,6 +96,15 @@ There is no per-person beer counter. A person's beers are the sum of `cantidad` 
 - Closing the year does not delete anything: the frontend PATCHes every open consumption and payment with `{ archivado: true, anio_archivo }`.
 - An unknown `integrante_id` returns **409**, and so does deleting an `Integrante` that still has beer consumptions or payments.
 
+### Special rules for `Cuota`, `TicketFactura` and `EnlaceUtil`
+- **Days** (`Cuota.fecha_pago`, `TicketFactura.fecha`, `TicketFactura.fecha_pago`) are returned as `"2026-03-01"`. On input they also accept a date with time (only the day is kept), and `""` means `null`.
+- `Cuota`: `integrante_id`, `integrante_nombre`, `concepto` and `importe` (≥ 0) are required. `mes` (`"2026-05"`, optional) marks a monthly fee; a member can't have two cuotas for the same `mes` (**409**). Reading is open to any authenticated user. Admins (`esAdmin`, `presidente`, `vicepresidente`) and `tesorero` can do everything. Any other member can only:
+  - `POST` a paid month for **themselves** (`integrante_id` = their own id, with `mes`). The backend ignores `importe` and `concepto` and uses the monthly fee in `AppConfig` `cuota_importe` (**400** if it is not set) and `"Cuota Mayo 2026"`.
+  - `DELETE` a month they marked themselves. Anything else is **403**.
+- An `Integrante` with cuotas cannot be deleted (**409**).
+- `TicketFactura`: only `importe` (≥ 0) is required. `items` (list of line objects) and `fotos` (list of URLs) are always returned as arrays. `integrante_id: ""` is stored as `null`, and deleting the `Integrante` sets it to `null` while keeping `integrante_nombre`. Any authenticated user may create, update and delete; `bulk` and `delete-many` are admin only.
+- `EnlaceUtil`: `titulo` and `url` are required. Writing is limited to admins, `secretario`, `tesorero` and `vocal` (like `puedeGestionar` in `Enlaces.jsx`).
+
 ### Entities used by the frontend (57)
 ```
 ActaReunion Actividad AdminLog AppConfig Carpeta CervezaPago ChatGrupo ChatMensaje
@@ -111,6 +120,13 @@ VehiculoTarea Votacion VotoRespuesta
 `AppConfig` is a key/value store (`clave`, `valor`, where `valor` is often a JSON string). It holds app settings: colours, name, menu labels, disabled pages and so on.
 
 **Implementation tip:** you don't need 58 hand-written controllers to get the app running. A common approach is one generic controller for `/api/entities/{entity}`, backed by a table that stores each record as JSON (PostgreSQL `jsonb`). Then give the important entities (`SesionUsuario`, `Integrante`, the finance ones) their own JPA entity and controller. Spring picks the more specific mapping (`/api/entities/SesionUsuario`) over `/api/entities/{entity}`.
+
+**Entities not implemented yet:** the frontend copes with entities that have no endpoint. If `GET /api/entities/{E}` returns **404**, `client.js` marks `E` as "not implemented" until the page is reloaded:
+- `list`/`filter` on `E` return `[]`.
+- Writes to `E` throw `NoImplementadoError`.
+- The sections that depend on `E` show a "🚧 En construcción" notice (`components/shared/EnConstruccion.jsx`).
+
+So a list endpoint must never answer 404 once it exists: return `[]` instead. The 404 has to come with a valid token; without one the backend answers 401 and the frontend logs the user out.
 
 ---
 

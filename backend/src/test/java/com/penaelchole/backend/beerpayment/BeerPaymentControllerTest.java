@@ -285,6 +285,38 @@ class BeerPaymentControllerTest {
     }
 
     @Test
+    void nullImporteReturnsTheMessage() throws Exception {
+        patchPago(pepeEnero.getId(), "{\"importe\": null}", presidentToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El importe no puede estar vacío ni ser 0"));
+    }
+
+    @Test
+    void zeroImporteInPatchReturns400AndChangesNothing() throws Exception {
+        patchPago(pepeEnero.getId(), "{\"importe\": 0}", presidentToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El importe no puede estar vacío ni ser 0"));
+        assertThat(stored(pepeEnero).getAmount()).isEqualByComparingTo("10.00");
+    }
+
+    @Test
+    void negativeImporteInPatchIsAllowed() throws Exception {
+        patchPago(pepeEnero.getId(), "{\"importe\": -1.5}", presidentToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.importe").value(-1.5));
+    }
+
+    @Test
+    void patchIgnoresSystemFields() throws Exception {
+        patchPago(pepeEnero.getId(), """
+                {"id": "otro-id", "created_date": "2020-01-01T00:00:00Z", "notas": "Bizum"}
+                """, presidentToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(pepeEnero.getId()))
+                .andExpect(jsonPath("$.notas").value("Bizum"));
+    }
+
+    @Test
     void invalidFechaReturns400() throws Exception {
         patchPago(pepeEnero.getId(), "{\"fecha\": \"ayer\"}", presidentToken())
                 .andExpect(status().isBadRequest());

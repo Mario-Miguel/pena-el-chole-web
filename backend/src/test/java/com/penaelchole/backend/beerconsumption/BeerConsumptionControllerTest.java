@@ -310,6 +310,31 @@ class BeerConsumptionControllerTest {
     }
 
     @Test
+    void blankIntegranteIdInPatchReturns400() throws Exception {
+        patchConsumo(pepeMahou.getId(), "{\"integrante_id\": \"\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El integrante no puede estar vacío"));
+        assertThat(stored(pepeMahou).getMemberId()).isEqualTo(pepe.getId());
+    }
+
+    @Test
+    void patchIgnoresSystemFields() throws Exception {
+        patchConsumo(pepeMahou.getId(), """
+                {"id": "otro-id", "created_date": "2020-01-01T00:00:00Z", "cantidad": 3}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(pepeMahou.getId()))
+                .andExpect(jsonPath("$.cantidad").value(3));
+    }
+
+    @Test
+    void nonNumericCantidadReturns400() throws Exception {
+        patchConsumo(pepeMahou.getId(), "{\"cantidad\": \"muchas\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Valor no válido para cantidad"));
+    }
+
+    @Test
     void patchOfMissingConsumptionReturns404() throws Exception {
         patchConsumo("no-existe", "{\"cantidad\": 1}")
                 .andExpect(status().isNotFound());

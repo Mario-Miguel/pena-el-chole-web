@@ -11,10 +11,16 @@ import org.hibernate.type.SqlTypes;
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
 import com.penaelchole.backend.common.NotFilterable;
+import com.penaelchole.backend.common.ReadOnly;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
+/**
+ * Notificación para los integrantes. Una vez publicada, título, tipo, mensaje
+ * y fecha de publicación no cambian (@ReadOnly): con PATCH solo se marca como
+ * leída (leida_por) o se archiva.
+ */
 @Entity
 public class Notification extends BaseEntity {
 
@@ -26,6 +32,7 @@ public class Notification extends BaseEntity {
     private Instant archiveDate;
 
     @ApiName("fecha_publicacion")
+    @ReadOnly
     @Column(nullable = false)
     private Instant publishDate;
 
@@ -36,13 +43,16 @@ public class Notification extends BaseEntity {
     private List<String> readBy;
 
     @ApiName("mensaje")
+    @ReadOnly
     private String message;
 
     @ApiName("tipo")
+    @ReadOnly
     @Column(nullable = false)
     private String type;
 
     @ApiName("titulo")
+    @ReadOnly
     @Column(nullable = false)
     private String title;
 
@@ -60,7 +70,7 @@ public class Notification extends BaseEntity {
         this.archived = archived;
         this.archiveDate = archiveDate;
         this.publishDate = publishDate;
-        this.readBy = readBy == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(readBy));
+        setReadBy(readBy);
         this.message = message;
         this.type = type;
         this.title = title;
@@ -86,70 +96,24 @@ public class Notification extends BaseEntity {
         return publishDate;
     }
 
-    public void setPublishDate(Instant publishDate) {
-        this.publishDate = publishDate;
-    }
-
     public List<String> getReadBy() {
         return List.copyOf(readBy);
     }
 
+    // null = nadie la ha leído; los ids repetidos se quitan manteniendo el orden
     public void setReadBy(List<String> readBy) {
-        this.readBy = new ArrayList<>(readBy);
+        this.readBy = readBy == null ? new ArrayList<>() : new ArrayList<>(new LinkedHashSet<>(readBy));
     }
 
     public String getMessage() {
         return message;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
     public String getType() {
         return type;
     }
 
-    public void setType(String type) {
-        this.type = type;
-    }
-
     public String getTitle() {
         return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public void applyChanges(NotificationPatch changes) {
-        if (changes.title() != null && !changes.title().map(title::equals).orElse(false)) {
-            throw new IllegalArgumentException("El titulo no se puede modificar");
-        }
-
-        if (changes.type() != null && !changes.type().map(type::equals).orElse(false)) {
-            throw new IllegalArgumentException("El tipo no se puede modificar");
-        }
-
-        if (changes.message() != null && !changes.message().map(message::equals).orElse(false)) {
-            throw new IllegalArgumentException("El mensaje no se puede modificar");
-        }
-
-        if (changes.publishDate() != null && !changes.publishDate().map(publishDate::equals).orElse(false)) {
-            throw new IllegalArgumentException("La fecha de publicación no se puede modificar");
-        }
-
-        if (changes.archived() != null) {
-            setArchived(changes.archived().orElse(this.archived));
-        }
-
-        if (changes.archiveDate() != null) {
-            setArchiveDate(changes.archiveDate().orElse(null));
-        }
-
-        if (changes.readBy() != null) {
-            List<String> ids = changes.readBy().orElse(List.of());
-            this.readBy = new ArrayList<>(new LinkedHashSet<>(ids));
-        }
     }
 }

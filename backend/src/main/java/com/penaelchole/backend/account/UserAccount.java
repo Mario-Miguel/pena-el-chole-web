@@ -6,26 +6,37 @@ import com.penaelchole.backend.common.NotFilterable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Cuenta de acceso de un integrante. Las reglas simples de los campos están
+ * en las anotaciones (@NotBlank) y las aplica PatchApplier. La contraseña no
+ * tiene @ApiName a propósito: solo se guarda su hash y lo calcula
+ * UserAccountService, nunca se asigna por PATCH directamente.
+ */
 @Entity
 public class UserAccount extends BaseEntity {
     public static final String ADMIN_USERNAME = "__admin__";
 
     @ApiName("integrante_id")
     @Column(nullable = false)
+    @NotBlank(message = "El miembro no puede estar vacío")
     private String memberId;
 
     @ApiName("usuario")
     @Column(nullable = false)
+    @NotBlank(message = "El nombre de usuario no puede estar vacío")
     private String username;
 
     @NotFilterable
     @Column(nullable = false)
     private String passwordHash;
 
+    @ApiName("disabled")
     @Column(nullable = false)
     private boolean disabled;
 
+    @ApiName("avatar_url")
     private String avatarUrl;
 
     protected UserAccount() {
@@ -83,31 +94,4 @@ public class UserAccount extends BaseEntity {
     public void setAvatarUrl(String avatarUrl) {
         this.avatarUrl = avatarUrl;
     }
-
-    public void applyChanges(UserAccountPatch changes) {
-        if (changes.memberId() != null) {
-            String member = changes.memberId().orElse(null);
-            if (member == null || member.isBlank()) {
-                throw new IllegalArgumentException("El miembro no puede estar vacío");
-            }
-            setMemberId(member);
-        }
-
-        if (changes.username() != null) {
-            String name = changes.username().orElse(null);
-            if (name == null || name.isBlank()) {
-                throw new IllegalArgumentException("El nopmbre de usuario no puede estar vacío");
-            }
-            setUsername(name);
-        }
-
-        if (changes.disabled() != null) {
-            setDisabled(changes.disabled().orElse(false));
-        }
-
-        if (changes.avatarUrl() != null) {
-            setAvatarUrl(changes.avatarUrl().orElse(null));
-        }
-    }
-
 }

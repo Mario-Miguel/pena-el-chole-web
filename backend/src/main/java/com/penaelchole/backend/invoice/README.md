@@ -37,16 +37,14 @@ Además de estos, todas las entidades tienen `id`, `created_date`, `updated_date
 | JSON (frontend) | Campo Java | Tipo Java | Columna SQL | Tipo SQL | Notas |
 | --- | --- | --- | --- | --- | --- |
 | `carpeta` | `folder` | `String` | `folder` | `TEXT` |  |
-| `categoria` | `category` | `String` | `category` | `TEXT` |  |
-| `concepto` | `concept` | `String` | `concept` | `TEXT` |  |
 | `fecha` | `date` | `LocalDate` | `date` | `DATE` | solo el día, formato `"2026-03-01"`. |
 | `fecha_pago` | `paymentDate` | `LocalDate` | `payment_date` | `DATE` | solo el día, formato `"2026-03-01"`. Puede llegar como `""` (texto vacío): trátalo como `null`. |
-| `fecha_vencimiento` | `dueDate` | `LocalDate` | `due_date` | `DATE` | solo el día, formato `"2026-03-01"`. Puede llegar como `""` (texto vacío): trátalo como `null`. |
 | `fotos` | `photos` | `List<String>` | `photos` | `JSONB NOT NULL DEFAULT '[]'::jsonb` | lista de URLs de fotos. Ver "Listas y objetos (jsonb)" en la guía |
 | `importe` | `amount` | `BigDecimal` | `amount` | `NUMERIC(10, 2)` | dinero: usa `BigDecimal`, nunca `double` |
 | `integrante_id` | `memberId` | `String` | `member_id` | `VARCHAR(36)` | id de un `Integrante` (tabla `member`). Clave foránea, ver la guía |
 | `integrante_nombre` | `memberName` | `String` | `member_name` | `TEXT` |  |
 | `items` | `items` | `List<Map<String, Object>>` | `items` | `JSONB NOT NULL DEFAULT '[]'::jsonb` | lista de objetos (cada línea: `cantidad`, `precio`, `iva`, `descuento`…). Ver "Listas y objetos (jsonb)" en la guía |
+| `nombre` | `name` | `String` | `name` | `TEXT` | nombre del ticket (lo que se ve en la lista) |
 | `notas` | `notes` | `String` | `notes` | `TEXT` |  |
 | `pagado` | `paid` | `boolean` | `paid` | `BOOLEAN NOT NULL DEFAULT false` |  |
 | `proveedor` | `supplier` | `String` | `supplier` | `TEXT` |  |
@@ -73,10 +71,12 @@ Archivos del frontend que usan `TicketFactura`:
 
 ## Cosas a tener en cuenta
 
+- `categoria`, `concepto` y `fecha_vencimiento` no los usa el frontend ni aparecen en los datos guardados, así que no se han creado. `nombre` sí.
+
 - `items` es una lista de objetos con su propia estructura (mira la función que calcula los totales al principio de `src/pages/Tickets.jsx`).
 - `fecha_pago` y `fecha_vencimiento` pueden llegar como `""` (texto vacío) cuando no se rellenan. Trátalo como `null`.
 - Tiene importes de dinero: usa `BigDecimal` en Java y `NUMERIC(10, 2)` en SQL. Con `double` las cuentas acaban con decimales raros (0.1 + 0.2 = 0.30000000000000004).
-- Tiene campos de tipo lista/objeto guardados como `jsonb`: necesitan `@JdbcTypeCode(SqlTypes.JSON)` y `@NotFilterable` en la entidad, y un lector especial en el `Patch`. Hay un ejemplo completo en `notification/Notification.java` (campo `readBy`).
+- Tiene campos de tipo lista/objeto guardados como `jsonb`: necesitan `@JdbcTypeCode(SqlTypes.JSON)` y `@NotFilterable` en la entidad; en los PATCH `PatchApplier` los convierte solo (JSON null -> lista vacía en el setter). Hay un ejemplo completo en `notification/Notification.java` (campo `readBy`).
 - Tiene ids de otras entidades: añade la clave foránea en la migración (`REFERENCES tabla(id)`). Decide qué pasa si se borra la fila a la que apunta (`ON DELETE CASCADE` o `ON DELETE SET NULL`). Ver la guía.
 
 ## Tests mínimos

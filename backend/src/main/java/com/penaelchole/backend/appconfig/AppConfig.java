@@ -2,19 +2,27 @@ package com.penaelchole.backend.appconfig;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.common.ReadOnly;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Ajuste global de la app (clave/valor). La clave se fija al crear y no se
+ * puede cambiar; el valor no puede quedar vacío.
+ */
 @Entity
 public class AppConfig extends BaseEntity {
 
     @ApiName("clave")
     @Column(nullable = false)
+    @ReadOnly
     private String key;
 
     @ApiName("valor")
     @Column(nullable = false)
+    @NotBlank(message = "El valor no puede estar vacío")
     private String value;
 
     protected AppConfig() {
@@ -35,23 +43,6 @@ public class AppConfig extends BaseEntity {
 
     public String getKey() {
         return key;
-    }
-
-    public void setKey(String key) {
-        this.key = key;
-    }
-
-    public void applyChanges(AppConfigPatch changes) {
-        if (changes.key() != null && !changes.key().map(key::equals).orElse(false)) {
-            throw new IllegalArgumentException("La clave no se puede modificar");
-        }
-        if (changes.value() != null) {
-            String newValue = changes.value().orElse(null);
-            if (newValue == null || newValue.isBlank()) {
-                throw new IllegalArgumentException("El valor no puede estar vacío");
-            }
-            setValue(newValue);
-        }
     }
 
 }

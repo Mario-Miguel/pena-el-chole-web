@@ -8,10 +8,11 @@ import com.penaelchole.backend.common.BaseEntityController;
 @RestController
 @RequestMapping("/api/entities/ConsumoCerveza")
 public class BeerConsumptionController
-        extends BaseEntityController<BeerConsumptionRequest, BeerConsumptionResponse, BeerConsumptionPatch> {
+        extends BaseEntityController<BeerConsumptionRequest, BeerConsumptionResponse> {
 
+    // El PATCH llega como JsonNode y lo aplica PatchApplier en el servicio
     public BeerConsumptionController(BeerConsumptionService service) {
-        super(service, BeerConsumptionPatch::from);
+        super(service);
     }
 
 }

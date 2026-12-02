@@ -8,15 +8,20 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class BeerConsumptionService
-        implements BaseEntityService<BeerConsumptionRequest, BeerConsumptionResponse, BeerConsumptionPatch> {
+        implements BaseEntityService<BeerConsumptionRequest, BeerConsumptionResponse> {
     private final BeerConsumptionRepository repository;
+    private final PatchApplier patchApplier;
 
-    public BeerConsumptionService(BeerConsumptionRepository repository) {
+    public BeerConsumptionService(BeerConsumptionRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -52,10 +57,10 @@ public class BeerConsumptionService
 
     @Override
     @Transactional
-    public BeerConsumptionResponse update(String id, BeerConsumptionPatch changes) {
+    public BeerConsumptionResponse update(String id, JsonNode changes) {
         BeerConsumption beerConsumption = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Consumo no encontrado"));
-        beerConsumption.applyChanges(changes);
+        patchApplier.apply(beerConsumption, changes);
         return BeerConsumptionResponse.from(beerConsumption);
     }
 

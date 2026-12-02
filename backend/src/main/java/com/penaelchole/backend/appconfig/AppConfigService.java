@@ -9,15 +9,20 @@ import org.springframework.transaction.annotation.Transactional;
 import com.penaelchole.backend.common.BaseEntityService;
 import com.penaelchole.backend.common.Filters;
 import com.penaelchole.backend.common.ListQuery;
+import com.penaelchole.backend.common.PatchApplier;
 import com.penaelchole.backend.common.ResourceNotFoundException;
+
+import tools.jackson.databind.JsonNode;
 
 @Service
 @PreAuthorize("hasRole('ADMIN')")
-public class AppConfigService implements BaseEntityService<AppConfigRequest, AppConfigResponse, AppConfigPatch> {
+public class AppConfigService implements BaseEntityService<AppConfigRequest, AppConfigResponse> {
     private final AppConfigRepository repository;
+    private final PatchApplier patchApplier;
 
-    public AppConfigService(AppConfigRepository repository) {
+    public AppConfigService(AppConfigRepository repository, PatchApplier patchApplier) {
         this.repository = repository;
+        this.patchApplier = patchApplier;
     }
 
     @Override
@@ -54,11 +59,17 @@ public class AppConfigService implements BaseEntityService<AppConfigRequest, App
 
     @Override
     @Transactional
-    public AppConfigResponse update(String id, AppConfigPatch changes) {
+    public AppConfigResponse update(String id, JsonNode changes) {
         AppConfig appConfig = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Configuración no encontrada"));
 
-        appConfig.applyChanges(changes);
+        // La clave es @ReadOnly (PatchApplier también lo comprueba), pero aquí se
+        // mantiene el mensaje de siempre: "La clave no se puede modificar"
+        JsonNode key = changes.get("clave");
+        if (key != null && !(key.isString() && key.asString().equals(appConfig.getKey()))) {
+            throw new IllegalArgumentException("La clave no se puede modificar");
+        }
+        patchApplier.apply(appConfig, changes);
         return AppConfigResponse.from(appConfig);
     }
 

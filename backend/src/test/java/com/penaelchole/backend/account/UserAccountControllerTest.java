@@ -361,4 +361,47 @@ class UserAccountControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Ese usuario ya existe"));
     }
+
+    // --- PATCH genérico (PatchApplier) ---
+
+    @Test
+    void adminPatchWithNullUsernameReturns400() throws Exception {
+        patchAccount(anaAccount.getId(), "{\"usuario\": null, \"disabled\": true}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El nombre de usuario no puede estar vacío"));
+        UserAccount stored = accounts.findById(anaAccount.getId()).orElseThrow();
+        assertThat(stored.getUsername()).isEqualTo("ana");
+        assertThat(stored.isDisabled()).isFalse();
+    }
+
+    @Test
+    void adminPatchWithNullDisabledEnablesAccount() throws Exception {
+        UserAccount stored = accounts.findById(anaAccount.getId()).orElseThrow();
+        stored.setDisabled(true);
+        accounts.saveAndFlush(stored);
+
+        patchAccount(anaAccount.getId(), "{\"disabled\": null}", adminToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.disabled").value(false));
+    }
+
+    @Test
+    void patchWithBlankPasswordReturns400AndKeepsPassword() throws Exception {
+        patchAccount(pepeAccount.getId(), "{\"contrasena\": \"\", \"avatar_url\": \"/x.jpg\"}", tokenFor(pepe))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La contraseña no puede estar vacía"));
+        assertThat(passwordMatches(pepeAccount, "secreto1")).isTrue();
+        assertThat(accounts.findById(pepeAccount.getId()).orElseThrow().getAvatarUrl()).isNull();
+    }
+
+    @Test
+    void patchIgnoresSystemFieldsAndPasswordHash() throws Exception {
+        patchAccount(pepeAccount.getId(), """
+                {"id": "otro", "password_hash": "x", "avatar_url": "/api/files/p.jpg"}
+                """, tokenFor(pepe))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(pepeAccount.getId()))
+                .andExpect(jsonPath("$.avatar_url").value("/api/files/p.jpg"));
+        assertThat(passwordMatches(pepeAccount, "secreto1")).isTrue();
+    }
 }

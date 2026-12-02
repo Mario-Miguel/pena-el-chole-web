@@ -2,7 +2,9 @@ package com.penaelchole.backend.common;
 
 import java.util.List;
 
-public interface BaseEntityService<T, R, P> {
+import tools.jackson.databind.JsonNode;
+
+public interface BaseEntityService<T, R> {
 
     public List<R> list(ListQuery query);
 
@@ -12,7 +14,7 @@ public interface BaseEntityService<T, R, P> {
 
     public List<R> bulkInsert(List<T> request);
 
-    public R update(String id, P changes);
+    public R update(String id, JsonNode changes);
 
     public void delete(String id);
 

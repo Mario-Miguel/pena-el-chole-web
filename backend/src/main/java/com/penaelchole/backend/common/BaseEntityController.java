@@ -15,15 +15,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import jakarta.validation.Valid;
 import tools.jackson.databind.JsonNode;
 
-public abstract class BaseEntityController<T, R, P> {
+public abstract class BaseEntityController<T, R> {
 
-    private final BaseEntityService<T, R, P> service;
-    private final Function<JsonNode, P> patchParse;
+    private final BaseEntityService<T, R> service;
+    private final Function<JsonNode, JsonNode> patchParse;
 
-    public BaseEntityController(BaseEntityService<T, R, P> service,
-            Function<JsonNode, P> patchParse) {
+    public BaseEntityController(BaseEntityService<T, R> service) {
         this.service = service;
-        this.patchParse = patchParse;
+        this.patchParse = Function.identity();
     }
 
     @GetMapping

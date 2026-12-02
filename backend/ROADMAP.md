@@ -150,7 +150,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `Cuota`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `filter`, `list`, `update` · filters: `pagada` · sort: `-created_date`
 - used in 8 file(s): `src/components/cargos/HerramientasCargo.jsx`, `src/components/finanzas/CuotasContent.jsx`, `src/components/inicio/WidgetsDashboard.jsx` …
 
@@ -189,7 +189,7 @@ Finanzas page (cash book, fees, budget) and Tickets.
 
 #### `TicketFactura`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-created_date`
 - used in 2 file(s): `src/pages/Contabilidad.jsx`, `src/pages/Tickets.jsx`
 
@@ -855,7 +855,7 @@ Minor and admin features.
 
 #### `EnlaceUtil`
 
-- [ ] Migration · Entity · Repository · Service · Controller · Test
+- [x] Migration · Entity · Repository · Service · Controller · Test
 - methods: `create`, `delete`, `list`, `update` · sort: `-created_date`
 - used in 1 file(s): `src/pages/Enlaces.jsx`
 

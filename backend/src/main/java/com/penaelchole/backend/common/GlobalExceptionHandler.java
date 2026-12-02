@@ -29,7 +29,10 @@ public class GlobalExceptionHandler {
             "user_account_username_key", "Ese usuario ya existe",
             "user_account_member_id_key", "Ese integrante ya tiene una cuenta",
             "beer_consumption_member_id_fkey", "Ese integrante no existe o tiene cervezas apuntadas",
-            "beer_payment_member_id_fkey", "Ese integrante no existe o tiene pagos de cerveza");
+            "beer_payment_member_id_fkey", "Ese integrante no existe o tiene pagos de cerveza",
+            "fee_member_id_fkey", "Ese integrante no existe o tiene cuotas",
+            "fee_member_month_key", "Ese mes ya está apuntado",
+            "invoice_member_id_fkey", "Ese integrante no existe");
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -46,6 +49,16 @@ public class GlobalExceptionHandler {
                 .map(f -> f.getDefaultMessage())
                 .collect(Collectors.joining(", "));
         return Map.of("message", msg);
+    }
+
+    // Bean Validation de la entidad al guardar (Hibernate la comprueba antes del INSERT/UPDATE)
+    @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> entityNotValid(jakarta.validation.ConstraintViolationException e) {
+        String message = e.getConstraintViolations().stream()
+                .map(jakarta.validation.ConstraintViolation::getMessage).sorted().findFirst()
+                .orElse("Datos no válidos");
+        return Map.of("message", message);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)

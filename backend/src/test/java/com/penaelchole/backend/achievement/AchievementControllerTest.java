@@ -292,16 +292,42 @@ class AchievementControllerTest {
     }
 
     @Test
-    void nullNumbersAndActivoUseDefaults() throws Exception {
-        patchLogro(catador.getId(), """
-                {"puntos": null, "umbral": null, "activo": null}
-                """, adminToken())
-                .andExpect(status().isOk());
+    void nullNumbersOrActivoReturn400AndChangeNothing() throws Exception {
+        // PatchApplier: null en un campo primitivo es un error (antes se ponía 0/false)
+        patchLogro(catador.getId(), "{\"puntos\": null, \"umbral\": 3}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El campo puntos no puede ser null"));
+        patchLogro(catador.getId(), "{\"umbral\": null}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El campo umbral no puede ser null"));
+        patchLogro(catador.getId(), "{\"activo\": null}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El campo activo no puede ser null"));
 
         Achievement saved = stored(catador);
-        assertThat(saved.getPoints()).isZero();
-        assertThat(saved.getThreshold()).isZero();
-        assertThat(saved.isActive()).isFalse();
+        assertThat(saved.getPoints()).isEqualTo(10);
+        assertThat(saved.getThreshold()).isEqualTo(5);
+        assertThat(saved.isActive()).isTrue();
+    }
+
+    @Test
+    void patchIgnoresSystemFields() throws Exception {
+        patchLogro(catador.getId(), """
+                {"id": "otro-id", "created_date": "2020-01-01T00:00:00Z", "created_by_id": "hacker",
+                 "puntos": 15}
+                """, adminToken())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(catador.getId()))
+                .andExpect(jsonPath("$.puntos").value(15));
+        assertThat(stored(catador).getCreatedById()).isNotEqualTo("hacker");
+        assertThat(repository.existsById("otro-id")).isFalse();
+    }
+
+    @Test
+    void invalidNumberReturns400() throws Exception {
+        patchLogro(catador.getId(), "{\"puntos\": \"muchos\"}", adminToken())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Valor no válido para puntos"));
     }
 
     @Test
@@ -318,7 +344,8 @@ class AchievementControllerTest {
     @Test
     void nullNombreReturns400() throws Exception {
         patchLogro(catador.getId(), "{\"nombre\": null}", adminToken())
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El nombre no puede estar vacío"));
         assertThat(stored(catador).getName()).isEqualTo("Catador Novel");
     }
 

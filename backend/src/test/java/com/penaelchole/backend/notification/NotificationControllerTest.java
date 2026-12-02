@@ -304,14 +304,14 @@ class NotificationControllerTest {
     void leidaPorMustBeAnArray() throws Exception {
         patchNotif(fiesta.getId(), "{\"leida_por\": \"pepe\"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("leida_por debe ser un array"));
+                .andExpect(jsonPath("$.message").value("Valor no válido para leida_por"));
     }
 
     @Test
     void leidaPorMustContainOnlyStrings() throws Exception {
         patchNotif(fiesta.getId(), "{\"leida_por\": [1, {}]}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("leida_por solo puede contener textos"));
+                .andExpect(jsonPath("$.message").value("Valor no válido para leida_por"));
         assertThat(stored(fiesta).getReadBy()).isEmpty();
     }
 
@@ -351,7 +351,7 @@ class NotificationControllerTest {
     void invalidFechaArchivoReturns400() throws Exception {
         patchNotif(fiesta.getId(), "{\"fecha_archivo\": \"2026-04-01\"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Fecha no valida: 2026-04-01"));
+                .andExpect(jsonPath("$.message").value("Valor no válido para fecha_archivo"));
     }
 
     // --- PATCH de campos inmutables ---
@@ -360,7 +360,7 @@ class NotificationControllerTest {
     void cannotChangeTitulo() throws Exception {
         patchNotif(fiesta.getId(), "{\"titulo\": \"Otra\", \"archivada\": true}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("El titulo no se puede modificar"));
+                .andExpect(jsonPath("$.message").value("El campo titulo no se puede modificar"));
         // Si un campo falla, no se aplica nada
         assertThat(stored(fiesta).getTitle()).isEqualTo("Fiesta");
         assertThat(stored(fiesta).getArchived()).isFalse();
@@ -389,6 +389,40 @@ class NotificationControllerTest {
                 """)
                 .andExpect(status().isOk());
         assertThat(stored(fiesta).getArchived()).isTrue();
+    }
+
+    // --- PATCH genérico (PatchApplier) ---
+
+    @Test
+    void cannotChangeMensajeTipoOrFechaPublicacionMessages() throws Exception {
+        patchNotif(fiesta.getId(), "{\"mensaje\": \"otro\"}")
+                .andExpect(jsonPath("$.message").value("El campo mensaje no se puede modificar"));
+        patchNotif(fiesta.getId(), "{\"tipo\": \"compra\"}")
+                .andExpect(jsonPath("$.message").value("El campo tipo no se puede modificar"));
+        patchNotif(fiesta.getId(), "{\"fecha_publicacion\": \"2027-01-01T00:00:00Z\"}")
+                .andExpect(jsonPath("$.message").value("El campo fecha_publicacion no se puede modificar"));
+    }
+
+    @Test
+    void nullArchivadaReturns400() throws Exception {
+        patchNotif(reunion.getId(), "{\"archivada\": null}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El campo archivada no puede ser null"));
+        assertThat(stored(reunion).getArchived()).isTrue();
+    }
+
+    @Test
+    void patchIgnoresSystemFieldsAndUnknownKeys() throws Exception {
+        patchNotif(fiesta.getId(), """
+                {"id": "otro-id", "created_date": "2020-01-01T00:00:00Z", "created_by_id": "hacker",
+                 "desconocido": 1, "archivada": true}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(fiesta.getId()));
+        Notification saved = stored(fiesta);
+        assertThat(saved.getArchived()).isTrue();
+        assertThat(saved.getCreatedById()).isNotEqualTo("hacker");
+        assertThat(repository.existsById("otro-id")).isFalse();
     }
 
     @Test
