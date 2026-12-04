@@ -12,7 +12,7 @@ interface GrupoCuotasProps {
   tono: "exito" | "destructive";
   abiertoInicial: boolean;
   vacio: string;
-  esAdmin: boolean;
+  puedeGestionar: boolean;
   ocupada: string | null;
   onAlternar: (cuota: Cuota) => void;
   onBorrar: (cuota: Cuota) => void;
@@ -22,10 +22,10 @@ interface GrupoCuotasProps {
  * Lista plegable de cuotas (pendientes o pagadas). Los gestores las ven
  * agrupadas por integrante con su total; el resto, solo las suyas.
  */
-export function GrupoCuotas({ titulo, cuotas, tono, abiertoInicial, vacio, esAdmin, ocupada, onAlternar, onBorrar }: GrupoCuotasProps) {
+export function GrupoCuotas({ titulo, cuotas, tono, abiertoInicial, vacio, puedeGestionar, ocupada, onAlternar, onBorrar }: GrupoCuotasProps) {
   const [abierto, setAbierto] = useState(abiertoInicial);
   const fila = (c: Cuota) => (
-    <FilaCuota key={c.id} cuota={c} esAdmin={esAdmin} ocupada={ocupada === c.id} onAlternar={onAlternar} onBorrar={onBorrar} />
+    <FilaCuota key={c.id} cuota={c} puedeGestionar={puedeGestionar} ocupada={ocupada === c.id} onAlternar={onAlternar} onBorrar={onBorrar} />
   );
 
   return (
@@ -42,7 +42,7 @@ export function GrupoCuotas({ titulo, cuotas, tono, abiertoInicial, vacio, esAdm
       {abierto && (
         cuotas.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{vacio}</p>
-        ) : esAdmin ? (
+        ) : puedeGestionar ? (
           <div className="space-y-2">
             {agruparPorIntegrante(cuotas).map(([nombre, delIntegrante]) => (
               <div key={nombre} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

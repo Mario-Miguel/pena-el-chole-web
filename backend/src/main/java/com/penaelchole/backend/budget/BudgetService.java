@@ -16,11 +16,12 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Leer: cualquier usuario (Finanzas y Panel de cargos lo enseñan a todos).
- * Gestionar: presidente, vicepresidente y admin (ROLE_ADMIN), como
- * puedeConfigurar en PresupuestoContent.jsx y PanelPresupuesto.jsx.
+ * Gestionar: presidente, vicepresidente y admin (ROLE_ADMIN) y el tesorero,
+ * como CARGOS_FINANZAS en el frontend (PresupuestoContent.tsx y
+ * PanelPresupuesto.jsx).
  */
 @Service
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'TESORERO')")
 public class BudgetService implements BaseEntityService<BudgetRequest, BudgetResponse> {
 
     private final BudgetRepository repository;

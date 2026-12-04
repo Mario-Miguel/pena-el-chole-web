@@ -25,6 +25,12 @@ Sin mapa, cada nombre se busca entre los integrantes (sin distinguir mayúsculas
 y "Invitados" va a invitados. Si un nombre no se encuentra o está repetido y
 tiene cervezas o dinero pendientes, el script se para y dice qué nombres faltan.
 
+Con --inicio se empieza de cero: solo se importan los integrantes (con las
+cervezas a 0), sus cuentas de acceso, los ajustes de AppConfig (sin las claves
+*_archivo_*, que son datos antiguos de cerveza y almacén) y los enlaces útiles.
+Vacía con CASCADE, así que también se vacían las tablas que apuntan a esas
+(cuotas, cerveza, lotería...). Ver "Empezar de cero" en README.md.
+
 Las tablas que importa se VACÍAN antes (TRUNCATE) y se rellenan con la copia.
 Los avisos (filas que se saltan) salen por stderr.
 
@@ -615,6 +621,24 @@ def import_beer_payment(entities):
     return plan_beer(entities)["beer_payment"]
 
 
+def is_archive_key(key):
+    """Claves de AppConfig con copias de datos antiguos (cerveza_archivo_2026_..., almacen_archivo_...)."""
+    return "_archivo_" in key
+
+
+def import_app_config_start(entities):
+    rows = [r for r in import_app_config(entities) if not is_archive_key(r["key"])]
+    skipped = len(entities.get("AppConfig", [])) - len(rows)
+    if skipped:
+        warn(f"AppConfig: se saltan {skipped} claves *_archivo_* (datos antiguos)")
+    return rows
+
+
+def import_member_start(entities):
+    """Integrantes sin las cervezas acumuladas: la cerveza empieza de cero."""
+    return [{**row, "beers": 0} for row in import_member(entities)]
+
+
 # Orden de inserción: primero las tablas a las que apuntan las claves foráneas
 IMPORTERS = [
     ("member", import_member),
@@ -632,11 +656,23 @@ IMPORTERS = [
 ]
 
 
+# --inicio: solo personas, cuentas, ajustes y enlaces
+START_IMPORTERS = [
+    ("member", import_member_start),
+    ("user_account", import_user_account),
+    ("app_config", import_app_config_start),
+    ("useful_link", import_useful_link),
+]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Importa una copia de Base44 (ver el comentario del principio).")
     parser.add_argument("copia", help="JSON de la copia de seguridad")
     parser.add_argument("--mapa", help="JSON nombre -> id de integrante para la cerveza")
+    parser.add_argument("--inicio", action="store_true",
+                        help="empezar de cero: solo integrantes, cuentas, ajustes y enlaces")
     args = parser.parse_args()
+    importers = START_IMPORTERS if args.inicio else IMPORTERS
 
     with open(args.copia, encoding="utf-8") as f:
         entities = json.load(f)["entities"]
@@ -645,12 +681,17 @@ def main():
             MAPA_CERVEZA.update({k.strip(): v for k, v in json.load(f).items()})
 
     out = ["\\set ON_ERROR_STOP on", "SET client_encoding = 'UTF8';", "BEGIN;"]
-    tables = ", ".join(table for table, _ in IMPORTERS)
-    # Sin CASCADE: si otra tabla apunta a una de estas y no está en IMPORTERS,
-    # TRUNCATE falla en vez de vaciarla sin avisar.
-    out.append(f"TRUNCATE {tables};")
+    tables = ", ".join(table for table, _ in importers)
+    if args.inicio:
+        # Empezar de cero: también se vacían las tablas que apuntan a estas
+        # (cuotas, cerveza, lotería...), que es justo lo que se quiere.
+        out.append(f"TRUNCATE {tables} CASCADE;")
+    else:
+        # Sin CASCADE: si otra tabla apunta a una de estas y no está en IMPORTERS,
+        # TRUNCATE falla en vez de vaciarla sin avisar.
+        out.append(f"TRUNCATE {tables};")
 
-    for table, importer in IMPORTERS:
+    for table, importer in importers:
         rows = importer(entities)
         print(f"{table}: {len(rows)} filas", file=sys.stderr)
         for row in rows:

@@ -13,6 +13,19 @@ docker compose up -d        # PostgreSQL on localhost:5432 (db/user/pass: pena)
 
 With the backend running, `pnpm run dev` in the project root serves the frontend. Vite proxies `/api` to port 8080.
 
+### Start from scratch
+
+To wipe the local database and keep only the people from a Base44 backup (members with beers reset to 0, their login accounts, AppConfig without the old `*_archivo_*` keys, and useful links; everything else starts empty):
+
+```bash
+docker compose down -v && docker compose up -d   # deletes the pgdata volume: ALL local data
+./mvnw spring-boot:run                           # Flyway creates the schema; stop it or keep it running
+python3 scripts/import_base44.py --inicio data/copia_chole_2026-11-15.json \
+    | docker compose exec -T postgres psql -U pena -d pena -v ON_ERROR_STOP=1
+```
+
+Without `--inicio`, `scripts/import_base44.py` imports everything it knows how to map (see the comment at the top of the script). The script needs `pip install bcrypt`.
+
 ## Structure
 
 The code is organized **by feature**: each entity's package holds everything about it.

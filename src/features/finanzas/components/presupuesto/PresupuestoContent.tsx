@@ -3,15 +3,16 @@ import { PiggyBank, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Cargando, DialogoConfirmar, ErrorCarga, EstadoVacio } from "@/shared/ui";
-import { usePermisos } from "@/shared/lib/permisos";
+import { CARGOS_FINANZAS, usePermisos } from "@/shared/lib/permisos";
 import { Presupuestos } from "../../api";
 import type { Presupuesto } from "../../tipos";
 import { TarjetaPresupuesto } from "./TarjetaPresupuesto";
 import { avisarError } from "@/shared/lib/avisos";
 
-/** Pestaña Presupuesto: uno por año. Solo presidencia y admin los crean y editan. */
+/** Pestaña Presupuesto: uno por año. Los crean y editan presidencia, tesorero y admin. */
 export default function PresupuestoContent() {
-  const { esPresidencia: puedeEditar } = usePermisos();
+  const { tieneCargo } = usePermisos();
+  const puedeEditar = tieneCargo(CARGOS_FINANZAS);
   const { data: presupuestos = [], isLoading, isError, error, refetch } = Presupuestos.useLista({ sort: "-anio" });
   const crear = Presupuestos.useCrear();
   const borrar = Presupuestos.useBorrar();

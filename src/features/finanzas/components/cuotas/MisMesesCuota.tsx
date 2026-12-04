@@ -13,21 +13,31 @@ interface MisMesesCuotaProps {
   integranteNombre: string;
   /** Se llama tras marcar o desmarcar un mes. */
   onChange?: () => void;
+  /**
+   * Tesorería (presidencia, tesorero, admin) apuntando los meses de cualquier
+   * integrante: puede quitar cualquier mes y marcar como pagado uno pendiente.
+   */
+  gestion?: boolean;
 }
 
 /**
- * Cuadrícula de 12 meses en la que cada integrante marca los meses de cuota
- * que ha pagado. Marcar crea una Cuota pagada con "mes" (el backend pone la
- * cuota mensual configurada); desmarcar la borra, pero solo si la marcó él.
- * Los meses que apuntó tesorería se ven pagados pero no se pueden quitar aquí.
+ * Cuadrícula de 12 meses con las cuotas mensuales pagadas de un integrante.
+ * Marcar crea una Cuota pagada con "mes"; desmarcar la borra.
+ *
+ * - Cada integrante marca sus meses (el backend pone la cuota mensual
+ *   configurada) y solo puede quitar los que marcó él: los que apuntó
+ *   tesorería se ven pagados pero no se pueden quitar aquí.
+ * - Con `gestion`, tesorería marca y quita los de cualquiera, y un mes con una
+ *   cuota pendiente se marca como pagado.
  */
-export default function MisMesesCuota({ integranteId, integranteNombre, onChange }: MisMesesCuotaProps) {
+export default function MisMesesCuota({ integranteId, integranteNombre, onChange, gestion = false }: MisMesesCuotaProps) {
   const [anio, setAnio] = useState(() => new Date().getFullYear());
   const [ocupado, setOcupado] = useState<string | null>(null); // mes que se está guardando
   const [quitar, setQuitar] = useState<Cuota | null>(null);
   const { data: cuotas = [], isLoading } = Cuotas.useLista({ filtro: { integrante_id: integranteId }, enabled: !!integranteId });
   const { importe } = useCuotaMensual();
   const crear = Cuotas.useCrear();
+  const actualizar = Cuotas.useActualizar();
   const borrar = Cuotas.useBorrar();
 
   const porMes = useMemo(() => cuotasPorMes(cuotas), [cuotas]);
@@ -35,14 +45,18 @@ export default function MisMesesCuota({ integranteId, integranteNombre, onChange
 
   const guardar = async (mes: string, cuota: Cuota | undefined) => {
     setOcupado(mes);
+    // Día de hoy ("2026-05-01"): el backend lo usa al apuntarlo tesorería
+    const hoy = new Date().toISOString().slice(0, 10);
     try {
-      if (cuota) await borrar.mutateAsync(cuota.id);
+      if (cuota && !cuota.pagada) await actualizar.mutateAsync({ id: cuota.id, cambios: { pagada: true, fecha_pago: hoy } });
+      else if (cuota) await borrar.mutateAsync(cuota.id);
       else await crear.mutateAsync({
         integrante_id: integranteId,
         integrante_nombre: integranteNombre,
         concepto: conceptoMes(mes),
         importe: importe ?? 0,
         pagada: true,
+        fecha_pago: hoy,
         mes,
       });
       onChange?.();
@@ -54,7 +68,11 @@ export default function MisMesesCuota({ integranteId, integranteNombre, onChange
 
   const pulsar = (mes: string) => {
     const cuota = porMes[mes];
-    if (cuota && cuota.created_by_id !== integranteId) {
+    if (gestion && cuota && !cuota.pagada) {
+      void guardar(mes, cuota);
+      return;
+    }
+    if (!gestion && cuota && cuota.created_by_id !== integranteId) {
       toast("Este mes lo apuntó tesorería", { description: "Habla con el tesorero si hay que cambiarlo." });
       return;
     }
@@ -70,7 +88,7 @@ export default function MisMesesCuota({ integranteId, integranteNombre, onChange
     <Seccion>
       <div className="mb-1 flex items-center justify-between">
         <p className="flex items-center gap-2 text-sm font-bold text-marca">
-          <CalendarCheck className="h-4 w-4" /> Mis cuotas mensuales
+          <CalendarCheck className="h-4 w-4" /> {gestion ? `Cuotas mensuales de ${integranteNombre}` : "Mis cuotas mensuales"}
         </p>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setAnio(a => a - 1)} className={botonAnio} aria-label="Año anterior">
@@ -83,7 +101,8 @@ export default function MisMesesCuota({ integranteId, integranteNombre, onChange
         </div>
       </div>
       <p className="mb-4 text-xs text-muted-foreground">
-        Marca los meses que ya has pagado{importe !== null ? ` (${formatoEuros(importe)} al mes)` : ""}.
+        {gestion ? "Marca los meses que ha pagado" : "Marca los meses que ya has pagado"}
+        {importe !== null ? ` (${formatoEuros(importe)} al mes)` : ""}.
       </p>
 
       {isLoading ? <Cargando className="py-6" /> : (

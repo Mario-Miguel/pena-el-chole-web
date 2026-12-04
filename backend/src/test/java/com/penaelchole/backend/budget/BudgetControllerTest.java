@@ -82,6 +82,10 @@ class BudgetControllerTest {
     }
 
     private String userToken() {
+        return token("vocal", false);
+    }
+
+    private String treasurerToken() {
         return token("tesorero", false);
     }
 
@@ -179,6 +183,17 @@ class BudgetControllerTest {
         postJson(URL, "{\"anio\": 26}", adminToken())
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("El año debe estar entre 2000 y 2100"));
+    }
+
+    @Test
+    void treasurerCreatesUpdatesAndDeletes() throws Exception {
+        postJson(URL, "{\"anio\": 2027}", treasurerToken())
+                .andExpect(status().isCreated());
+        patchPresupuesto(ppto2026.getId(), "{\"anio\": 2028}", treasurerToken())
+                .andExpect(status().isOk());
+        perform(delete(URL + "/{id}", ppto2025.getId()), treasurerToken())
+                .andExpect(status().isNoContent());
+        assertThat(repository.count()).isEqualTo(2);
     }
 
     @Test

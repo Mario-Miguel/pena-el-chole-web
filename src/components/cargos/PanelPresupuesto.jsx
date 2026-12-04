@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Plus, Trash2, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "../auth/AuthContext";
+import { CARGOS_FINANZAS, tieneCargo } from "@/shared/lib/permisos";
 
 // Estructura del presupuesto: 3 apartados fijos
 const APARTADOS = [
@@ -43,7 +44,9 @@ function FilaPartida({ fila, idx, onChange, onRemove, disabled }) {
 }
 
 function PanelPresupuesto() {
-  const { puedeConfigurar } = useAuth();
+  const { sesion } = useAuth();
+  // Presidencia, tesorero y admin, como BudgetService en el backend
+  const puedeConfigurar = tieneCargo(sesion, CARGOS_FINANZAS);
   const [anios, setAnios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [nuevoAnio, setNuevoAnio] = useState("");

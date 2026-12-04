@@ -9,6 +9,11 @@ export type Cargo = "presidente" | "vicepresidente" | "tesorero" | "secretario" 
 /** Cargos de la junta: los que gestionan la mayoría de secciones. */
 export const CARGOS_JUNTA: readonly Cargo[] = ["presidente", "vicepresidente", "secretario", "tesorero", "vocal"];
 export const CARGOS_PRESIDENCIA: readonly Cargo[] = ["presidente", "vicepresidente"];
+/**
+ * Quién gestiona el dinero (además del admin): cuotas de todos los integrantes
+ * y presupuestos. Igual que FeeService y BudgetService en el backend.
+ */
+export const CARGOS_FINANZAS: readonly Cargo[] = ["presidente", "vicepresidente", "tesorero"];
 
 /** Admin o alguno de los `cargos`. Los usuarios de solo lectura nunca. */
 export function tieneCargo(sesion: Sesion | null | undefined, cargos: readonly Cargo[]): boolean {
