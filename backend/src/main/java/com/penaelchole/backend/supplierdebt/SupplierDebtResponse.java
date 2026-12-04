@@ -19,6 +19,7 @@ public record SupplierDebtResponse(
         @JsonProperty("pagado") boolean paid,
         @JsonProperty("fecha_vencimiento") LocalDate dueDate,
         @JsonProperty("notas") String notes,
+        @JsonProperty("fecha_pago") LocalDate paymentDate,
         Instant createdDate,
         Instant updatedDate,
         String createdById) {
@@ -32,6 +33,7 @@ public record SupplierDebtResponse(
                 d.isPaid(),
                 d.getDueDate(),
                 d.getNotes(),
+                d.getPaymentDate(),
                 d.getCreatedDate(),
                 d.getUpdatedDate(),
                 d.getCreatedById());

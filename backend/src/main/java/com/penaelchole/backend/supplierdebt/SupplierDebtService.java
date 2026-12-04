@@ -97,6 +97,7 @@ public class SupplierDebtService implements BaseEntityService<SupplierDebtReques
                 request.amount(),
                 Boolean.TRUE.equals(request.paid()),
                 Dates.parseDay(request.dueDate()),
-                request.notes());
+                request.notes(),
+                Dates.parseDay(request.paymentDate()));
     }
 }

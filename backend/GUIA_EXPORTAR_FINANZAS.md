@@ -25,7 +25,7 @@ finance/                      (paquete nuevo: com.penaelchole.backend.finance)
 └── FinanceSheetSync.java     cuándo se sincroniza (programado y tras cambios) (parte 2)
 ```
 
-La idea clave es que `FinanceReportService` **no sabe nada** de Excel ni de Google. Devuelve datos (`FinanceReport`) y los *writers* los convierten. Así:
+La idea clave es que `FinanceReportService` **no sabe nada** de Excel ni de Google. Devuelve datos (`FinanceReport`) y los _writers_ los convierten. Así:
 
 - calcular y escribir se prueban por separado;
 - si mañana quieres un CSV o un PDF, solo añades otro writer.
@@ -70,19 +70,18 @@ public FinanceReport build(LocalDate from, LocalDate to)
 
 **La regla de oro:** los números tienen que coincidir con los de la pantalla de Contabilidad (`src/pages/Contabilidad.jsx`, función `cargar`). Si no coinciden, la junta dejará de fiarse del Excel. Traduce esa lógica a Java:
 
-| Hoja | Filas | Regla (como en `Contabilidad.jsx`) |
-| --- | --- | --- |
-| **Cuotas** | una por cuota: fecha de pago, integrante, concepto, mes, importe, pagada | Pagada → **ingreso**. Sin pagar → lo **debe** el integrante, no es un ingreso. |
-| **Gastos** | una por ticket o factura: fecha, nombre o proveedor, integrante, importe, pagado | Cada `invoice` con importe > 0 es un **gasto**. La fecha es `date` y, si falta, `created_date`. |
-| **Cerveza** | dos bloques: lotes (fecha, tipo, cantidad, coste) y cuentas por persona (cervezas, debe, pagado, pendiente) | El coste de cada lote es un **gasto**. Los pagos son **ingresos**, salvo los negativos, que son correcciones y cuentan como **gasto**. Debe = cervezas × precio, con el precio de `AppConfig` `cerveza_precio` (1 por defecto). Mira cómo agrupa por persona `calcularCuentas` en `src/lib/cerveza.js`. |
-| **Lotería** | una por talonario: lotería, titular (marca si es externo), números, asignadas, vendidas, devueltas, recaudado, entregado | Recaudado = vendidas × `precio_participacion`. **Beneficio para la peña** = (`precio_participacion` − `precio_carroza`) × vendidas: esto es lo que cuenta como **ingreso**. |
-| **Movimientos** | todos los anteriores en una sola lista: fecha, concepto, categoría, ingreso, gasto | La misma lista `movs` que construye Contabilidad. Es la hoja más útil para filtrar. |
-| **Resumen** | totales por categoría, total de ingresos, total de gastos, saldo y la fecha de generación | Suma de la hoja Movimientos. |
+| Hoja            | Filas                                                                                                                    | Regla (como en `Contabilidad.jsx`)                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cuotas**      | una por cuota: fecha de pago, integrante, concepto, mes, importe, pagada                                                 | Pagada → **ingreso**. Sin pagar → lo **debe** el integrante, no es un ingreso.                                                                                                                                                                                                                          |
+| **Gastos**      | una por ticket o factura: fecha, nombre o proveedor, integrante, importe, pagado                                         | Cada `invoice` con importe > 0 es un **gasto**. La fecha es `date` y, si falta, `created_date`.                                                                                                                                                                                                         |
+| **Cerveza**     | dos bloques: lotes (fecha, tipo, cantidad, coste) y cuentas por persona (cervezas, debe, pagado, pendiente)              | El coste de cada lote es un **gasto**. Los pagos son **ingresos**, salvo los negativos, que son correcciones y cuentan como **gasto**. Debe = cervezas × precio, con el precio de `AppConfig` `cerveza_precio` (1 por defecto). Mira cómo agrupa por persona `calcularCuentas` en `src/lib/cerveza.js`. |
+| **Lotería**     | una por talonario: lotería, titular (marca si es externo), números, asignadas, vendidas, devueltas, recaudado, entregado | Recaudado = vendidas × `precio_participacion`. **Beneficio para la peña** = (`precio_participacion` − `precio_carroza`) × vendidas: esto es lo que cuenta como **ingreso**.                                                                                                                             |
+| **Movimientos** | todos los anteriores en una sola lista: fecha, concepto, categoría, ingreso, gasto                                       | La misma lista `movs` que construye Contabilidad. Es la hoja más útil para filtrar.                                                                                                                                                                                                                     |
+| **Resumen**     | totales por categoría, total de ingresos, total de gastos, saldo y la fecha de generación                                | Suma de la hoja Movimientos.                                                                                                                                                                                                                                                                            |
 
 Consejos:
 
 - **Filtrar por fechas:** lo más sencillo es añadir a los repositories métodos derivados como `List<Invoice> findByDateBetween(LocalDate from, LocalDate to)`. También puedes reutilizar `Filters` y Specifications. Hay pocos datos, así que no te preocupes por el rendimiento.
-- **Lo que aún no existe:** `MovimientoCaja` (paquete `cashmovement`), `PagoRegistrado` (`recordedpayment`) y `DeudaProveedor` (`supplierdebt`) todavía no están en el backend, y Contabilidad sí los usa. Hasta que los implementes, el Excel no incluirá los movimientos de caja manuales. Pon en la hoja Resumen una línea que lo diga, para que nadie piense que el saldo está completo. Cuando los implementes, añade sus reglas (secciones 1, 5 y 7 de `Contabilidad.jsx`).
 - **Redondeo:** haz las sumas con `BigDecimal.add`. Si multiplicas (cervezas × precio), redondea con `setScale(2, RoundingMode.HALF_UP)`.
 - **Tests:** este service se puede probar sin MockMvc. Guarda unas pocas cuotas, tickets, etc. con los repositories y comprueba los totales de la hoja Resumen.
 
@@ -146,27 +145,27 @@ La ruta ya queda protegida por `SecurityConfig` (todo lo que no es público exig
 
 ## Cómo funciona y por qué así
 
-- En vez de un `.xlsx`, se usa una **hoja de cálculo de Google** (Google Sheets) dentro de la carpeta compartida. Quien tenga acceso a la carpeta la ve siempre al día y puede descargarla como Excel (*Archivo → Descargar → Microsoft Excel*). Un `.xlsx` subido a Drive, en cambio, es solo un archivo: no se actualiza mientras lo tienes abierto.
+- En vez de un `.xlsx`, se usa una **hoja de cálculo de Google** (Google Sheets) dentro de la carpeta compartida. Quien tenga acceso a la carpeta la ve siempre al día y puede descargarla como Excel (_Archivo → Descargar → Microsoft Excel_). Un `.xlsx` subido a Drive, en cambio, es solo un archivo: no se actualiza mientras lo tienes abierto.
 - El backend escribe en esa hoja con una **cuenta de servicio**: un "usuario robot" de Google Cloud que se identifica con un archivo de clave, sin que nadie inicie sesión.
 - Con un Gmail personal, la cuenta de servicio **no puede crear archivos** en tu Drive, porque no tiene espacio de almacenamiento propio. Por eso **tú creas la hoja** (es tuya y ocupa tu espacio) y la **compartes con la cuenta de servicio como editor**. El backend solo reescribe su contenido.
 
 ## Paso 7. Preparar Google Cloud (una sola vez)
 
 1. Entra en <https://console.cloud.google.com> con la cuenta de Gmail de la peña y crea un proyecto nuevo (por ejemplo `pena-el-chole`).
-2. *APIs y servicios → Biblioteca*: busca **Google Sheets API** y pulsa **Habilitar**. La API de Drive no hace falta, porque solo vas a editar una hoja que ya existe.
-3. *IAM y administración → Cuentas de servicio → Crear cuenta de servicio*.
+2. _APIs y servicios → Biblioteca_: busca **Google Sheets API** y pulsa **Habilitar**. La API de Drive no hace falta, porque solo vas a editar una hoja que ya existe.
+3. _IAM y administración → Cuentas de servicio → Crear cuenta de servicio_.
    - Nombre: `finanzas-sync`.
    - No le des ningún rol del proyecto: no lo necesita.
    - Al terminar verás su email, algo como `finanzas-sync@pena-el-chole.iam.gserviceaccount.com`. Apúntalo.
-4. Entra en la cuenta de servicio y ve a *Claves → Agregar clave → Crear clave nueva → JSON*. Se descarga un archivo `.json`. **Ese archivo es una contraseña:**
+4. Entra en la cuenta de servicio y ve a _Claves → Agregar clave → Crear clave nueva → JSON_. Se descarga un archivo `.json`. **Ese archivo es una contraseña:**
    - guárdalo **fuera del repositorio** (por ejemplo `~/.config/pena/google-finanzas.json`);
    - no lo subas nunca a git ni lo pegues en un chat;
    - si se filtra, bórralo en esa misma pantalla y crea otro.
 
 ## Paso 8. Preparar la hoja en Drive (una sola vez)
 
-1. En la carpeta compartida: *Nuevo → Hojas de cálculo de Google*. Llámala, por ejemplo, "Finanzas Peña El Chole (automático)".
-2. *Compartir*: añade el email de la cuenta de servicio como **Editor**. Desmarca "Notificar", porque nadie va a leer ese correo.
+1. En la carpeta compartida: _Nuevo → Hojas de cálculo de Google_. Llámala, por ejemplo, "Finanzas Peña El Chole (automático)".
+2. _Compartir_: añade el email de la cuenta de servicio como **Editor**. Desmarca "Notificar", porque nadie va a leer ese correo.
 3. Copia el **ID** de la hoja. Es la parte de la URL entre `/d/` y `/edit`:
    `https://docs.google.com/spreadsheets/d/`**`1AbC...xyz`**`/edit`
 4. Opcional pero recomendable:
@@ -174,6 +173,7 @@ La ruta ya queda protegida por `SecurityConfig` (todo lo que no es público exig
    - dales formato una vez (columnas de dinero en euros, fechas, cabecera en negrita, fila 1 fija).
 
    El backend **solo borra y escribe valores**, así que ese formato se conserva en cada actualización.
+
 5. Añade en la primera fila de Resumen una nota: "No editar a mano: se sobrescribe automáticamente". Cualquier cambio manual se perderá en la siguiente sincronización.
 
 ## Paso 9. Dependencias de Google
@@ -243,10 +243,10 @@ Combina dos disparadores:
 1. **Programado**, como red de seguridad:
    - Añade `@EnableScheduling` en una clase `@Configuration` (por ejemplo en `config/`).
    - Después, por ejemplo, `@Scheduled(cron = "0 0 3 * * *", zone = "Europe/Madrid")` regenera todo cada noche, aunque no haya habido cambios.
-2. **Tras cada cambio**, con espera (*debounce*):
+2. **Tras cada cambio**, con espera (_debounce_):
    - Crea un evento, por ejemplo `record FinanceChangedEvent()`.
    - Los services de `fee`, `invoice`, `beerbatch`, `beerconsumption`, `beerpayment`, `lottery` y `lotterybook` lo publican con `ApplicationEventPublisher.publishEvent(...)` al crear, modificar o borrar.
-   - Un listener con `@TransactionalEventListener(phase = AFTER_COMMIT)` **solo** marca un `AtomicBoolean pending = true`. Así nunca se sincroniza un cambio que luego hizo *rollback*.
+   - Un listener con `@TransactionalEventListener(phase = AFTER_COMMIT)` **solo** marca un `AtomicBoolean pending = true`. Así nunca se sincroniza un cambio que luego hizo _rollback_.
    - Un `@Scheduled(fixedDelay = 120_000)` mira cada 2 minutos: si `pending.getAndSet(false)` es `true`, regenera el informe y lo escribe.
    - Así, si el tesorero apunta 20 cuotas seguidas, se hace **una** sincronización y no 20. La API de Google tiene límites de peticiones por minuto, y te los saltarías enseguida.
 3. **Manual** (opcional): `POST /api/exportes/finanzas/sincronizar` (solo ADMIN o TESORERO) llama al mismo método. En el frontend sería un botón "🔄 Sincronizar ahora" junto al de Exportar Excel. Documéntalo en `API.md`.
@@ -263,7 +263,7 @@ Reglas importantes:
 - Prueba que:
   - crear una cuota publica el evento y, al ejecutar el método programado a mano, el falso recibe un informe con esa cuota;
   - si no hubo cambios, no se escribe nada;
-  - si el *writer* lanza una excepción, `pending` vuelve a `true`.
+  - si el _writer_ lanza una excepción, `pending` vuelve a `true`.
 - La prueba con Google de verdad hazla a mano, con una **hoja de pruebas** distinta de la real.
 
 ## Paso 14. Ponerlo en marcha
@@ -279,7 +279,7 @@ Reglas importantes:
 
 2. Llama a `POST /api/exportes/finanzas/sincronizar` (o espera al siguiente ciclo) y abre la hoja en Drive.
 3. **Mientras el backend solo corra en tu ordenador, la hoja solo se actualiza cuando está arrancado.** Cuando lo despliegues en un servidor:
-   - el archivo JSON se sube como *secreto* del servidor, nunca dentro de la imagen ni del repo;
+   - el archivo JSON se sube como _secreto_ del servidor, nunca dentro de la imagen ni del repo;
    - el servidor necesita salida a internet para llegar a `sheets.googleapis.com`.
 
 ## Paso 15. Privacidad

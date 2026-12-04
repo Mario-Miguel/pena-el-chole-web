@@ -68,9 +68,9 @@ class SupplierDebtControllerTest {
         mercadona = supplierRepository.saveAndFlush(new Supplier("Mercadona", "supermercado"));
         imprenta = supplierRepository.saveAndFlush(new Supplier("Gráficas Sur", "imprenta"));
         bebida = repository.saveAndFlush(new SupplierDebt(mercadona.getId(), "Bebida fiestas",
-                new BigDecimal("120.00"), false, LocalDate.of(2026, 8, 31), null));
+                new BigDecimal("120.00"), false, LocalDate.of(2026, 8, 31), null, null));
         carteles = repository.saveAndFlush(new SupplierDebt(imprenta.getId(), "Carteles",
-                new BigDecimal("45.00"), true, null, "Pagado en mano"));
+                new BigDecimal("45.00"), true, null, "Pagado en mano", LocalDate.of(2026, 7, 15)));
     }
 
     @AfterEach
@@ -192,6 +192,30 @@ class SupplierDebtControllerTest {
         // no venían en el JSON: no cambian
         assertThat(saved.getAmount()).isEqualByComparingTo("120.00");
         assertThat(saved.getSupplierId()).isEqualTo(mercadona.getId());
+    }
+
+    @Test
+    void markAsPaidWithPaymentDate() throws Exception {
+        patchDeuda(bebida.getId(), "{\"pagado\": true, \"fecha_pago\": \"2026-12-03\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pagado").value(true))
+                .andExpect(jsonPath("$.fecha_pago").value("2026-12-03"));
+        assertThat(stored(bebida).getPaymentDate()).isEqualTo(LocalDate.of(2026, 12, 3));
+
+        // Desmarcar la borra
+        patchDeuda(bebida.getId(), "{\"pagado\": false, \"fecha_pago\": null}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fecha_pago").doesNotExist());
+        assertThat(stored(bebida).getPaymentDate()).isNull();
+    }
+
+    @Test
+    void createPaidWithPaymentDate() throws Exception {
+        postJson(URL, """
+                {"proveedor_id": "%s", "importe": 20, "pagado": true, "fecha_pago": "2026-11-30"}
+                """.formatted(mercadona.getId()), userToken())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fecha_pago").value("2026-11-30"));
     }
 
     @Test

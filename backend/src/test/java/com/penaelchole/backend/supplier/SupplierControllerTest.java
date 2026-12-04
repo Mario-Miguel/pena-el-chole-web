@@ -202,7 +202,7 @@ class SupplierControllerTest {
     @Test
     void cannotDeleteSupplierWithDebts() throws Exception {
         debtRepository.saveAndFlush(new SupplierDebt(mercadona.getId(), "Bebida fiestas",
-                new BigDecimal("120.00"), false, null, null));
+                new BigDecimal("120.00"), false, null, null, null));
 
         perform(delete(URL + "/{id}", mercadona.getId()), adminToken())
                 .andExpect(status().isConflict())
@@ -213,7 +213,7 @@ class SupplierControllerTest {
     @Test
     void adminCannotDeleteManyIfOneHasDebts() throws Exception {
         debtRepository.saveAndFlush(new SupplierDebt(mercadona.getId(), null,
-                new BigDecimal("10.00"), false, null, null));
+                new BigDecimal("10.00"), false, null, null, null));
 
         postJson(URL + "/delete-many", "{\"ids\": [\"%s\", \"%s\"]}".formatted(mercadona.getId(), ferreteria.getId()),
                 adminToken())

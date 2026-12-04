@@ -45,17 +45,23 @@ public class SupplierDebt extends BaseEntity {
     @ApiName("notas")
     private String notes;
 
+    // Cuándo se pagó. La pone el frontend al marcarla como pagada (como
+    // TicketFactura.fecha_pago); el backend no la deduce de "pagado".
+    @ApiName("fecha_pago")
+    private LocalDate paymentDate;
+
     protected SupplierDebt() {
     }
 
     public SupplierDebt(String supplierId, String concept, BigDecimal amount, boolean paid, LocalDate dueDate,
-            String notes) {
+            String notes, LocalDate paymentDate) {
         this.supplierId = supplierId;
         this.concept = emptyToNull(concept);
         this.amount = amount;
         this.paid = paid;
         this.dueDate = dueDate;
         this.notes = emptyToNull(notes);
+        this.paymentDate = paymentDate;
     }
 
     private static String emptyToNull(String value) {
@@ -109,5 +115,13 @@ public class SupplierDebt extends BaseEntity {
 
     public void setNotes(String notes) {
         this.notes = emptyToNull(notes);
+    }
+
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
+
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
     }
 }
