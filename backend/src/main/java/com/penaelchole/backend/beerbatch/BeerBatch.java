@@ -5,9 +5,11 @@ import java.time.LocalDate;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -15,6 +17,7 @@ import jakarta.validation.constraints.NotNull;
  * PatchApplier lo comprueba en los PATCH y Hibernate antes de guardar.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class BeerBatch extends BaseEntity {
 
     @ApiName("cantidad")

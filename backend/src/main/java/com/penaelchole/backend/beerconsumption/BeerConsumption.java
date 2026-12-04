@@ -2,9 +2,11 @@ package com.penaelchole.backend.beerconsumption;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -17,6 +19,7 @@ import jakarta.validation.constraints.Positive;
  * setter.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class BeerConsumption extends BaseEntity {
 
     @ApiName("cantidad")

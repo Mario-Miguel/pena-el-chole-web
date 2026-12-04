@@ -2,6 +2,7 @@ package com.penaelchole.backend.finance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -125,6 +126,19 @@ class FinanceExportControllerTest {
     @Test
     void memberWithoutCargoReturns403() throws Exception {
         getReport("", token(null, false)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void googleSheetsSyncWhenDisabledReturns503() throws Exception {
+        mockMvc.perform(post(URL + "/google-sheets").header("Authorization", "Bearer " + token("tesorero", false)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value("La sincronización con Google Sheets no está activada"));
+    }
+
+    @Test
+    void googleSheetsSyncForMemberWithoutCargoReturns403() throws Exception {
+        mockMvc.perform(post(URL + "/google-sheets").header("Authorization", "Bearer " + token(null, false)))
+                .andExpect(status().isForbidden());
     }
 
     @Test

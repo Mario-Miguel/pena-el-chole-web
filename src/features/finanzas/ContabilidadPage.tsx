@@ -11,6 +11,7 @@ import { MovimientosConsolidados } from "./components/contabilidad/MovimientosCo
 import { NuevoMovimientoDialog } from "./components/contabilidad/NuevoMovimientoDialog";
 import { ResumenGeneral } from "./components/contabilidad/ResumenGeneral";
 import { DialogoExportarExcel } from "./components/contabilidad/DialogoExportarExcel";
+import { BotonSincronizarGoogle } from "./components/contabilidad/BotonSincronizarGoogle";
 
 const PESTANAS = [
   { id: "resumen", etiqueta: "Resumen", icono: BarChart3 },
@@ -23,6 +24,8 @@ export default function ContabilidadPage() {
   const { sesion } = useAuth();
   // Cualquiera con cargo (o admin) puede añadir movimientos; nunca solo lectura
   const puedeEditar = !!sesion && !sesion.soloLectura && (sesion.esAdmin || !!sesion.cargo);
+  // Mismos permisos que el endpoint (admin o cualquier cargo)
+  const puedeSincronizar = !!sesion && (sesion.esAdmin || !!sesion.cargo);
   const c = useContabilidad();
   const [pestana, setPestana] = useState<string>("resumen");
   const [nuevo, setNuevo] = useState(false);
@@ -35,6 +38,7 @@ export default function ContabilidadPage() {
           <RefreshCw className={cn(c.actualizando && "animate-spin")} /> Actualizar
         </Button>
         <Button variant="outline" onClick={() => setExportar(true)}><FileDown /> Excel</Button>
+        {puedeSincronizar && <BotonSincronizarGoogle />}
         {puedeEditar && <Button onClick={() => setNuevo(true)}><Plus /> Nuevo</Button>}
       </>}>
       <Tabs value={pestana} onValueChange={setPestana}>

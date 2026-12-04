@@ -3,12 +3,12 @@ package com.penaelchole.backend.finance.sheet;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -27,7 +27,7 @@ import com.penaelchole.backend.member.MemberRepository;
  * Hoja Cuotas: una fila por socio (categorías socios y cargos, más quien
  * tenga cuotas pagadas en el periodo). Una cuota cuenta si es de un mes del
  * periodo o, si no es de ningún mes, si se pagó dentro del periodo. Las
- * columnas de mes valen 1 si ese mes está pagado (pensado para un año).
+ * columnas de mes son booleanas (VERDADERO si ese mes está pagado; pensado para un año).
  */
 @Component
 @Order(3)
@@ -66,7 +66,7 @@ public class FeesSheet implements ReportSheetBuilder {
             FeeRow row = rows.computeIfAbsent(key, k -> new FeeRow(Objects.toString(f.getMemberName(), "")));
             row.total = row.total.add(f.getAmount());
             if (month != null) {
-                row.months[month.getMonthValue() - 1] = 1;
+                row.months[month.getMonthValue() - 1] = true;
             }
         }
 
@@ -79,15 +79,18 @@ public class FeesSheet implements ReportSheetBuilder {
     private static final class FeeRow {
         final String name;
         BigDecimal total = BigDecimal.ZERO;
-        final int[] months = new int[12];
+        final boolean[] months = new boolean[12];
 
         FeeRow(String name) {
             this.name = name;
         }
 
         List<Object> row() {
-            List<Object> row = new ArrayList<>(List.of(name, total, Arrays.stream(months).sum()));
-            Arrays.stream(months).forEach(row::add);
+            long paid = IntStream.range(0, months.length).filter(i -> months[i]).count();
+            List<Object> row = new ArrayList<>(List.of(name, total, paid));
+            for (boolean m : months) {
+                row.add(m);
+            }
             return row;
         }
     }

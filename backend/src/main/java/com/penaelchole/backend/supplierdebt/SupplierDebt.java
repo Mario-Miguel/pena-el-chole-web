@@ -5,9 +5,11 @@ import java.time.LocalDate;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -19,6 +21,7 @@ import jakarta.validation.constraints.Positive;
  * catálogo. Un id que no existe da 409 al guardar.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class SupplierDebt extends BaseEntity {
 
     @Column(nullable = false)

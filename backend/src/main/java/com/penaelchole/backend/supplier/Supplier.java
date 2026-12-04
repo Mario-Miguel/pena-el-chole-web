@@ -2,9 +2,11 @@ package com.penaelchole.backend.supplier;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
@@ -14,6 +16,7 @@ import jakarta.validation.constraints.Pattern;
  * estos. El nombre no se puede repetir (índice supplier_name_key).
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class Supplier extends BaseEntity {
 
     public static final String DEFAULT_CATEGORY = "otro";

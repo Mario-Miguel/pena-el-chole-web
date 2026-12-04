@@ -5,9 +5,11 @@ import java.math.BigDecimal;
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
 import com.penaelchole.backend.common.ReadOnly;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -24,6 +26,7 @@ import jakarta.validation.constraints.Positive;
  * corregir el importe.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class RecordedPayment extends BaseEntity {
 
     @Column(nullable = false)

@@ -13,4 +13,13 @@ import java.util.List;
  *                Boolean o null (celda vacía)
  */
 public record ReportTable(String name, List<String> headers, List<List<Object>> rows) {
+
+    /**
+     * Filas de datos que ocupa en la hoja: las del informe, y al menos una,
+     * porque las tablas de las plantillas (Excel y Google) necesitan una fila
+     * de datos entre la cabecera y los totales. Lo usan los dos writers.
+     */
+    public int sheetRows() {
+        return Math.max(1, rows.size());
+    }
 }

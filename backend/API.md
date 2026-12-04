@@ -208,3 +208,7 @@ It's built from `backend/src/main/resources/report/plantilla-contabilidad.xlsx` 
 - **Movimientos**: cash book, tickets, beer payments, beer batches, recorded payments and paid supplier debts (dated by `fecha_pago`).
 - **Gastos** (tickets), **Cuotas** (one row per member, a column per month), **Cerveza** (accounts and batches) and **Lotería** (every book, sold or not, and totals per campaign; a campaign belongs to the period it was created in, like the lottery profit in Contabilidad, not to its `fecha_limite`).
 
+### `POST /api/informes/contabilidad/google-sheets`
+
+Writes the current year's accounting report to the Google Sheets spreadsheet right away (no body) and returns `{ "url": "https://docs.google.com/spreadsheets/d/<id>/edit" }`. Same permissions as the Excel download (admins and any cargo; others get **403**). **503** if the sync is disabled (`app.google-sheets.enabled=false`); **502** if Google rejects it or the Google template doesn't match the report (the `message` says why). The same sync also runs on its own every night and about 2 minutes after any change to fees, tickets, beer, lottery, cash book, payments, supplier debts, members or app settings; see `GUIA_EXPORTAR_FINANZAS.md`. Client: `api.informes.sincronizarGoogleSheets()` → `{ url }` (the "Google Sheets" button in Contabilidad).
+

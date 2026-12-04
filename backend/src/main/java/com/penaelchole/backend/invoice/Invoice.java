@@ -13,9 +13,11 @@ import org.hibernate.type.SqlTypes;
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
 import com.penaelchole.backend.common.NotFilterable;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -29,6 +31,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  * integrante_id y null -> lista vacía (con copia) en items y fotos.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class Invoice extends BaseEntity {
 
     // "ticket" o "factura"

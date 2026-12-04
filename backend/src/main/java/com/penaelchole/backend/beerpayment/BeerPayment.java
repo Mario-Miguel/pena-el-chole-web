@@ -5,9 +5,11 @@ import java.time.Instant;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -15,6 +17,7 @@ import jakarta.validation.constraints.NotNull;
  * "amount" de sus pagos sin archivar; las correcciones son importes negativos.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class BeerPayment extends BaseEntity {
 
     /** id del Integrante (tabla member). null = invitados. */

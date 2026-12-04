@@ -1,11 +1,11 @@
 # Guía: exportar las finanzas a Excel y a Google Sheets
 
-Esta guía explica, paso a paso, cómo hacer dos cosas:
+Esta guía explica cómo está hecho, y cómo terminar, el informe de contabilidad en dos formatos:
 
-1. **Un endpoint que descarga un Excel (`.xlsx`)** con los ingresos, los gastos, la lotería, la cerveza y las cuotas.
-2. **Una hoja de cálculo de Google en una carpeta compartida de Drive que se actualiza sola.** La carpeta es de una cuenta de Gmail personal.
+1. **Un endpoint que descarga un Excel (`.xlsx`)** a partir de una plantilla con formato. Ya está hecho.
+2. **Una hoja de cálculo de Google en una carpeta compartida de Drive que se actualiza sola.** La carpeta es de una cuenta de Gmail personal. El código está hecho; falta preparar Google (pasos 7 y 8) y probarlo.
 
-Las dos partes comparten el mismo código de cálculo. Solo cambia **dónde** se escriben los datos. Haz primero la parte 1: la parte 2 la reutiliza entera.
+Las dos partes comparten el mismo código de cálculo. Solo cambia **dónde** se escriben los datos.
 
 Documentos relacionados: [`GUIA_ENTIDADES.md`](GUIA_ENTIDADES.md), [`API.md`](API.md) y [`ROADMAP.md`](ROADMAP.md).
 
@@ -14,130 +14,73 @@ Documentos relacionados: [`GUIA_ENTIDADES.md`](GUIA_ENTIDADES.md), [`API.md`](AP
 ## 0. Cómo se organiza
 
 ```
-finance/                      (paquete nuevo: com.penaelchole.backend.finance)
-├── ReportSheet.java          una hoja: nombre, cabeceras y filas
-├── FinanceReport.java        el informe: periodo + lista de hojas
-├── FinanceReportService.java calcula el informe a partir de los repositories
-├── XlsxReportWriter.java     convierte un FinanceReport en bytes .xlsx      (parte 1)
-├── FinanceExportController.java  GET /api/exportes/finanzas.xlsx       (parte 1)
-├── GoogleSheetsProperties.java   configuración de Google                (parte 2)
-├── GoogleSheetsReportWriter.java escribe un FinanceReport en la hoja de Google (parte 2)
-└── FinanceSheetSync.java     cuándo se sincroniza (programado y tras cambios) (parte 2)
+finance/                          (com.penaelchole.backend.finance)
+├── ReportPeriod.java             periodo del informe (desde, hasta)
+├── ReportContext.java            lo que comparten las hojas al construirse (periodo, nombres, hora)
+├── ReportSheetBuilder.java       interfaz: una hoja del informe
+├── sheet/                        una clase por hoja: Movimientos, Gastos, Cuotas, Cerveza, Lotería
+├── ReportTable.java              una tabla: nombre, cabeceras y filas
+├── ReportSheet.java              una hoja: nombre y sus tablas
+├── FinanceReport.java            el informe: periodo, hojas y valores sueltos (namedValues)
+├── FinanceReportService.java     junta todas las hojas en un FinanceReport
+├── XlsxReportWriter.java         FinanceReport → bytes .xlsx con la plantilla      (parte 1)
+├── FinanceExportController.java  GET /api/informes/contabilidad                   (parte 1)
+├── GoogleSheetsProperties.java   configuración de Google                          (parte 2)
+├── GoogleSheetsReportWriter.java FinanceReport → hoja de Google                    (parte 2)
+├── ReportSink.java               interfaz del destino de la sincronización         (parte 2)
+├── HeaderPosition.java           dónde está la cabecera de una tabla en Google     (parte 2)
+├── FinanceChangedEvent.java      "ha cambiado algo del informe"                    (parte 2)
+├── FinanceChangeListener.java    listener de JPA que publica ese evento            (parte 2)
+└── FinanceSheetSync.java         cuándo se sincroniza (programado y tras cambios)  (parte 2)
 ```
 
-La idea clave es que `FinanceReportService` **no sabe nada** de Excel ni de Google. Devuelve datos (`FinanceReport`) y los _writers_ los convierten. Así:
+La idea clave es que `FinanceReportService` y las hojas de `sheet/` **no saben nada** de Excel ni de Google. Devuelven datos (`FinanceReport`) y los _writers_ los convierten. El aspecto (colores, anchos, formatos, fórmulas de totales y el Resumen) lo pone **la plantilla**, no el código.
 
-- calcular y escribir se prueban por separado;
-- si mañana quieres un CSV o un PDF, solo añades otro writer.
-
-> Código y nombres en inglés y API en español, como en el resto del backend: el paquete es `finance`, pero el endpoint es `/api/exportes/finanzas.xlsx` y los nombres de las hojas van en español.
+> Código y nombres en inglés y API en español, como en el resto del backend: el paquete es `finance`, pero el endpoint es `/api/informes/contabilidad` y los nombres de hojas, tablas y columnas van en español, porque son los de la plantilla.
 
 ---
 
-# Parte 1: el Excel descargable
+# Parte 1: el Excel descargable (hecho)
 
-## Paso 1. Añadir Apache POI
+## El modelo
 
-Apache POI es la librería estándar de Java para leer y escribir archivos de Office. Añade al `pom.xml`, dentro de `<dependencies>`:
+- `ReportTable(String name, List<String> headers, List<List<Object>> rows)`. `name` es el nombre de la tabla de Excel en la plantilla (`Cuotas`, `Compras_Cerveza`…). Cada celda es un `String`, `Number` (el dinero en `BigDecimal`), `LocalDate`, `Boolean` o `null`.
+- `ReportSheet(String name, List<ReportTable> tables)`. Una hoja puede tener varias tablas: Cerveza tiene `Cerveza` y `Compras_Cerveza`, y Lotería tiene `Lotería` y `Total_Decimos`.
+- `FinanceReport(from, to, generatedAt, sheets, namedValues)`. `namedValues` son valores sueltos que van a celdas con nombre de la plantilla: `Periodo`, `DeudasPendientes` y `Generado`, todas en la hoja Resumen.
 
-```xml
-<dependency>
-    <groupId>org.apache.poi</groupId>
-    <artifactId>poi-ooxml</artifactId>
-    <version>5.4.1</version> <!-- mira la última 5.x en https://central.sonatype.com/artifact/org.apache.poi/poi-ooxml -->
-</dependency>
-```
+## Las hojas
 
-Spring Boot no gestiona la versión de POI, así que hay que ponerla a mano. Después, `./mvnw compile` para comprobar que la descarga.
+Cada hoja es un `@Component` que implementa `ReportSheetBuilder`, con `@Order` para su posición. `FinanceReportService` recibe todas ya ordenadas y las recorre. La hoja **Resumen no tiene builder**: sus fórmulas están en la plantilla y suman los totales de las demás tablas.
 
-## Paso 2. El modelo del informe
+**La regla de oro:** los números tienen que coincidir con los de la pantalla de Contabilidad del frontend. Si no coinciden, la junta dejará de fiarse del informe.
 
-Dos `record` muy simples:
+## La plantilla
 
-- `ReportSheet(String name, List<String> headers, List<List<Object>> rows)`. Cada celda es un `Object`, que puede ser `String`, `BigDecimal`, `Integer`, `LocalDate` o `null`.
-- `FinanceReport(LocalDate from, LocalDate to, Instant generatedAt, List<ReportSheet> sheets)`.
+`src/main/resources/report/plantilla-contabilidad.xlsx`. Cada tabla de Excel ("tabla inteligente") tiene:
 
-No guardes `double` en el modelo: el dinero va siempre en `BigDecimal`. Solo se convierte a `double` en el último momento, al escribir la celda (paso 4).
+| Fila             | Contenido                                                                        |
+| ---------------- | -------------------------------------------------------------------------------- |
+| 2                | cabecera, con los mismos textos que `ReportTable.headers()`                      |
+| 3                | una fila de datos de muestra: de ella se copia el estilo de cada columna         |
+| 4 (si la tiene)  | fila de totales, con fórmulas como `SUBTOTAL(109,Cuotas[Total Aportado (€)])`    |
 
-## Paso 3. Calcular los datos (`FinanceReportService`)
+El Resumen usa referencias a esas filas de totales, por ejemplo `Movimientos[[#Totals],[Importe (€)]]`.
 
-Un `@Service` que recibe los repositories (`FeeRepository`, `InvoiceRepository`, `BeerBatchRepository`, `BeerConsumptionRepository`, `BeerPaymentRepository`, `LotteryRepository`, `LotteryBookRepository`, `AppConfigRepository`, `MemberRepository`) y tiene un método:
+## El writer (`XlsxReportWriter`)
 
-```java
-@Transactional(readOnly = true)
-public FinanceReport build(LocalDate from, LocalDate to)
-```
+Por cada tabla del informe:
 
-**La regla de oro:** los números tienen que coincidir con los de la pantalla de Contabilidad (`src/pages/Contabilidad.jsx`, función `cargar`). Si no coinciden, la junta dejará de fiarse del Excel. Traduce esa lógica a Java:
+1. Busca la tabla de Excel por nombre y comprueba que las cabeceras coinciden. Si no, lanza un error claro.
+2. Guarda el estilo de la fila de muestra y las fórmulas de la fila de totales.
+3. Borra los datos, escribe las filas nuevas, amplía el rango de la tabla y vuelve a poner los totales debajo del último dato.
 
-| Hoja            | Filas                                                                                                                    | Regla (como en `Contabilidad.jsx`)                                                                                                                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cuotas**      | una por cuota: fecha de pago, integrante, concepto, mes, importe, pagada                                                 | Pagada → **ingreso**. Sin pagar → lo **debe** el integrante, no es un ingreso.                                                                                                                                                                                                                          |
-| **Gastos**      | una por ticket o factura: fecha, nombre o proveedor, integrante, importe, pagado                                         | Cada `invoice` con importe > 0 es un **gasto**. La fecha es `date` y, si falta, `created_date`.                                                                                                                                                                                                         |
-| **Cerveza**     | dos bloques: lotes (fecha, tipo, cantidad, coste) y cuentas por persona (cervezas, debe, pagado, pendiente)              | El coste de cada lote es un **gasto**. Los pagos son **ingresos**, salvo los negativos, que son correcciones y cuentan como **gasto**. Debe = cervezas × precio, con el precio de `AppConfig` `cerveza_precio` (1 por defecto). Mira cómo agrupa por persona `calcularCuentas` en `src/lib/cerveza.js`. |
-| **Lotería**     | una por talonario: lotería, titular (marca si es externo), números, asignadas, vendidas, devueltas, recaudado, entregado | Recaudado = vendidas × `precio_participacion`. **Beneficio para la peña** = (`precio_participacion` − `precio_carroza`) × vendidas: esto es lo que cuenta como **ingreso**.                                                                                                                             |
-| **Movimientos** | todos los anteriores en una sola lista: fecha, concepto, categoría, ingreso, gasto                                       | La misma lista `movs` que construye Contabilidad. Es la hoja más útil para filtrar.                                                                                                                                                                                                                     |
-| **Resumen**     | totales por categoría, total de ingresos, total de gastos, saldo y la fecha de generación                                | Suma de la hoja Movimientos.                                                                                                                                                                                                                                                                            |
+Después escribe los `namedValues` en sus celdas con nombre y precalcula las fórmulas (`calculate`), para los lectores que no recalculan al abrir.
 
-Consejos:
+Para cambiar el aspecto, edita la plantilla con Excel. No hace falta tocar código mientras se mantengan los nombres de las tablas y de sus columnas.
 
-- **Filtrar por fechas:** lo más sencillo es añadir a los repositories métodos derivados como `List<Invoice> findByDateBetween(LocalDate from, LocalDate to)`. También puedes reutilizar `Filters` y Specifications. Hay pocos datos, así que no te preocupes por el rendimiento.
-- **Redondeo:** haz las sumas con `BigDecimal.add`. Si multiplicas (cervezas × precio), redondea con `setScale(2, RoundingMode.HALF_UP)`.
-- **Tests:** este service se puede probar sin MockMvc. Guarda unas pocas cuotas, tickets, etc. con los repositories y comprueba los totales de la hoja Resumen.
+## El endpoint
 
-## Paso 4. Escribir el `.xlsx` (`XlsxReportWriter`)
-
-Un `@Component` con `byte[] write(FinanceReport report)`:
-
-1. `try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream())`. Con pocos datos, `XSSFWorkbook` basta (`SXSSFWorkbook` es para cientos de miles de filas).
-2. Crea los estilos **una sola vez**, fuera de los bucles: Excel tiene un límite de estilos por libro.
-   - cabecera en negrita;
-   - dinero: `wb.createDataFormat().getFormat("#,##0.00 €")`;
-   - fecha: formato `dd/mm/yyyy`.
-3. Por cada `ReportSheet`:
-   - `wb.createSheet(name)`. El nombre puede tener como máximo 31 caracteres y no puede llevar `/ \ ? * [ ]`.
-   - Fila 0 con las cabeceras.
-   - Una fila por cada elemento de `rows`. Elige el tipo de celda según el valor:
-     - `BigDecimal`: `setCellValue(bd.doubleValue())` y el estilo de dinero;
-     - `Integer`: número sin decimales;
-     - `LocalDate`: `setCellValue(localDate)` (POI 5 lo admite) y el estilo de fecha;
-     - `String`: texto;
-     - `null`: deja la celda vacía.
-   - Para que se pueda usar cómodamente:
-     - `sheet.createFreezePane(0, 1)` deja fija la cabecera;
-     - `sheet.setAutoFilter(...)` añade filtros en la cabecera;
-     - `sheet.autoSizeColumn(i)` ajusta el ancho de cada columna. Llámalo después de rellenar las filas.
-4. `wb.write(out)` y devuelve `out.toByteArray()`.
-
-## Paso 5. El endpoint (`FinanceExportController`)
-
-No es una entidad, así que **no** extiende `BaseEntityController`. Es un `@RestController` normal:
-
-- `GET /api/exportes/finanzas.xlsx?desde=2026-01-01&hasta=2026-12-31`.
-- Si no vienen `desde` y `hasta`, usa el año en curso.
-- Los parámetros llegan como `String` y se convierten con `Dates.parseDay` (así se aceptan `""` y las fechas con hora, igual que en el resto del backend).
-- Pon `@PreAuthorize("hasAnyRole('ADMIN', 'TESORERO')")` en el método del service o del controller, igual que la gestión de cuotas.
-- Devuelve un `ResponseEntity<byte[]>` con:
-  - `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`
-  - `Content-Disposition: attachment; filename="finanzas_2026-01-01_2026-12-31.xlsx"`. Usa `ContentDisposition.attachment().filename(...).build()` para que Spring escape bien el nombre.
-
-La ruta ya queda protegida por `SecurityConfig` (todo lo que no es público exige token), así que no hay que tocarlo.
-
-**Tests** (`FinanceExportControllerTest`, con el mismo esquema que los demás):
-
-- sin token → 401;
-- con un usuario normal → 403;
-- con el tesorero → 200 y el `Content-Type` correcto;
-- lee los bytes con `new XSSFWorkbook(new ByteArrayInputStream(bytes))` y comprueba los nombres de las hojas y un total conocido.
-
-## Paso 6. El botón en el frontend
-
-1. En `src/api/client.js`, añade algo como `api.exportarFinanzas({ desde, hasta })`.
-   - Un enlace `<a href>` normal **no sirve**: el navegador no enviaría la cabecera `Authorization`.
-   - Haz un `fetch` con el token, pide `res.blob()`, crea una URL con `URL.createObjectURL(blob)` y simula el clic en un `<a download="finanzas.xlsx">`. Después libera la URL con `URL.revokeObjectURL`.
-   - Si la respuesta es 401, haz lo mismo que el resto de `client.js`.
-2. Pon un botón "📥 Exportar Excel" en Finanzas o Contabilidad, visible solo para quien puede verlo (`esAdmin` o el cargo `tesorero`), con dos campos de fecha opcionales.
-3. **Documenta el endpoint en `API.md`** en el mismo cambio. Lo pide `CLAUDE.md`.
+`GET /api/informes/contabilidad?desde=&hasta=` (documentado en `API.md`). Los permisos los pone `@PreAuthorize` en `FinanceExportController`: admin y cualquier cargo.
 
 ---
 
@@ -145,148 +88,189 @@ La ruta ya queda protegida por `SecurityConfig` (todo lo que no es público exig
 
 ## Cómo funciona y por qué así
 
-- En vez de un `.xlsx`, se usa una **hoja de cálculo de Google** (Google Sheets) dentro de la carpeta compartida. Quien tenga acceso a la carpeta la ve siempre al día y puede descargarla como Excel (_Archivo → Descargar → Microsoft Excel_). Un `.xlsx` subido a Drive, en cambio, es solo un archivo: no se actualiza mientras lo tienes abierto.
+- En vez de un `.xlsx`, se usa una **hoja de cálculo de Google** dentro de la carpeta compartida. Quien tenga acceso a la carpeta la ve siempre al día y puede descargarla como Excel.
 - El backend escribe en esa hoja con una **cuenta de servicio**: un "usuario robot" de Google Cloud que se identifica con un archivo de clave, sin que nadie inicie sesión.
-- Con un Gmail personal, la cuenta de servicio **no puede crear archivos** en tu Drive, porque no tiene espacio de almacenamiento propio. Por eso **tú creas la hoja** (es tuya y ocupa tu espacio) y la **compartes con la cuenta de servicio como editor**. El backend solo reescribe su contenido.
+- Con un Gmail personal, la cuenta de servicio **no puede crear archivos** en tu Drive, porque no tiene espacio propio. Por eso **tú creas las hojas** y las **compartes con la cuenta de servicio**. El backend solo cambia su contenido.
+- Hay **dos hojas de Google**:
+  - la **plantilla**: la copia en Google de `plantilla-contabilidad.xlsx`, que nadie toca salvo para cambiar el diseño;
+  - el **destino**: la que ve la junta. Las pestañas que le falten se copian de la plantilla, con formato y fórmulas, y después solo se reescriben los valores.
 
 ## Paso 7. Preparar Google Cloud (una sola vez)
 
-1. Entra en <https://console.cloud.google.com> con la cuenta de Gmail de la peña y crea un proyecto nuevo (por ejemplo `pena-el-chole`).
-2. _APIs y servicios → Biblioteca_: busca **Google Sheets API** y pulsa **Habilitar**. La API de Drive no hace falta, porque solo vas a editar una hoja que ya existe.
-3. _IAM y administración → Cuentas de servicio → Crear cuenta de servicio_.
-   - Nombre: `finanzas-sync`.
-   - No le des ningún rol del proyecto: no lo necesita.
-   - Al terminar verás su email, algo como `finanzas-sync@pena-el-chole.iam.gserviceaccount.com`. Apúntalo.
-4. Entra en la cuenta de servicio y ve a _Claves → Agregar clave → Crear clave nueva → JSON_. Se descarga un archivo `.json`. **Ese archivo es una contraseña:**
-   - guárdalo **fuera del repositorio** (por ejemplo `~/.config/pena/google-finanzas.json`);
-   - no lo subas nunca a git ni lo pegues en un chat;
-   - si se filtra, bórralo en esa misma pantalla y crea otro.
+1. Entra en <https://console.cloud.google.com> con la cuenta de Gmail de la peña y crea un proyecto (por ejemplo `pena-el-chole`).
+2. _APIs y servicios → Biblioteca_: habilita la **Google Sheets API**. La de Drive no hace falta.
+3. _IAM y administración → Cuentas de servicio → Crear cuenta de servicio_ (por ejemplo `finanzas-sync`), sin roles del proyecto. Apunta su email: `finanzas-sync@pena-el-chole.iam.gserviceaccount.com`.
+4. _Claves → Agregar clave → JSON_. **Ese archivo es una contraseña:** guárdalo fuera del repositorio (por ejemplo `~/.config/pena/google-finanzas.json`), no lo subas a git y, si se filtra, bórralo y crea otro.
 
-## Paso 8. Preparar la hoja en Drive (una sola vez)
+## Paso 8. Preparar las dos hojas en Drive (una sola vez)
 
-1. En la carpeta compartida: _Nuevo → Hojas de cálculo de Google_. Llámala, por ejemplo, "Finanzas Peña El Chole (automático)".
-2. _Compartir_: añade el email de la cuenta de servicio como **Editor**. Desmarca "Notificar", porque nadie va a leer ese correo.
-3. Copia el **ID** de la hoja. Es la parte de la URL entre `/d/` y `/edit`:
-   `https://docs.google.com/spreadsheets/d/`**`1AbC...xyz`**`/edit`
-4. Opcional pero recomendable:
-   - crea a mano las pestañas (Resumen, Movimientos, Cuotas, Gastos, Cerveza, Lotería);
-   - dales formato una vez (columnas de dinero en euros, fechas, cabecera en negrita, fila 1 fija).
+### La plantilla
 
-   El backend **solo borra y escribe valores**, así que ese formato se conserva en cada actualización.
+1. Sube `src/main/resources/report/plantilla-contabilidad.xlsx` a Drive, ábrela y usa **_Archivo → Guardar como Hojas de cálculo de Google_**. Se crea un archivo nuevo, con otro ID: ese es el de la plantilla. El `.xlsx` subido puedes borrarlo.
 
-5. Añade en la primera fila de Resumen una nota: "No editar a mano: se sobrescribe automáticamente". Cualquier cambio manual se perderá en la siguiente sincronización.
+   **Ojo:** abrir el `.xlsx` en Drive no lo convierte. Se edita en "modo Office" (sale una etiqueta `.XLSX` junto al título) y la Sheets API lo rechaza con `FAILED_PRECONDITION: The document must not be an Office file`. Lo mismo vale para la hoja de destino: créala con _Nuevo → Hojas de cálculo de Google_, no subiendo un Excel.
+2. **Revisa las tablas.** La forma es la misma que en el `.xlsx`: cabecera, **una fila de datos de muestra** y la fila de totales debajo. El backend inserta o borra celdas entre la cabecera y los totales para que haya tantas filas como datos (paso 11.2). Para que eso funcione:
+   - **la fila de totales empieza por `Totales`** en la primera columna de la tabla; así la reconoce el backend. Una tabla sin esa fila (como `Total_Decimos`) se trata como "sin totales": sus datos van de la cabecera hacia abajo y se borra todo lo que haya debajo en sus columnas;
+   - **los rangos de las fórmulas de totales empiezan en la fila de la cabecera** y acaban en la última fila de datos: `=SUBTOTAL(109; C2:C3)` y no `C3:C3`. Google solo amplía un rango cuando se insertan celdas **dentro** de él, y el backend las inserta justo debajo de la cabecera. La cabecera es texto, así que no afecta a sumas ni a `SUMIF`;
+   - Google no entiende las referencias de tabla de Excel (`Cuotas[Total Aportado (€)]`, `Movimientos[[#Totals],[Importe (€)]]`). Cámbialas por rangos normales y, en el Resumen, por la celda del total (`=Movimientos!F4`). Esa referencia se desplaza sola cuando la tabla crece.
+
+   Revisa **todas** las fórmulas después de convertir.
+3. **Las cabeceras de la fila 2 deben ser exactamente las de `ReportTable.headers()`**, igual que en el `.xlsx`. El backend las busca para saber dónde va cada tabla (paso 11).
+4. Comprueba que se conservan los rangos con nombre `Periodo`, `DeudasPendientes` y `Generado` (_Datos → Rangos con nombre_). Si los mueves, mueve el rango con nombre también.
+5. Compártela con el email de la cuenta de servicio como **Lector**.
+
+### El destino
+
+1. En la carpeta compartida: _Nuevo → Hojas de cálculo de Google_, por ejemplo "Finanzas Peña El Chole (automático)".
+2. Compártela con la cuenta de servicio como **Editor**, sin notificar.
+3. No hace falta crear pestañas: el backend copia de la plantilla las que falten. La pestaña vacía "Hoja 1" puedes borrarla después de la primera sincronización.
+4. Escribe en algún sitio visible: "No editar a mano: se sobrescribe automáticamente".
+
+Apunta los **ID** de las dos hojas. Es la parte de la URL entre `/d/` y `/edit`:
+`https://docs.google.com/spreadsheets/d/`**`1AbC...xyz`**`/edit`
 
 ## Paso 9. Dependencias de Google
 
-En el `pom.xml`:
+En el `pom.xml` (ya están):
 
 ```xml
 <dependency>
     <groupId>com.google.apis</groupId>
     <artifactId>google-api-services-sheets</artifactId>
-    <version>v4-rev20250616-2.0.0</version> <!-- usa la última de https://central.sonatype.com/artifact/com.google.apis/google-api-services-sheets -->
+    <version>v4-rev20261109-2.9.2</version>
 </dependency>
 <dependency>
     <groupId>com.google.auth</groupId>
     <artifactId>google-auth-library-oauth2-http</artifactId>
-    <version>1.37.1</version> <!-- usa la última -->
+    <version>1.58.0</version>
 </dependency>
 ```
 
-Las versiones de arriba son orientativas: comprueba las últimas en Maven Central. La librería de Google usa Gson para su propio JSON, así que no choca con el Jackson 3 del proyecto.
+La librería de Google usa Gson para su propio JSON, así que no choca con el Jackson del proyecto.
 
 ## Paso 10. Configuración
 
-En `application.properties` (los valores reales llegan por variables de entorno, nunca escritos en el archivo):
+En `application.properties` (los valores reales llegan por variables de entorno):
 
 ```properties
-# Sincronización de finanzas con Google Sheets (apagada por defecto: tests y desarrollo)
 app.google-sheets.enabled=${GOOGLE_SHEETS_ENABLED:false}
 app.google-sheets.spreadsheet-id=${GOOGLE_SHEETS_SPREADSHEET_ID:}
 app.google-sheets.credentials-file=${GOOGLE_SHEETS_CREDENTIALS_FILE:}
+app.google-sheets.template-spreadsheet-id=${GOOGLE_SHEETS_TEMPLATE_ID:}
 ```
 
-- Léelo con un `@ConfigurationProperties(prefix = "app.google-sheets")` en un `record GoogleSheetsProperties(boolean enabled, String spreadsheetId, String credentialsFile)`. Actívalo con `@ConfigurationPropertiesScan` o `@EnableConfigurationProperties`.
-- Pon `@ConditionalOnProperty(name = "app.google-sheets.enabled", havingValue = "true")` en los beans de la parte 2. Así, con la sincronización apagada, ni se crean ni intentan conectar con Google, y los tests no necesitan credenciales.
+- Se leen con `record GoogleSheetsProperties(boolean enabled, String spreadsheetId, String templateSpreadsheetId, String credentialsFile)` y `@ConfigurationProperties(prefix = "app.google-sheets")`. `@ConfigurationPropertiesScan` ya está en `BackendApplication`.
+- `GoogleSheetsReportWriter` lleva `@ConditionalOnProperty(prefix = "app.google-sheets", name = "enabled", havingValue = "true")`. Con la sincronización apagada el bean no existe: ni intenta leer las credenciales ni conecta con Google, y los tests no necesitan nada.
 
-## Paso 11. El cliente de Google (`GoogleSheetsReportWriter`)
+## Paso 11. El writer (`GoogleSheetsReportWriter`)
 
-1. Crea el cliente **una vez** (en el constructor o en un `@Bean`):
+Implementa la interfaz `ReportSink` (`String write(FinanceReport)`, que devuelve la URL de la hoja). Así `FinanceSheetSync` no depende de Google y se prueba con un destino falso.
 
-   ```java
-   GoogleCredentials credentials;
-   try (InputStream in = Files.newInputStream(Path.of(props.credentialsFile()))) {
-       credentials = GoogleCredentials.fromStream(in).createScoped(List.of(SheetsScopes.SPREADSHEETS));
-   }
-   Sheets sheets = new Sheets.Builder(
-           GoogleNetHttpTransport.newTrustedTransport(),
-           GsonFactory.getDefaultInstance(),
-           new HttpCredentialsAdapter(credentials))
-       .setApplicationName("pena-el-chole-backend")
-       .build();
-   ```
+El constructor lee la clave JSON y crea el cliente `Sheets` **una sola vez**. Si falla, lanza `IllegalStateException` con la causa: si la sincronización está activada y mal configurada, es mejor que la aplicación no arranque.
 
-2. Método `void write(FinanceReport report)`. Por cada `ReportSheet`:
-   1. **Comprueba que existe la pestaña.** Haz una sola llamada `sheets.spreadsheets().get(id)` al principio y saca los títulos. Si falta alguna, créala con `spreadsheets().batchUpdate(...)` y un `AddSheetRequest`.
-   2. **Borra los valores anteriores:** `spreadsheets().values().clear(id, "'Cuotas'!A:Z", new ClearValuesRequest())`. Las comillas simples alrededor del nombre hacen falta si tiene espacios o acentos. Esto borra valores, no formato.
-   3. **Escribe los nuevos:** `spreadsheets().values().update(id, "'Cuotas'!A1", new ValueRange().setValues(filas)).setValueInputOption("USER_ENTERED")`. La fila 1 son las cabeceras.
-      - `BigDecimal`: pásalo como número (`bd.doubleValue()`), no como texto. Si no, Sheets puede leer `"10.50"` como texto o como 1050 según el idioma de la hoja.
-      - `LocalDate`: pásalo como texto ISO (`"2026-05-01"`). Con `USER_ENTERED`, Sheets lo convierte en fecha.
-      - `null`: `""`.
-   4. En la hoja Resumen, escribe además "Última actualización: …" con la hora de `generatedAt` en `Europe/Madrid`.
-3. Para hacer menos llamadas, puedes juntar todas las escrituras en una sola con `values().batchUpdate` y una lista de `ValueRange`. Es más eficiente, pero no es imprescindible al principio.
+`write(report)` lee primero la plantilla (pestañas y rangos con nombre, con `setFields("sheets.properties(sheetId,title),namedRanges(name,range)")`) y después:
+
+### 11.1. Copia las pestañas que falten
+
+1. Lee las pestañas del destino.
+2. Las que necesita son las del informe **más `Resumen`** (constante `SUMMARY_SHEET`), que no tiene builder pero es donde van los `namedValues`. Si alguna no está en la plantilla, lanza un error con su nombre.
+3. Copia con `spreadsheets().sheets().copyTo(...)` las que faltan en el destino, en el orden de la plantilla, para que las fórmulas entre pestañas encuentren las anteriores.
+4. La copia llega como "Copia de Cuotas": se renombran todas en un único `batchUpdate` con `UpdateSheetPropertiesRequest` y `setFields("title")`.
+
+La API omite los campos que valen 0 (por ejemplo el `sheetId` de la primera pestaña o una fila 0), así que el código trata `null` como 0 (`orZero`).
+
+### 11.2. Escribe las tablas
+
+La API no conoce las tablas de Excel, así que el writer averigua **dónde está cada tabla** buscando su cabecera. Eso es también la comprobación de que la plantilla y el código coinciden, como en `XlsxReportWriter`:
+
+1. **Lee el contenido actual** de todas las pestañas del informe en una llamada: `values().batchGet(id).setRanges(["'Cuotas'", "'Cerveza'", ...])`. Un rango que es solo el nombre de la pestaña devuelve la hoja entera.
+2. **Busca la cabecera de cada `ReportTable`** (`findHeader`): la fila y columna donde aparecen seguidas, exactamente, sus `headers()`. Devuelve un `HeaderPosition(row, col)`, empezando en 0. Si no la encuentra, lanza "La plantilla de Google no tiene la tabla X en la hoja Y".
+3. **Busca la fila de totales** (`layout`): bajo la cabecera, en la primera columna de la tabla, la fila que empieza por `Totales`. Con eso sabe cuántas filas de datos hay ahora. El resultado es un `TableLayout(headerRow, firstCol, lastCol, dataRows, hasTotals)`.
+4. **Hace sitio** (`resize`), igual que `XlsxReportWriter` amplía la tabla. La tabla tiene que ocupar `ReportTable.sheetRows()` filas: las del informe y al menos una. Esa regla la comparten los dos writers.
+   - Si faltan filas: `InsertRangeRequest` justo debajo de la cabecera, desplazando hacia abajo **solo las columnas de la tabla** (`shiftDimension: ROWS`), así que la tabla de al lado no se mueve. Después, un `CopyPasteRequest` con `PASTE_FORMAT` copia a las filas nuevas el formato de la primera fila de datos.
+   - Si sobran: `DeleteRangeRequest` en el mismo sitio.
+   - Como se inserta dentro del rango de las fórmulas de totales (que empieza en la cabecera), Google las amplía o reduce solo, y las referencias del Resumen a los totales se desplazan con ellos.
+   - Las tablas de una pestaña se ajustan de abajo arriba. Si hubiera una tabla debajo de otra en las mismas columnas, su posición se corrige con lo que crece la de arriba (`shiftFromAbove`).
+   - Todos los ajustes van en un solo `batchUpdate`, y solo si hay algo que cambiar.
+5. **Calcula los rangos.** Si la cabecera está en la fila 2, en las columnas B a P, y hay 3 filas de datos:
+   - para borrar: `'Cuotas'!B3:P5` (`areaRange`), justo las filas de datos, sin tocar los totales. En una tabla sin totales, `'Cuotas'!B3:P` (`dataRange`), hasta el final;
+   - para escribir: `'Cuotas'!B3` (`cellAddress`).
+6. **Borra** todos los rangos en una llamada (`values().batchClear`). Borra valores, no formato.
+7. **Escribe** todo, tablas y `namedValues`, en otra (`values().batchUpdate` con `USER_ENTERED`).
+
+Son seis llamadas por sincronización (lectura de la plantilla y del destino, `batchGet`, ajuste de filas, borrado y escritura), sin importar cuántas tablas haya, más dos si hay pestañas que copiar. Hay un límite de unas 60 peticiones por minuto.
+
+**Por qué no hay una clase común con `XlsxReportWriter`:** hacen lo mismo, pero de formas muy distintas. POI edita el libro en memoria: borra celdas, amplía el área de la tabla y vuelve a escribir los totales debajo. Con Google hay que pedir a la API que desplace celdas para que ella mantenga fórmulas y referencias. Lo que es igual en los dos es la regla de cuántas filas ocupa una tabla, y eso está en `ReportTable.sheetRows()`. Una clase base obligaría a uno de los dos a implementar métodos que no le sirven, como ya pasó con `BaseReportWriter`.
+
+El nombre de la pestaña va siempre entre comillas simples (`'Lotería'!B3`), y una comilla dentro del nombre se duplica (`quote`). Las letras de columna salen de `CellReference.convertNumToColString` de POI.
+
+### 11.3. Convierte los valores (`toGoogleValue`)
+
+| En el informe          | A Google                                                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `BigDecimal`, `Number` | número (`doubleValue()`). Como texto, Sheets podría leer `"10.50"` como 1050 en una hoja en español.                          |
+| `LocalDate`            | texto ISO (`"2026-05-01"`); con `USER_ENTERED` Sheets lo convierte en fecha                                                  |
+| `Boolean`              | tal cual (`true`/`false`)                                                                                                    |
+| `String`               | con un apóstrofo delante (`'00701`), que Sheets no muestra: así queda como texto. Sin él, `00701` sería 701 y `=...` una fórmula. |
+| `null`                 | `""`                                                                                                                         |
+
+### 11.4. Escribe los valores sueltos (`namedValues`)
+
+`Periodo`, `DeudasPendientes` y `Generado` son rangos con nombre en la plantilla, pero **`copyTo` no copia los rangos con nombre**. Como la pestaña del destino es una copia, la celda está en la misma posición: el writer toma el `GridRange` del rango con nombre de la plantilla (`sheetId`, fila y columna), busca el título de esa pestaña y escribe en, por ejemplo, `'Resumen'!B1`. Si falta un rango con nombre en la plantilla, lanza un error.
 
 ## Paso 12. Cuándo se sincroniza (`FinanceSheetSync`)
 
-Combina dos disparadores:
+Solo existe con `app.google-sheets.enabled=true`. Sincroniza siempre **el año en curso**, de tres formas:
 
-1. **Programado**, como red de seguridad:
-   - Añade `@EnableScheduling` en una clase `@Configuration` (por ejemplo en `config/`).
-   - Después, por ejemplo, `@Scheduled(cron = "0 0 3 * * *", zone = "Europe/Madrid")` regenera todo cada noche, aunque no haya habido cambios.
-2. **Tras cada cambio**, con espera (_debounce_):
-   - Crea un evento, por ejemplo `record FinanceChangedEvent()`.
-   - Los services de `fee`, `invoice`, `beerbatch`, `beerconsumption`, `beerpayment`, `lottery` y `lotterybook` lo publican con `ApplicationEventPublisher.publishEvent(...)` al crear, modificar o borrar.
-   - Un listener con `@TransactionalEventListener(phase = AFTER_COMMIT)` **solo** marca un `AtomicBoolean pending = true`. Así nunca se sincroniza un cambio que luego hizo _rollback_.
-   - Un `@Scheduled(fixedDelay = 120_000)` mira cada 2 minutos: si `pending.getAndSet(false)` es `true`, regenera el informe y lo escribe.
-   - Así, si el tesorero apunta 20 cuotas seguidas, se hace **una** sincronización y no 20. La API de Google tiene límites de peticiones por minuto, y te los saltarías enseguida.
-3. **Manual** (opcional): `POST /api/exportes/finanzas/sincronizar` (solo ADMIN o TESORERO) llama al mismo método. En el frontend sería un botón "🔄 Sincronizar ahora" junto al de Exportar Excel. Documéntalo en `API.md`.
+1. **Tras cada cambio, con espera.**
+   - `FinanceChangeListener` es un listener de JPA. Está puesto con `@EntityListeners(FinanceChangeListener.class)` en las entidades que salen en el informe: `Fee`, `Invoice`, `SupplierDebt`, `Supplier`, `BeerBatch`, `BeerConsumption`, `BeerPayment`, `Lottery`, `LotteryBook`, `CashMovement`, `RecordedPayment`, `Member` y `AppConfig` (por `cerveza_precio`).
+   - En `@PostPersist`, `@PostUpdate` y `@PostRemove` publica un `FinanceChangedEvent`. Hibernate crea el listener a través de Spring, por eso puede recibir el `ApplicationEventPublisher` en el constructor.
+   - `FinanceSheetSync.onFinanceChanged` es un `@TransactionalEventListener`: se ejecuta después del _commit_, así que un cambio que hizo _rollback_ no cuenta. Solo marca `pending = true`.
+   - Un `@Scheduled(fixedDelay = 120_000)` mira cada 2 minutos: si `pending.getAndSet(false)` es `true`, sincroniza. Veinte cuotas seguidas son **una** sincronización.
+   - Así no hace falta tocar cada service. La pega: los borrados en bloque que no cargan las entidades (`deleteAllByIdInBatch`, que usa `MemberService`) no avisan. Los recoge la sincronización de la noche.
+2. **Cada noche** a las 3 (`@Scheduled(cron = "0 0 3 * * *", zone = "Europe/Madrid")`), aunque no haya cambios. `@EnableScheduling` está en `config/SchedulingConfig`.
+3. **A mano:** `POST /api/informes/contabilidad/google-sheets` llama a `syncNow()` y devuelve `{ "url": ... }`. El controller recibe `ObjectProvider<FinanceSheetSync>` porque el bean puede no existir: entonces responde **503**. Si Google o la plantilla fallan, **502** con el motivo.
 
-Reglas importantes:
+Reglas:
 
-- **Un fallo de Google nunca debe romper la petición del usuario.** La sincronización va en otro hilo (el del `@Scheduled`), atrapa cualquier excepción y la registra con un logger (`LoggerFactory.getLogger(...)`). Si falla, vuelve a poner `pending = true` para reintentar en el siguiente ciclo.
-- **La sincronización debe ser idempotente:** siempre borra y reescribe todo, así que repetirla no duplica nada.
-- **Elige el periodo.** Lo natural es el año en curso. Si la junta quiere también el año anterior, crea una hoja de Google por año o añade el año a los nombres de las pestañas.
+- **`FinanceReportService` ya no tiene `@PreAuthorize`.** Desde un `@Scheduled` no hay usuario autenticado y `build()` fallaba con `AuthenticationCredentialsNotFoundException`. La comprobación de permisos está ahora en `FinanceExportController` (a nivel de clase), con los mismos roles. Si algún día otro controller usa el service, tiene que poner sus propios permisos.
+- **Un fallo de Google nunca rompe la petición del usuario.** Las sincronizaciones automáticas van en el hilo del planificador, registran el error con el logger y vuelven a poner `pending = true` para reintentar en el siguiente ciclo. La manual sí devuelve el error, porque quien la lanza quiere saberlo.
+- **`syncNow()` es `synchronized`**, para que la manual y la automática no escriban a la vez.
+- **Es idempotente:** borra y reescribe los datos, así que repetirla no duplica nada.
 
 ## Paso 13. Tests
 
-- **No llames a Google en los tests.** Haz que `FinanceSheetSync` dependa de una interfaz (por ejemplo `ReportSink` con `void write(FinanceReport)`). En los tests, usa una implementación falsa que guarde el último informe recibido.
-- Prueba que:
-  - crear una cuota publica el evento y, al ejecutar el método programado a mano, el falso recibe un informe con esa cuota;
-  - si no hubo cambios, no se escribe nada;
-  - si el _writer_ lanza una excepción, `pending` vuelve a `true`.
-- La prueba con Google de verdad hazla a mano, con una **hoja de pruebas** distinta de la real.
+- **No se llama a Google en los tests:** arrancan con `enabled=false`, así que ni el writer ni `FinanceSheetSync` existen.
+- `GoogleSheetsReportWriterTest` (unitario): búsqueda de cabeceras (dos tablas una al lado de otra, pestaña vacía), detección de la fila `Totales`, peticiones para insertar o borrar filas, desplazamiento de una tabla por la de encima, conversión de valores y rangos A1.
+- `FinanceSheetSyncTest` (unitario, con un `FinanceReportService` de Mockito y un `ReportSink` falso): sin cambios no escribe; varios cambios son una sincronización; sincroniza el año en curso; si falla, reintenta; la de la noche se ejecuta sin cambios.
+- `FinanceChangeListenerTest` (con base de datos): crear, modificar y borrar una cuota o un integrante publica el evento; una entidad que no sale en el informe (`UsefulLink`), no.
+- `FinanceExportControllerTest`: el endpoint manual da 503 con la sincronización apagada y 403 sin cargo.
+- La prueba con Google de verdad hazla a mano, con una **hoja de destino de pruebas** distinta de la real.
 
 ## Paso 14. Ponerlo en marcha
 
-1. Exporta las variables antes de arrancar:
+```bash
+export GOOGLE_SHEETS_ENABLED=true
+export GOOGLE_SHEETS_SPREADSHEET_ID=1AbC...xyz        # destino
+export GOOGLE_SHEETS_TEMPLATE_ID=1XyZ...abc           # plantilla
+export GOOGLE_SHEETS_CREDENTIALS_FILE=$HOME/.config/pena/google-finanzas.json
+./mvnw spring-boot:run
+```
 
-   ```bash
-   export GOOGLE_SHEETS_ENABLED=true
-   export GOOGLE_SHEETS_SPREADSHEET_ID=1AbC...xyz
-   export GOOGLE_SHEETS_CREDENTIALS_FILE=$HOME/.config/pena/google-finanzas.json
-   ./mvnw spring-boot:run
-   ```
+Errores típicos:
 
-2. Llama a `POST /api/exportes/finanzas/sincronizar` (o espera al siguiente ciclo) y abre la hoja en Drive.
-3. **Mientras el backend solo corra en tu ordenador, la hoja solo se actualiza cuando está arrancado.** Cuando lo despliegues en un servidor:
-   - el archivo JSON se sube como _secreto_ del servidor, nunca dentro de la imagen ni del repo;
-   - el servidor necesita salida a internet para llegar a `sheets.googleapis.com`.
+- **403** al leer o escribir: la hoja no está compartida con el email de la cuenta de servicio (la plantilla como lector, el destino como editor).
+- **404**: el ID está mal copiado.
+- **400 `FAILED_PRECONDITION` / "es un archivo de Excel subido a Drive"**: el ID es de un `.xlsx`, no de una hoja de Google (paso 8).
+- **"La plantilla de Google no tiene la tabla…"**: las cabeceras de la plantilla de Google no coinciden con las de `ReportTable.headers()`.
+
+Mientras el backend solo corra en tu ordenador, la hoja solo se actualiza cuando está arrancado. Al desplegarlo, el JSON se sube como _secreto_ del servidor, nunca dentro de la imagen ni del repo.
 
 ## Paso 15. Privacidad
 
-- La hoja tiene nombres de integrantes con lo que deben y lo que han pagado. Comparte la carpeta **solo con la junta**, no con todos los socios.
-- Si alguien deja la junta, quítale el acceso a la carpeta. La hoja sigue funcionando porque la cuenta de servicio tiene su propio permiso.
-- No pongas en la hoja datos que no hagan falta para las cuentas (teléfonos, fechas de nacimiento…). El campo `contacto` de los talonarios externos tampoco hace falta.
+- La hoja tiene nombres de integrantes con lo que deben y lo que han pagado. Comparte la carpeta **solo con la junta**.
+- Si alguien deja la junta, quítale el acceso. La hoja sigue funcionando porque la cuenta de servicio tiene su propio permiso.
+- No pongas en la hoja datos que no hagan falta para las cuentas (teléfonos, fechas de nacimiento, el `contacto` de los talonarios externos…).
 
 ---
 
@@ -294,27 +278,22 @@ Reglas importantes:
 
 **Parte 1: Excel**
 
-- [ ] `poi-ooxml` en el `pom.xml`
-- [ ] `ReportSheet` y `FinanceReport`
-- [ ] `FinanceReportService`, con los mismos totales que `Contabilidad.jsx`, y sus tests
-- [ ] `XlsxReportWriter` (estilos de dinero y fecha, cabecera fija, filtros)
-- [ ] `GET /api/exportes/finanzas.xlsx` (ADMIN/TESORERO) y su test
-- [ ] `api.exportarFinanzas` en `client.js` y el botón en Finanzas
-- [ ] `API.md` actualizado
+- [x] Modelo (`ReportTable`, `ReportSheet`, `FinanceReport`) y una clase por hoja en `sheet/`
+- [x] Plantilla `plantilla-contabilidad.xlsx` y `XlsxReportWriter`
+- [x] `GET /api/informes/contabilidad` y `API.md`
 
 **Parte 2: Google Sheets**
 
 - [ ] Proyecto en Google Cloud, Sheets API habilitada y cuenta de servicio con su clave JSON fuera del repo
-- [ ] Hoja creada en la carpeta compartida, compartida con la cuenta de servicio como editor, y su ID apuntado
-- [ ] Dependencias de Google en el `pom.xml`
-- [ ] `app.google-sheets.*` en `application.properties` (apagado por defecto)
-- [ ] `GoogleSheetsReportWriter` (crea las pestañas que falten, borra valores, escribe valores)
-- [ ] `FinanceChangedEvent` publicado desde los services de finanzas
-- [ ] `FinanceSheetSync`: `@EnableScheduling`, programado cada noche, con espera tras cambios y endpoint manual
-- [ ] Tests con un writer falso
+- [ ] Plantilla en Google revisada (fila de muestra, `Totales` debajo, rangos de totales desde la cabecera, cabeceras exactas, rangos con nombre), compartida como lector
+- [ ] Hoja de destino compartida como editor
+- [x] Dependencias de Google en el `pom.xml`
+- [x] `app.google-sheets.*` en `application.properties` (apagado por defecto)
+- [x] `GoogleSheetsReportWriter`: cliente, `@ConditionalOnProperty`, copia de pestañas (con Resumen), tablas con los totales debajo, conversión de valores y `namedValues`
+- [x] `@PreAuthorize` movido de `FinanceReportService` a `FinanceExportController`
+- [x] `FinanceChangeListener` en las entidades del informe y `FinanceChangedEvent`
+- [x] `FinanceSheetSync`: `@EnableScheduling`, programado cada noche, con espera tras cambios
+- [x] `POST /api/informes/contabilidad/google-sheets` y `API.md`
+- [x] Tests (conversión, búsqueda de cabeceras, sync con destino falso, listener, endpoint)
 - [ ] Prueba manual con una hoja de pruebas
-- [ ] `API.md` actualizado
-
-**Para que el saldo sea completo**
-
-- [ ] Implementar `MovimientoCaja`, `PagoRegistrado` y `DeudaProveedor`, y añadir sus reglas a `FinanceReportService`
+- [x] Botón "Google Sheets" en Contabilidad (`BotonSincronizarGoogle`, `api.informes.sincronizarGoogleSheets`)

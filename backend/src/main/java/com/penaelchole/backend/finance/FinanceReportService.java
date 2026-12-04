@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,11 +26,11 @@ import com.penaelchole.backend.supplierdebt.SupplierDebtRepository;
  * suman los totales de las demás tablas. Aquí solo se rellenan sus celdas
  * con nombre (periodo, fecha de generación y deudas pendientes).
  *
- * Lo ven los mismos que la página Contabilidad: admin (presidente y
- * vicepresidente) y cualquier otro cargo.
+ * Sin @PreAuthorize: lo usa también la sincronización con Google Sheets,
+ * que corre en el planificador sin usuario. Quién puede ver el informe lo
+ * decide FinanceExportController.
  */
 @Service
-@PreAuthorize("hasAnyRole('ADMIN', 'SECRETARIO', 'TESORERO', 'VOCAL')")
 public class FinanceReportService {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");

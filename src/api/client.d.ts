@@ -69,6 +69,8 @@ export declare const api: {
   informes: {
     /** Excel de contabilidad. Fechas "AAAA-MM-DD"; sin ellas, el año en curso. */
     contabilidad(periodo?: { desde?: string; hasta?: string }): Promise<{ blob: Blob; nombre?: string }>;
+    /** Escribe ya el año en curso en la hoja de Google. ApiError 503 si la sincronización está apagada. */
+    sincronizarGoogleSheets(): Promise<{ url: string }>;
   };
   uploadFile(args: { file: File | Blob }): Promise<{ file_url: string }>;
   invokeLLM<R = string>(args: { prompt: string; response_json_schema?: unknown }): Promise<R>;

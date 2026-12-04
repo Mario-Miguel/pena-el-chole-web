@@ -4,9 +4,11 @@ import java.time.LocalDate;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 
 /**
@@ -20,6 +22,7 @@ import jakarta.validation.constraints.NotBlank;
  * PatchApplier en los PATCH y Hibernate antes de guardar.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class Member extends BaseEntity {
 
     @ApiName("nombre")

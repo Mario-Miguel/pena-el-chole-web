@@ -6,9 +6,11 @@ import java.util.regex.Pattern;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -21,6 +23,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  * antes hay que normalizarlo ("" = null).
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class Fee extends BaseEntity {
 
     @Column(nullable = false)

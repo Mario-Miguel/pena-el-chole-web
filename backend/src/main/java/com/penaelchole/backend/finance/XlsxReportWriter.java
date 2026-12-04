@@ -69,7 +69,8 @@ public class XlsxReportWriter {
     private void fill(XSSFWorkbook workbook, String sheetName, ReportTable data) {
         XSSFTable table = workbook.getTable(data.name());
         if (table == null || !table.getSheetName().equals(sheetName)) {
-            throw new IllegalStateException("La plantilla no tiene la tabla " + data.name() + " en la hoja " + sheetName);
+            throw new IllegalStateException(
+                    "La plantilla no tiene la tabla " + data.name() + " en la hoja " + sheetName);
         }
         List<String> templateHeaders = table.getColumns().stream().map(XSSFTableColumn::getName).toList();
         if (!templateHeaders.equals(data.headers())) {
@@ -102,8 +103,7 @@ public class XlsxReportWriter {
             }
         }
 
-        // Una tabla de Excel necesita al menos una fila de datos
-        int dataRows = Math.max(1, data.rows().size());
+        int dataRows = data.sheetRows();
         int last = header + dataRows + (hasTotals ? 1 : 0);
         table.setArea(new AreaReference(new CellReference(header, firstCol), new CellReference(last, lastCol),
                 SpreadsheetVersion.EXCEL2007));
@@ -127,7 +127,7 @@ public class XlsxReportWriter {
             case null -> cell.setBlank();
             case Number n -> cell.setCellValue(n.doubleValue());
             case LocalDate d -> cell.setCellValue(d);
-            case Boolean b -> cell.setCellValue(b ? "Sí" : "No");
+            case Boolean b -> cell.setCellValue(b);
             default -> cell.setCellValue(value.toString());
         }
     }
@@ -141,8 +141,6 @@ public class XlsxReportWriter {
         setValue(cell(workbook.getSheet(ref.getSheetName()), ref.getRow(), ref.getCol()), value);
     }
 
-    // POI no recalcula solo: se calculan aquí los valores (para lectores que
-    // no recalculan al abrir) y además se pide a Excel que recalcule.
     private static void calculate(XSSFWorkbook workbook) {
         try {
             XSSFFormulaEvaluator.evaluateAllFormulaCells(workbook);

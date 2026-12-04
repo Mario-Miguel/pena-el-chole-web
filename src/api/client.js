@@ -221,6 +221,8 @@ async function requestArchivo(path, query) {
 const informes = {
   // Excel de contabilidad del periodo (fechas "AAAA-MM-DD"; sin ellas, el año en curso)
   contabilidad: ({ desde, hasta } = {}) => requestArchivo("/informes/contabilidad", { desde, hasta }),
+  // Escribe ya el año en curso en la hoja de Google -> { url }. 503 si la sincronización está apagada
+  sincronizarGoogleSheets: () => request("POST", "/informes/contabilidad/google-sheets"),
 };
 
 // ─── Archivos e IA ──────────────────────────────────────────────────────────

@@ -3,9 +3,11 @@ package com.penaelchole.backend.lotterybook;
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
 import com.penaelchole.backend.common.ReadOnly;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -22,6 +24,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  * NULL) y el talonario tiene que poder seguir guardándose.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class LotteryBook extends BaseEntity {
 
     // Clave foránea a lottery: si no existe -> 409; al borrar la lotería se borra el talonario

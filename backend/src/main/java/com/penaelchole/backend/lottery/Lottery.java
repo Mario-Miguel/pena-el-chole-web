@@ -5,9 +5,11 @@ import java.time.LocalDate;
 
 import com.penaelchole.backend.common.ApiName;
 import com.penaelchole.backend.common.BaseEntity;
+import com.penaelchole.backend.finance.FinanceChangeListener;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -21,6 +23,7 @@ import jakarta.validation.constraints.PositiveOrZero;
  * valores ("" -> null) están en los setters.
  */
 @Entity
+@EntityListeners(FinanceChangeListener.class)
 public class Lottery extends BaseEntity {
 
     public static final String ACTIVE = "activa";
