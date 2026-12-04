@@ -4,18 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Management web app (PWA) for "Peña El Chole", a club/association. The frontend is React 18 + Vite 6 + Tailwind 3 + shadcn/ui. It was originally built on the Base44 platform and has been moved off it: it now talks to a custom REST backend (Spring Boot, in `backend/`) that the user is writing themselves **as a learning project**. Don't implement backend code unless explicitly asked. In the frontend, UI text, identifiers, entity names and comments are in **Spanish**; keep new code consistent with that. In the backend, code (classes, fields, methods, tests), tables and columns are in **English** (e.g. `Member` → table `member`), while the API contract (`/api/entities/Integrante`, JSON keys like `nombre`) stays in Spanish, mapped with `@JsonProperty` in DTOs and `@ApiName` on entity fields.
+Management web app (PWA) for "Peña El Chole", a club/association. The repo has two parts: `frontend/` and `backend/`. **Frontend paths in this file (`src/...`, `public/...`, `docs/...`, `vite.config.js`…) are relative to `frontend/`.** The frontend is React 18 + Vite 6 + Tailwind 3 + shadcn/ui. It was originally built on the Base44 platform and has been moved off it: it now talks to a custom REST backend (Spring Boot, in `backend/`) that the user is writing themselves **as a learning project**. Don't implement backend code unless explicitly asked. In the frontend, UI text, identifiers, entity names and comments are in **Spanish**; keep new code consistent with that. In the backend, code (classes, fields, methods, tests), tables and columns are in **English** (e.g. `Member` → table `member`), while the API contract (`/api/entities/Integrante`, JSON keys like `nombre`) stays in Spanish, mapped with `@JsonProperty` in DTOs and `@ApiName` on entity fields.
 
 ## Commands
 
 The package manager is **pnpm** (`pnpm-workspace.yaml` allows esbuild's build script).
 
 ```bash
+cd frontend
 pnpm install
 pnpm run dev        # vite dev server; proxies /api -> http://localhost:8080
 pnpm run build      # production build -> dist/ (also the main correctness check)
 pnpm run preview
 ```
+
+Docker: `frontend/Dockerfile` (Vite build served by nginx, which also proxies `/api` and the SSE stream to `BACKEND_URL`; config in `frontend/nginx.conf.template`) and `backend/Dockerfile` (Maven build, JRE runtime, tests skipped). The root `compose.yaml` builds both and runs them with Postgres (`docker compose up -d --build`, needs `JWT_SECRET`); `backend/compose.yaml` is only the dev database.
 
 Backend (Spring Boot 4.1, Java 21, Maven wrapper), see `backend/README.md`: `cd backend && docker compose up -d && ./mvnw spring-boot:run`; tests with `./mvnw test` (single test: `./mvnw test -Dtest=IntegranteControllerTest`), which need Docker for Testcontainers. Code is organized by feature package (`integrante/` = entity, repository, service, controller, DTO); the schema is managed by Flyway migrations with `ddl-auto=validate`.
 
