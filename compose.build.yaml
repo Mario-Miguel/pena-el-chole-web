@@ -1,0 +1,7 @@
+# Construir las imágenes en local en vez de bajarlas de ghcr.io:
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build
+services:
+  backend:
+    build: ./backend
+  frontend:
+    build: ./frontend

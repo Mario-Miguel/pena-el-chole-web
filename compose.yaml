@@ -1,8 +1,18 @@
-# Todo el stack con imágenes propias:
-#   docker compose pull && docker compose up -d   -> usa las imágenes publicadas en ghcr.io (TAG=latest por defecto)
-#   docker compose up -d --build                  -> las construye en local
-# Frontend en http://localhost:8081 (cambiar el puerto si hace falta)
+# Todo el stack con las imágenes de ghcr.io (TAG=latest por defecto).
+#
+# Desde el registro, sin copiar este fichero (lo publica el workflow Docker):
+#   docker compose -f oci://ghcr.io/mario-miguel/pena-el-chole:latest pull
+#   docker compose -f oci://ghcr.io/mario-miguel/pena-el-chole:latest up -d
+# Desde el repo:
+#   docker compose pull && docker compose up -d
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build   -> construye en local
+#
+# Frontend en http://localhost:8081 (FRONTEND_PORT en .env)
 # Para desarrollo, solo la base de datos: backend/compose.yaml
+#
+# Configuración y secretos: copiar .env.example a .env y rellenarlo (no se sube a git).
+# Las credenciales de Google se montan como secret en /run/secrets/google_credentials,
+# nunca van dentro de la imagen.
 services:
   postgres:
     image: postgres:17
@@ -19,7 +29,6 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
     image: ghcr.io/mario-miguel/pena-backend:${TAG:-latest}
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/elcholedb
@@ -30,18 +39,26 @@ services:
       GOOGLE_SHEETS_ENABLED: ${GOOGLE_SHEETS_ENABLED:-false}
       GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
       GOOGLE_SHEETS_TEMPLATE_ID: ${GOOGLE_SHEETS_TEMPLATE_ID:-}
-      GOOGLE_SHEETS_CREDENTIALS_FILE: ${GOOGLE_SHEETS_CREDENTIALS_FILE:-}
+      GOOGLE_SHEETS_CREDENTIALS_FILE: /run/secrets/google_credentials
+    secrets:
+      - google_credentials
     depends_on:
       postgres:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
     image: ghcr.io/mario-miguel/pena-frontend:${TAG:-latest}
     ports:
-      - "8081:80"
+      # Sintaxis larga: con "${FRONTEND_PORT}:80" falla `docker compose publish`
+      - target: 80
+        published: "${FRONTEND_PORT:-8081}"
     depends_on:
       - backend
 
 volumes:
   pgdata:
+
+secrets:
+  google_credentials:
+    # Ruta absoluta: con `-f oci://…` una relativa se resolvería dentro de la caché de compose
+    file: ${GOOGLE_CREDENTIALS_PATH:-${PWD}/secrets/google-credentials.json}
