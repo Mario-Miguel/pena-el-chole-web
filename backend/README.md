@@ -11,7 +11,7 @@ docker compose up -d        # PostgreSQL on localhost:5432 (db/user/pass: pena)
 ./mvnw test                 # tests (Testcontainers starts its own PostgreSQL in Docker)
 ```
 
-With the backend running, `pnpm run dev` in the project root serves the frontend. Vite proxies `/api` to port 8080.
+With the backend running, `pnpm run dev` in `frontend/` serves the frontend. Vite proxies `/api` to port 8080.
 
 ### Start from scratch
 

@@ -1,0 +1,47 @@
+# Todo el stack con imágenes propias:
+#   docker compose pull && docker compose up -d   -> usa las imágenes publicadas en ghcr.io (TAG=latest por defecto)
+#   docker compose up -d --build                  -> las construye en local
+# Frontend en http://localhost:8081 (cambiar el puerto si hace falta)
+# Para desarrollo, solo la base de datos: backend/compose.yaml
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: elcholedb
+      POSTGRES_USER: elcholedb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elcholedb}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elcholedb -d elcholedb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: ghcr.io/mario-miguel/pena-backend:${TAG:-latest}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/elcholedb
+      SPRING_DATASOURCE_USERNAME: elcholedb
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-elcholedb}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      GOOGLE_SHEETS_ENABLED: ${GOOGLE_SHEETS_ENABLED:-false}
+      GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
+      GOOGLE_SHEETS_TEMPLATE_ID: ${GOOGLE_SHEETS_TEMPLATE_ID:-}
+      GOOGLE_SHEETS_CREDENTIALS_FILE: ${GOOGLE_SHEETS_CREDENTIALS_FILE:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: ghcr.io/mario-miguel/pena-frontend:${TAG:-latest}
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

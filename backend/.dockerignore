@@ -1,0 +1,8 @@
+target
+data
+scripts
+compose.yaml
+Dockerfile
+*.md
+.env
+.env.*

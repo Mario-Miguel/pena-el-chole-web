@@ -18,7 +18,7 @@ pnpm run build      # production build -> dist/ (also the main correctness check
 pnpm run preview
 ```
 
-Docker: `frontend/Dockerfile` (Vite build served by nginx, which also proxies `/api` and the SSE stream to `BACKEND_URL`; config in `frontend/nginx.conf.template`) and `backend/Dockerfile` (Maven build, JRE runtime, tests skipped). The root `compose.yaml` builds both and runs them with Postgres (`docker compose up -d --build`, needs `JWT_SECRET`); `backend/compose.yaml` is only the dev database.
+Docker: `frontend/Dockerfile` (Vite build served by nginx, which also proxies `/api` and the SSE stream to `BACKEND_URL`; config in `frontend/nginx.conf.template`) and `backend/Dockerfile` (Maven build, JRE runtime, tests skipped). The root `compose.yaml` builds both and runs them with Postgres (`docker compose up -d --build`, needs `JWT_SECRET`); `backend/compose.yaml` is only the dev database. `.github/workflows/docker.yml` builds both images and pushes them to `ghcr.io/mario-miguel/pena-{frontend,backend}` (`latest` on main, semver on `v*` tags); compose uses those image names, so `docker compose pull` gets them.
 
 Backend (Spring Boot 4.1, Java 21, Maven wrapper), see `backend/README.md`: `cd backend && docker compose up -d && ./mvnw spring-boot:run`; tests with `./mvnw test` (single test: `./mvnw test -Dtest=IntegranteControllerTest`), which need Docker for Testcontainers. Code is organized by feature package (`integrante/` = entity, repository, service, controller, DTO); the schema is managed by Flyway migrations with `ddl-auto=validate`.
 
