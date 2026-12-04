@@ -19,7 +19,7 @@ pnpm run preview
 
 Backend (Spring Boot 4.1, Java 21, Maven wrapper), see `backend/README.md`: `cd backend && docker compose up -d && ./mvnw spring-boot:run`; tests with `./mvnw test` (single test: `./mvnw test -Dtest=IntegranteControllerTest`), which need Docker for Testcontainers. Code is organized by feature package (`integrante/` = entity, repository, service, controller, DTO); the schema is managed by Flyway migrations with `ddl-auto=validate`.
 
-There is no frontend test suite. `lint`/`typecheck` scripts exist in `package.json`, but eslint/typescript are not installed and there is no config for them.
+There is no frontend test suite. `pnpm run typecheck` runs `tsc --noEmit` (strict, `allowJs`); eslint is not installed, so `lint` doesn't work.
 
 ## Frontend ⇄ backend contract
 
@@ -32,13 +32,23 @@ There is no frontend test suite. `lint`/`typecheck` scripts exist in `package.js
 - The JWT is stored in `localStorage["pena_token"]`. A 401 clears it and redirects to `/Acceso`. Real-time updates use a single SSE stream (`/api/events?token=`).
 - `SesionUsuario.contrasena` is write-only: the backend hashes it and never returns it. Don't add UI that reads passwords.
 
+## Frontend migration (in progress)
+
+The frontend is being migrated, feature by feature, to TypeScript with a shared theme and mobile-first layouts. **`docs/frontend-arquitectura.md` is the reference: follow it for all new or touched frontend code.** In short:
+- New code lives in `src/features/<feature>/` (`tipos.ts`, `api.ts`, `logica.ts`, `components/`, `<Nombre>Page.tsx`); `src/pages/<Nombre>.tsx` only re-exports the page. Old paths of moved components keep one-line re-export shims.
+- Data: `definirEntidad<T>("Entidad")` from `src/api/entidades.ts` (React Query hooks, SSE invalidation built in) instead of `useEffect` + `api.entities`.
+- Layout and UI: `@/shared/ui` (`Pagina`, `Seccion`, `RejillaEstadisticas`, `DialogoAdaptable`, `TablaAdaptable`…), shadcn primitives in `src/components/ui` (TS), helpers in `@/shared/lib` (`formato`, `permisos`).
+- Theme: only token classes (`bg-card`, `text-muted-foreground`, `bg-primary`, `text-marca`, `exito`/`aviso`/`info`/`destructive`…); no hex colours, `gray-*` or `dark:`. Tokens are in `src/index.css`; `appConfig.js` writes `--marca-h/s/l` and `--dorado-h/s/l` from the configured colours.
+
+The sections below describe the legacy code, which is still most of the app.
+
 ## Architecture
 
 **Routing:** `src/App.jsx` defines all routes by hand (`/<PageName>`, matching the files in `src/pages/`). Most pages are `React.lazy` loaded; `Inicio` and `Acceso` load eagerly. Many legacy pages are now `<Navigate>` redirects to consolidated pages (e.g. Cuotas/LibroCaja/Presupuesto → Finanzas; ToDo/GruposTrabajo/TareasReunion → Organizacion; Concurso/Resultados/Trofeos/Obra → Desfile). `src/pages.config.js` is a leftover Base44 file and isn't imported. To add a page, add a route in `App.jsx`, an entry in `src/lib/pagePrefetch.js` (`pageImports`) and, if it belongs in navigation, an entry in `ALL_PAGES` in `src/lib/menuConfig.js`. Build links with `createPageUrl(name)` from `@/utils`.
 
 **Auth/session:** `src/components/auth/AuthContext.jsx` is provided inside `Layout.jsx`. `login()` calls the backend. The session `{ integranteId, nombre, cargo, avatarUrl, esAdmin, soloLectura? }` is cached in `localStorage["pena_sesion"]`, and `refreshSesion()` re-reads it from `/api/auth/me`. Permissions come from `cargo` (presidente, vicepresidente, tesorero, secretario, vocal…) and `esAdmin` (e.g. `puedeConfigurar`). `Layout.jsx` redirects users without a session to `/Acceso`. The special admin username is `ADMIN_ID = "__admin__"`; the backend checks its password.
 
-**Layout:** `src/Layout.jsx` wraps every page: header, `Sidebar` (desktop), `HamburgerMenu`/`BottomNav` (mobile), chat bubble, notifications and the browser notifications fed by `subscribe`. `components/layout/PageTransition` animates pages with framer-motion.
+**Layout (migrated, TS):** `src/app/layout/Layout.tsx` (re-exported by `src/Layout.jsx`) wraps every page: `Cabecera`, `BarraLateral` (desktop), `MenuHamburguesa`/`BarraInferior` (mobile), `CajonApps`, `BusquedaGlobal`, chat/notes bubbles, and browser notifications (`notificacionesNavegador.ts`). Navigation data is in `navegacion.ts`. `components/layout/{HelpIcon,PageTransition,BottomNavConfig,AppDrawer}` are shims.
 
 **Data access:** components call `api.entities.*` directly, mostly inside `useEffect`; React Query is configured in `App.jsx` but rarely used. Audit logging goes through `registrarLog()` (`src/lib/registrarLog.js`), member notifications through `src/lib/notificaciones.js`, and money calculations through `src/lib/finanzas.js`. Entity field schemas are not in the repo; work them out from the components that read and write them.
 

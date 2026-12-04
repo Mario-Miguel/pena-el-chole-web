@@ -196,6 +196,33 @@ const auth = {
   isAuthenticated: () => !!getToken(),
 };
 
+// ─── Informes ───────────────────────────────────────────────────────────────
+
+// Descarga binaria (Excel...). Mismo manejo de errores y 401 que request().
+async function requestArchivo(path, query) {
+  const token = getToken();
+  const res = await fetch(`${API_URL}${path}${buildQuery(query)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    const isJson = res.headers.get("content-type")?.includes("application/json");
+    const data = isJson ? await res.json() : await res.text();
+    if (res.status === 401) {
+      clearToken();
+      localStorage.removeItem(SESION_KEY);
+      if (!window.location.pathname.startsWith("/Acceso")) window.location.href = "/Acceso";
+    }
+    throw new ApiError((isJson && (data?.message || data?.error)) || `Error ${res.status}`, res.status, data);
+  }
+  const nombre = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") || "")?.[1];
+  return { blob: await res.blob(), nombre };
+}
+
+const informes = {
+  // Excel de contabilidad del periodo (fechas "AAAA-MM-DD"; sin ellas, el año en curso)
+  contabilidad: ({ desde, hasta } = {}) => requestArchivo("/informes/contabilidad", { desde, hasta }),
+};
+
 // ─── Archivos e IA ──────────────────────────────────────────────────────────
 
 async function uploadFile({ file }) {
@@ -213,7 +240,7 @@ async function generateImage({ prompt }) {
   return request("POST", "/ai/image", { body: { prompt } }); // -> { url }
 }
 
-export const api = { entities, auth, uploadFile, invokeLLM, generateImage };
+export const api = { entities, auth, informes, uploadFile, invokeLLM, generateImage };
 
 // <EnConstruccion> pregunta por cada entidad con un listado de 1 elemento
 configurarSonda((entidad) => entities[entidad].list(undefined, 1));

@@ -26,13 +26,45 @@ export function getStoredLabels() {
   }
 }
 
+// "#630027" -> { h: 337, s: 100, l: 19 }
+function hexAHsl(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+// Escribe las variables del theme (--marca-h/s/l, --dorado-h/s/l) de index.css
+function aplicarTokens(prefijo, hex) {
+  const hsl = hexAHsl(hex);
+  if (!hsl) return;
+  const st = document.documentElement.style;
+  st.setProperty(`--${prefijo}-h`, String(hsl.h));
+  st.setProperty(`--${prefijo}-s`, `${hsl.s}%`);
+  st.setProperty(`--${prefijo}-l`, `${hsl.l}%`);
+}
+
 export function applyAppColor(hex) {
   document.documentElement.style.setProperty("--app-primary", hex);
+  aplicarTokens("marca", hex);
   localStorage.setItem(COLOR_KEY, hex);
 }
 
 export function applyAppColorSec(hex) {
   document.documentElement.style.setProperty("--app-secondary", hex);
+  aplicarTokens("dorado", hex);
   localStorage.setItem(COLOR_SEC_KEY, hex);
 }
 
@@ -49,6 +81,8 @@ export function applyLabels(labels) {
 export function initAppConfig() {
   document.documentElement.style.setProperty("--app-primary", getStoredColor());
   document.documentElement.style.setProperty("--app-secondary", getStoredColorSec());
+  aplicarTokens("marca", getStoredColor());
+  aplicarTokens("dorado", getStoredColorSec());
 }
 
 export async function syncAppConfigFromDB(api) {
