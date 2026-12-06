@@ -1,10 +1,10 @@
 export const COLOR_KEY        = "app_color_primario";
 export const COLOR_SEC_KEY    = "app_color_secundario";
-export const NOMBRE_KEY       = "app_nombre";
+export const NAME_KEY       = "app_nombre";
 export const LABELS_KEY       = "app_labels";
 export const DEFAULT_COLOR     = "#630027";
 export const DEFAULT_COLOR_SEC = "#C9A227";
-export const DEFAULT_NOMBRE    = "Peña El Chole";
+export const DEFAULT_NAME    = "Peña El Chole";
 
 export function getStoredColor() {
   return localStorage.getItem(COLOR_KEY) || DEFAULT_COLOR;
@@ -14,8 +14,8 @@ export function getStoredColorSec() {
   return localStorage.getItem(COLOR_SEC_KEY) || DEFAULT_COLOR_SEC;
 }
 
-export function getStoredNombre() {
-  return localStorage.getItem(NOMBRE_KEY) || DEFAULT_NOMBRE;
+export function getStoredName() {
+  return localStorage.getItem(NAME_KEY) || DEFAULT_NAME;
 }
 
 export function getStoredLabels() {
@@ -46,7 +46,7 @@ function hexAHsl(hex) {
   return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
-// Escribe las variables del theme (--marca-h/s/l, --dorado-h/s/l) de index.css
+// Escribe las variables del theme (--brand-h/s/l, --gold-h/s/l) de src/styles/tokens.css
 function aplicarTokens(prefijo, hex) {
   const hsl = hexAHsl(hex);
   if (!hsl) return;
@@ -58,18 +58,18 @@ function aplicarTokens(prefijo, hex) {
 
 export function applyAppColor(hex) {
   document.documentElement.style.setProperty("--app-primary", hex);
-  aplicarTokens("marca", hex);
+  aplicarTokens("brand", hex);
   localStorage.setItem(COLOR_KEY, hex);
 }
 
 export function applyAppColorSec(hex) {
   document.documentElement.style.setProperty("--app-secondary", hex);
-  aplicarTokens("dorado", hex);
+  aplicarTokens("gold", hex);
   localStorage.setItem(COLOR_SEC_KEY, hex);
 }
 
-export function applyAppNombre(nombre) {
-  localStorage.setItem(NOMBRE_KEY, nombre);
+export function applyAppName(nombre) {
+  localStorage.setItem(NAME_KEY, nombre);
   window.dispatchEvent(new CustomEvent("appNombreChanged", { detail: nombre }));
 }
 
@@ -81,8 +81,8 @@ export function applyLabels(labels) {
 export function initAppConfig() {
   document.documentElement.style.setProperty("--app-primary", getStoredColor());
   document.documentElement.style.setProperty("--app-secondary", getStoredColorSec());
-  aplicarTokens("marca", getStoredColor());
-  aplicarTokens("dorado", getStoredColorSec());
+  aplicarTokens("brand", getStoredColor());
+  aplicarTokens("gold", getStoredColorSec());
 }
 
 export async function syncAppConfigFromDB(api) {
@@ -92,8 +92,8 @@ export async function syncAppConfigFromDB(api) {
     if (color) applyAppColor(color.valor);
     const colorSec = data.find(c => c.clave === COLOR_SEC_KEY);
     if (colorSec) applyAppColorSec(colorSec.valor);
-    const nombre = data.find(c => c.clave === NOMBRE_KEY);
-    if (nombre) applyAppNombre(nombre.valor);
+    const nombre = data.find(c => c.clave === NAME_KEY);
+    if (nombre) applyAppName(nombre.valor);
     const labels = data.find(c => c.clave === LABELS_KEY);
     if (labels) {
       try { applyLabels(JSON.parse(labels.valor)); } catch {}

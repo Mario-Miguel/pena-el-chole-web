@@ -13,7 +13,7 @@
 export const ALL_PAGES = [
   {
     page: "Inicio", label: "Inicio", emoji: "🏠", fixedFirst: true,
-    helpId: "inicio", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "inicio", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "La pantalla de inicio es el corazón de la app.",
     helpItems: [
       "Widgets de resumen: KPIs rápidos con tareas pendientes, stock bajo, votaciones activas y mensajes nuevos del chat.",
@@ -81,7 +81,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Almacen", label: "Inventario y compras", emoji: "📦",
-    helpId: "almacen", helpColor: "text-slate-600", helpBg: "bg-slate-50",
+    helpId: "almacen", helpColor: "text-foreground/70", helpBg: "bg-muted/50",
     helpDesc: "Inventario completo de materiales y herramientas.",
     helpItems: [
       "Añade artículos con nombre, categoría, cantidad, stock mínimo, proveedor y contacto.",
@@ -134,7 +134,7 @@ export const ALL_PAGES = [
     helpItems: [
       "Los cargos y administrador pueden añadir enlaces con título, URL, descripción e icono.",
       "Organiza los enlaces en carpetas temáticas para tener todo ordenado.",
-      "Al pulsar un enlace se abre directamente en el navegador.",
+      "Al pulsar un link se abre directamente en el navegador.",
       "Filtra por carpeta para encontrar rápidamente lo que buscas.",
     ],
   },
@@ -151,7 +151,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Herramientas", label: "Herramientas", emoji: "🛠️",
-    helpId: "herramientas", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "herramientas", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Calculadoras para la construcción de la carroza y manual de primeros auxilios.",
     helpItems: [
       "Calculadora de volumen, superficie y perímetro para bloques de materiales.",
@@ -176,7 +176,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Contabilidad", label: "Contabilidad", emoji: "📊",
-    helpId: "contabilidad", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "contabilidad", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Contabilidad general de la peña con gastos, ingresos y balances.",
     helpItems: [
       "Consolida automáticamente todos los movimientos: tickets, cervezas, cuotas, lotería, deudas y pagos.",
@@ -189,7 +189,7 @@ export const ALL_PAGES = [
   },
   {
     page: "DatosPena", label: "Datos de la Peña", emoji: "🏛️",
-    helpId: "datospena", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "datospena", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Información oficial de la asociación.",
     helpItems: [
       "Consulta y edita los datos oficiales de la peña: NIF, IBAN, domicilio, teléfono, email...",
@@ -199,7 +199,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Loteria", label: "Lotería", emoji: "🎫",
-    helpId: "loteria", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "loteria", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Gestión de talonarios de lotería y recaudación.",
     helpItems: [
       "Los cargos pueden crear campañas de lotería con precio por participación y fecha límite de entrega.",
@@ -211,7 +211,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Actividades", label: "Actividades", emoji: "🎯",
-    helpId: "actividades", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "actividades", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Eventos y actividades organizadas por la asociación.",
     helpItems: [
       "Consulta todas las actividades programadas: excursiones, comidas, eventos deportivos, culturales y más.",
@@ -250,7 +250,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Perfil", label: "Mi perfil", emoji: "👤", fixedLast: true,
-    helpId: "perfil", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "perfil", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Configuración personal de tu cuenta.",
     helpItems: [
       "Cambia tu foto de avatar que aparece en el encabezado, en el chat y en el inicio.",
@@ -263,7 +263,7 @@ export const ALL_PAGES = [
   },
   {
     page: "TourGuia", label: "Tours guiados", emoji: "🧭",
-    helpId: "tourguia", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "tourguia", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Tours guiados paso a paso por cada sección de la app.",
     helpItems: [
       "Tour general de la app: recorre las funciones principales de navegación en 10 pasos.",
@@ -275,7 +275,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Ayuda", label: "Ayuda", emoji: "❓", fixedLast: true,
-    helpId: "ayuda", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "ayuda", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Guía de uso de todas las secciones de la app.",
     helpItems: [
       "Busca cualquier funcionalidad usando el buscador.",
@@ -285,7 +285,7 @@ export const ALL_PAGES = [
   },
   {
     page: "Ajustes", label: "Ajustes", emoji: "⚙️", fixedLast: true,
-    helpId: "ajustes", helpColor: "text-gray-600", helpBg: "bg-gray-100",
+    helpId: "ajustes", helpColor: "text-foreground/70", helpBg: "bg-muted",
     helpDesc: "Personalización de la experiencia en la app.",
     helpItems: [
       "Activa o desactiva el modo oscuro (dark mode) para toda la app.",
@@ -316,7 +316,7 @@ export const EXTRA_HELP_PAGES = [
   },
   {
     page: "GestionCargos", label: "Área de Cargos", emoji: "💼",
-    helpId: "cargos", helpColor: "text-[#630027]", helpBg: "bg-[#630027]/10",
+    helpId: "cargos", helpColor: "text-brand", helpBg: "bg-primary/10",
     helpDesc: "Panel integral para cada cargo de la junta directiva.",
     helpItems: [
       "El presidente tiene dashboard ejecutivo, documentos, actas, presupuesto y socios.",

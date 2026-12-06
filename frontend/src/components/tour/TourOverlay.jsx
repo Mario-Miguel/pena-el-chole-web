@@ -119,7 +119,7 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed bg-card rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             style={{ ...cardStyle, maxHeight: CARD_MAX_H, zIndex: 350 }}
           >
             <div className={`flex items-center justify-between px-4 py-3 ${tour.bg}`}>
@@ -127,12 +127,12 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
                 <span className="text-xl">{tour.emoji}</span>
                 <div>
                   <h3 className={`font-bold text-xs ${tour.color}`}>{tour.titulo}</h3>
-                  <p className="text-[10px] text-gray-500">Preguntas frecuentes</p>
+                  <p className="text-[10px] text-muted-foreground">Preguntas frecuentes</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setShowFaqs(false)} className="px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-gray-600 hover:bg-gray-50">← Tour</button>
-                <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/10 text-gray-400"><X className="w-4 h-4" /></button>
+                <button onClick={() => setShowFaqs(false)} className="px-3 py-1.5 rounded-lg bg-card text-xs font-bold text-foreground/70 hover:bg-muted/50 min-h-9">← Tour</button>
+                <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/10 text-muted-foreground/80"><X className="w-4 h-4" /></button>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -146,7 +146,7 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="fixed bg-white rounded-2xl shadow-2xl overflow-hidden"
+            className="fixed bg-card rounded-2xl shadow-2xl overflow-hidden"
             style={{ ...cardStyle, zIndex: 350 }}
           >
             {/* Header */}
@@ -155,16 +155,16 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
                 <span className="text-xl">{tour.emoji}</span>
                 <div>
                   <h3 className={`font-bold text-xs ${tour.color}`}>{tour.titulo}</h3>
-                  <p className="text-[10px] text-gray-500">Paso {step + 1} de {totalSteps}</p>
+                  <p className="text-[10px] text-muted-foreground">Paso {step + 1} de {totalSteps}</p>
                 </div>
               </div>
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/10 text-gray-400">
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/10 text-muted-foreground/80">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Barra de progreso */}
-            <div className="h-1 bg-gray-100">
+            <div className="h-1 bg-muted">
               <div
                 className={`h-full transition-all duration-300 ${tour.color.replace("text-", "bg-")}`}
                 style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
@@ -173,35 +173,35 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
 
             {/* Contenido del paso */}
             <div className="px-4 py-3.5">
-              <h4 className="font-bold text-gray-800 text-sm mb-1.5">{currentStep.titulo}</h4>
-              <p className="text-xs text-gray-600 leading-relaxed">{currentStep.descripcion}</p>
+              <h4 className="font-bold text-foreground text-sm mb-1.5">{currentStep.titulo}</h4>
+              <p className="text-xs text-foreground/70 leading-relaxed">{currentStep.descripcion}</p>
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2.5 border-t border-gray-50 flex items-center justify-between">
+            <div className="px-4 py-2.5 border-t border-border/40 flex items-center justify-between">
               <div className="flex gap-1">
                 {tour.faqs?.length > 0 && (
-                  <button onClick={() => setShowFaqs(true)} className="text-xs font-bold text-gray-400 hover:text-[#630027] px-2 py-1.5" title="Preguntas frecuentes">❓</button>
+                  <button onClick={() => setShowFaqs(true)} className="action text-xs font-bold hover:text-brand px-2 py-1.5" title="Preguntas frecuentes">❓</button>
                 )}
-                <button onClick={onClose} className="text-xs font-bold text-gray-400 hover:text-[#630027] px-2 py-1.5">Saltar</button>
+                <button onClick={onClose} className="text-xs font-bold text-muted-foreground/80 hover:text-brand px-2 py-1.5 min-h-9">Saltar</button>
               </div>
               <div className="flex items-center gap-2">
                 {step > 0 && (
-                  <button onClick={prev} className="p-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-500">
+                  <button onClick={prev} className="p-2 rounded-xl border border-border hover:bg-muted/50 text-muted-foreground">
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                 )}
-                <button onClick={next} className="flex items-center gap-1.5 bg-[#630027] text-white rounded-xl px-4 py-2 text-xs font-bold">
+                <button onClick={next} className="action btn btn-primary btn-sm gap-1.5 px-4">
                   {isLast ? (<><Check className="w-3.5 h-3.5" /> Finalizar</>) : (<>Siguiente <ChevronRight className="w-3.5 h-3.5" /></>)}
                 </button>
               </div>
             </div>
 
             {/* Dots */}
-            <div className="flex justify-center gap-1 pb-2.5">
+            <div className="flex justify-center pb-1">
               {tour.steps.map((_, i) => (
                 <button key={i} onClick={() => setStep(i)}
-                  className={`h-1.5 rounded-full transition-all ${i === step ? `w-4 ${tour.color.replace("text-", "bg-")}` : "w-1.5 bg-gray-200"}`}
+                  className={`box-content h-1.5 p-2 bg-clip-content rounded-full transition-all ${i === step ? `w-4 ${tour.color.replace("text-", "bg-")}` : "w-1.5 bg-muted-foreground/20"}`}
                 />
               ))}
             </div>
@@ -215,15 +215,15 @@ export default function TourOverlay({ tour, onClose, onComplete }) {
 function FAQItem({ faq }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-gray-100 rounded-xl overflow-hidden">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-gray-50">
-        <span className="text-xs font-medium text-gray-700">{faq.pregunta}</span>
-        <ChevronRight className={`w-3.5 h-3.5 text-gray-300 flex-shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+    <div className="border border-border/60 rounded-xl overflow-hidden">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-muted/50">
+        <span className="text-xs font-medium text-foreground/80">{faq.pregunta}</span>
+        <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <p className="px-3 pb-2.5 text-xs text-gray-500 leading-relaxed">{faq.respuesta}</p>
+            <p className="hint px-3 pb-2.5 leading-relaxed">{faq.respuesta}</p>
           </motion.div>
         )}
       </AnimatePresence>

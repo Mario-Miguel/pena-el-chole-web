@@ -1,0 +1,154 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { api } from "@/api/client";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { ChevronDown, ChevronUp, Download } from "lucide-react";
+import { useAuth } from "../auth/AuthContext";
+
+export default function TreasurerPanel({ soloLectura = false }) {
+  const { sesion } = useAuth();
+  const [items, setItems] = useState([]);
+  const [pagos, setPagos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [seccion, setSeccion] = useState("deudas");
+
+  const cargar = useCallback(async () => {
+    const [its, pgs] = await Promise.all([
+      api.entities.ItemCompra.list(),
+      api.entities.PagoRegistrado.list(),
+    ]);
+    setItems(its);
+    setPagos(pgs);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  if (loading) return <div className="flex justify-center py-10"><div className="spinner" /></div>;
+
+  const comprados = items.filter(i => i.comprado);
+  const deudas = {};
+  comprados.forEach(i => {
+    if (!i.comprador_nombre) return;
+    if (!deudas[i.comprador_nombre]) deudas[i.comprador_nombre] = 0;
+    deudas[i.comprador_nombre] += (i.precio || 0) * (i.cantidad || 1);
+  });
+  const pagadoPor = {};
+  pagos.forEach(p => {
+    if (!pagadoPor[p.persona]) pagadoPor[p.persona] = 0;
+    pagadoPor[p.persona] += p.importe || 0;
+  });
+  const cuentas = Object.keys(deudas).map(n => ({
+    nombre: n,
+    deuda: deudas[n],
+    pagado: pagadoPor[n] || 0,
+    restante: Math.max(0, deudas[n] - (pagadoPor[n] || 0)),
+  }));
+  const totalDeuda = cuentas.reduce((s, c) => s + c.deuda, 0);
+  const totalPagado = cuentas.reduce((s, c) => s + c.pagado, 0);
+  const totalRestante = cuentas.reduce((s, c) => s + c.restante, 0);
+
+  // Tickets con fotos
+  const itemsConTicket = items.filter(i => (i.fotos_ticket || []).length > 0);
+
+  const descargarTicket = (url, nombre) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombre || "ticket.jpg";
+    a.target = "_blank";
+    a.click();
+  };
+
+  const descargarTodos = () => {
+    itemsConTicket.forEach((item, idx) => {
+      (item.fotos_ticket || []).forEach((url, fi) => {
+        setTimeout(() => descargarTicket(url, `ticket_${item.nombre}_${fi + 1}.jpg`), idx * 300 + fi * 100);
+      });
+    });
+  };
+
+  const SECCIONES = [
+    { id: "deudas", label: "Deudas y pagos", emoji: "💰" },
+    { id: "tickets", label: "Tickets de compra", emoji: "🧾" },
+  ];
+
+  return (
+    <div className="space-y-3">
+      {/* Resumen */}
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        {[
+          { label: "Deuda total", val: `${totalDeuda.toFixed(2)}€`, color: "text-brand" },
+          { label: "Pagado", val: `${totalPagado.toFixed(2)}€`, color: "text-green-600" },
+          { label: "Pendiente", val: `${totalRestante.toFixed(2)}€`, color: "text-red-500" },
+        ].map(c => (
+          <div key={c.label} className="card p-3 text-center">
+            <p className={`text-lg font-black ${c.color}`}>{c.val}</p>
+            <p className="hint">{c.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {SECCIONES.map(sec => (
+        <div key={sec.id} className="card overflow-hidden">
+          <button onClick={() => setSeccion(s => s === sec.id ? null : sec.id)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/50 transition-colors">
+            <span className="font-bold text-foreground/80 flex items-center gap-2 text-sm"><span>{sec.emoji}</span> {sec.label}</span>
+            {seccion === sec.id ? <ChevronUp className="w-4 h-4 text-muted-foreground/80" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/80" />}
+          </button>
+
+          {seccion === sec.id && (
+            <div className="px-5 pb-4 border-t border-border/40 pt-3">
+              {sec.id === "deudas" && (
+                <div className="space-y-2">
+                  {cuentas.length === 0 && <p className="text-muted-foreground/50 text-sm">No hay deudas registradas</p>}
+                  {cuentas.map(c => (
+                    <div key={c.nombre} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
+                      <span className="text-sm font-medium text-foreground/80">{c.nombre}</span>
+                      <div className="text-right">
+                        <span className={`text-sm font-bold ${c.restante === 0 ? "text-green-600" : "text-brand"}`}>
+                          {c.restante === 0 ? "✓ Saldado" : `${c.restante.toFixed(2)}€ rest.`}
+                        </span>
+                        <p className="hint">Deuda: {c.deuda.toFixed(2)}€ · Pagado: {c.pagado.toFixed(2)}€</p>
+                      </div>
+                    </div>
+                  ))}
+                  {!soloLectura && (
+                    <Link to={createPageUrl("Cuentas")} className="link text-xs mt-2 flex">Registrar pagos →</Link>
+                  )}
+                </div>
+              )}
+
+              {sec.id === "tickets" && (
+                <div className="space-y-3">
+                  {itemsConTicket.length === 0 && <p className="text-muted-foreground/50 text-sm">No hay tickets subidos</p>}
+                  {itemsConTicket.length > 0 && (
+                    <button onClick={descargarTodos} className="btn btn-primary w-full flex gap-2 mb-3">
+                      <Download className="w-4 h-4" /> Descargar todos los tickets
+                    </button>
+                  )}
+                  {itemsConTicket.map(item => (
+                    <div key={item.id} className="border border-border/60 rounded-xl p-3 space-y-2">
+                      <p className="text-sm font-semibold text-foreground/80">{item.nombre}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {(item.fotos_ticket || []).map((url, i) => (
+                          <div key={i} className="relative group w-20 h-20 rounded-lg overflow-hidden border border-border/60">
+                            <img src={url} alt="ticket" className="w-full h-full object-cover" />
+                            <button
+                              onClick={() => descargarTicket(url, `ticket_${item.nombre}_${i + 1}.jpg`)}
+                              className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                            >
+                              <Download className="w-5 h-5 text-white" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

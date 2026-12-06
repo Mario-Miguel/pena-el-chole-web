@@ -1,1 +1,1 @@
-export { default } from "@/app/layout/components/AyudaIcono";
+export { default } from "@/app/layout/components/HelpIcon";

@@ -19,8 +19,8 @@ const CountdownCard = memo(function CountdownCard({ value, label, index }) {
       transition={{ delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
       className="flex flex-col items-center"
     >
-      <div className="relative w-20 h-24 sm:w-28 sm:h-32 md:w-32 md:h-36 rounded-2xl bg-white shadow-xl border border-gray-100 flex items-center justify-center overflow-hidden" style={{ willChange: "contents" }}>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#630027]/5 to-transparent pointer-events-none" />
+      <div className="card relative w-20 h-24 sm:w-28 sm:h-32 md:w-32 md:h-36 shadow-xl flex items-center justify-center overflow-hidden" style={{ willChange: "contents" }}>
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
         {/* AnimatePresence para flip suave solo cuando cambia el número */}
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
@@ -29,13 +29,13 @@ const CountdownCard = memo(function CountdownCard({ value, label, index }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 20, opacity: 0 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="text-3xl sm:text-5xl md:text-6xl font-bold text-[#630027] relative z-10 tabular-nums"
+            className="text-3xl sm:text-5xl md:text-6xl font-bold text-brand relative z-10 tabular-nums"
           >
             {display}
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="mt-3 text-xs sm:text-sm font-semibold text-[#630027]/60 uppercase tracking-[0.2em]">
+      <span className="mt-3 text-xs sm:text-sm font-semibold text-brand/60 uppercase tracking-[0.2em]">
         {label}
       </span>
     </motion.div>
@@ -55,8 +55,8 @@ export default function CountdownDisplay({ timeLeft }) {
         className="text-center py-12"
       >
         <div className="text-6xl mb-4">🎉</div>
-        <h2 className="text-3xl font-bold text-[#630027]">¡Ha llegado el día!</h2>
-        <p className="text-[#630027]/50 mt-2">La cuenta atrás ha terminado</p>
+        <h2 className="text-3xl font-bold text-brand">¡Ha llegado el día!</h2>
+        <p className="text-brand/50 mt-2">La cuenta atrás ha terminado</p>
       </motion.div>
     );
   }

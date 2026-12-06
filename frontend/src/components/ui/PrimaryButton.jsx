@@ -9,7 +9,7 @@ export function PrimaryButton({ children, loading, icon: Icon, ...props }) {
       disabled={loading}
       className={`
         flex items-center gap-2 px-5 py-2.5 rounded-xl
-        bg-[#630027] text-white font-semibold text-sm
+        bg-primary text-white font-semibold text-sm
         shadow-[0_4px_12px_rgba(99,0,39,0.30)]
         hover:bg-[#8B0038] active:bg-[#420019]
         disabled:opacity-50 disabled:cursor-not-allowed

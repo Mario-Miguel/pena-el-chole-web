@@ -47,50 +47,50 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Acceso from './pages/Acceso';
+import Login from './pages/Login';
 import Admin from './pages/Admin';
-import Ajustes from './pages/Ajustes';
-import Almacen from './pages/Almacen';
-import Calendario from './pages/Calendario';
-import Cerveza from './pages/Cerveza';
+import Settings from './pages/Settings';
+import Warehouse from './pages/Warehouse';
+import Calendar from './pages/Calendar';
+import Cerveza from './pages/Beer';
 import Chat from './pages/Chat';
-import Concurso from './pages/Concurso';
-import Cuentas from './pages/Cuentas';
-import Inicio from './pages/Inicio';
-import Integrantes from './pages/Integrantes';
-import Memoria from './pages/Memoria';
-import NotasPersonales from './pages/NotasPersonales';
-import Notificaciones from './pages/Notificaciones';
-import Obra from './pages/Obra';
-import Perfil from './pages/Perfil';
-import Resultados from './pages/Resultados';
-import Sugerencias from './pages/Sugerencias';
-import ToDo from './pages/ToDo';
-import Votaciones from './pages/Votaciones';
+import Contest from './pages/Contest';
+import Shopping from './pages/Shopping';
+import Home from './pages/Home';
+import Members from './pages/Members';
+import AnnualReport from './pages/AnnualReport';
+import PersonalNotes from './pages/PersonalNotes';
+import Notifications from './pages/Notifications';
+import Play from './pages/Play';
+import Profile from './pages/Profile';
+import Results from './pages/Results';
+import Suggestions from './pages/Suggestions';
+import Todo from './pages/Todo';
+import Polls from './pages/Polls';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Acceso": Acceso,
+    "Acceso": Login,
     "Admin": Admin,
-    "Ajustes": Ajustes,
-    "Almacen": Almacen,
-    "Calendario": Calendario,
+    "Ajustes": Settings,
+    "Almacen": Warehouse,
+    "Calendario": Calendar,
     "Cerveza": Cerveza,
     "Chat": Chat,
-    "Concurso": Concurso,
-    "Cuentas": Cuentas,
-    "Inicio": Inicio,
-    "Integrantes": Integrantes,
-    "Memoria": Memoria,
-    "NotasPersonales": NotasPersonales,
-    "Notificaciones": Notificaciones,
-    "Obra": Obra,
-    "Perfil": Perfil,
-    "Resultados": Resultados,
-    "Sugerencias": Sugerencias,
-    "ToDo": ToDo,
-    "Votaciones": Votaciones,
+    "Concurso": Contest,
+    "Cuentas": Shopping,
+    "Inicio": Home,
+    "Integrantes": Members,
+    "Memoria": AnnualReport,
+    "NotasPersonales": PersonalNotes,
+    "Notificaciones": Notifications,
+    "Obra": Play,
+    "Perfil": Profile,
+    "Resultados": Results,
+    "Sugerencias": Suggestions,
+    "ToDo": Todo,
+    "Votaciones": Polls,
 }
 
 export const pagesConfig = {

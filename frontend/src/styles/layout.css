@@ -1,0 +1,12 @@
+/*
+ * MAQUETACIÓN DE PÁGINA (lo usa <Page>; ancho máximo con max-w-*)
+ *
+ *   .page            contenedor de página: márgenes móviles y separación vertical
+ *   .page-header   fila título + acciones (en columna en el móvil)
+ *   .page-subtitle  descripción bajo el título
+ */
+@layer components {
+  .page           { @apply mx-auto w-full space-y-4 px-3 py-4 sm:px-4 md:space-y-6 md:py-6; }
+  .page-header  { @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between; }
+  .page-subtitle { @apply text-sm text-muted-foreground; }
+}

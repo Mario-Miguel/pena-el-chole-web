@@ -1,0 +1,21 @@
+/*
+ * SUPERFICIES Y ESTADOS
+ *
+ *   .card             contenedor blanco con borde y sombra suave (radio 2xl)
+ *   .card-interactive modificador: se resalta al pasar el ratón (tarjetas pulsables)
+ *   .panel               recuadro gris claro dentro de una tarjeta
+ *   .icon-box          cuadrado de 40 px con icono en color de marca
+ *   .divider           línea horizontal
+ *   .spinner            spinner (tamaño con las utilidades h y w)
+ *   .screen-loader   centra un cargador en toda la pantalla
+ */
+@layer components {
+  .card             { @apply rounded-2xl border border-border bg-card text-card-foreground shadow-sm; }
+  .card-interactive { @apply cursor-pointer transition-colors hover:border-ring/40 hover:bg-accent/30; }
+  .panel               { @apply rounded-xl bg-muted/60; }
+  .icon-box          { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-brand; }
+  .divider           { @apply h-px w-full bg-border; }
+
+  .spinner          { @apply h-8 w-8 animate-spin rounded-full border-4 border-primary/20 border-t-primary; }
+  .screen-loader { @apply flex min-h-[calc(100vh-4rem)] items-center justify-center; }
+}

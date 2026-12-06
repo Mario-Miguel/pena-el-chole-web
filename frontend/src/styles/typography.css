@@ -1,0 +1,24 @@
+/*
+ * TIPOGRAFÍA — jerarquía de textos de la app.
+ *
+ *   .page-title     título principal (h1) de cada página
+ *   .section-title    cabecera de sección/tarjeta, en mayúsculas pequeñas
+ *   .card-title    nombre de un elemento dentro de una tarjeta
+ *   .headline  cifra o titular grande en color de marca (tamaño con text-*)
+ *   .body-text             texto normal
+ *   .muted-text  texto de apoyo (descripciones, vacíos)
+ *   .hint       texto pequeño: fechas, contadores, notas
+ *   .numeric             números (importes, totales): negrita y dígitos tabulares
+ */
+@layer components {
+  .page-title    { @apply text-xl font-black text-foreground md:text-2xl; }
+  .section-title   { @apply text-sm font-bold uppercase tracking-wide text-muted-foreground; }
+  .card-title   { @apply text-base font-bold text-foreground; }
+  .headline { @apply font-black text-brand; }
+
+  .body-text            { @apply text-sm text-foreground; }
+  .muted-text { @apply text-sm text-muted-foreground; }
+  .hint      { @apply text-xs text-muted-foreground; }
+
+  .numeric            { @apply font-black tabular-nums; }
+}

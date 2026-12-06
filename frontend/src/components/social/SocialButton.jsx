@@ -116,7 +116,7 @@ export default function SocialButton({ red }) {
       </button>
 
       {open && (
-        <div className="fixed left-1/2 -translate-x-1/2 top-16 w-72 bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-2xl border border-gray-100 dark:border-[#363636] z-50 overflow-hidden">
+        <div className="card fixed left-1/2 -translate-x-1/2 top-16 w-72 dark:bg-[#1e1e1e] shadow-2xl dark:border-[#363636] z-50 overflow-hidden">
           {/* Header */}
           <div className={`bg-gradient-to-r ${gradientClass} px-4 py-3 flex items-center gap-2`}>
             {LOGOS[red]}
@@ -125,7 +125,7 @@ export default function SocialButton({ red }) {
 
           {/* QR */}
           <div className="flex flex-col items-center px-4 pt-5 pb-3">
-            <a href={url} target="_blank" rel="noopener noreferrer" className="relative inline-block hover:opacity-90 transition-opacity cursor-pointer" title={`Abrir ${label}`}>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="relative inline-block hover:opacity-90 transition-opacity cursor-pointer min-h-9" title={`Abrir ${label}`}>
               <QRCodeSVG
                 value={url}
                 size={180}
@@ -139,7 +139,7 @@ export default function SocialButton({ red }) {
             {/* Copiar enlace */}
             <button
               onClick={() => { navigator.clipboard.writeText(url); setCopiado(true); setTimeout(() => setCopiado(false), 2000); }}
-              className="mt-2 flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-600 transition-colors px-3 py-1 rounded-lg hover:bg-gray-50"
+              className="action mt-2 gap-1.5 text-xs hover:text-foreground/70 px-3 py-1"
             >
               {copiado ? <><CheckCheck className="w-3.5 h-3.5 text-green-500" /><span className="text-green-500">¡Copiado!</span></> : <><Copy className="w-3.5 h-3.5" /> Copiar dirección</>}
             </button>
@@ -151,7 +151,7 @@ export default function SocialButton({ red }) {
                   <div className="flex items-center gap-1">
                     <input
                       autoFocus
-                      className="flex-1 text-xs border border-gray-200 dark:border-[#363636] rounded-lg px-2 py-1.5 bg-white dark:bg-[#252525] text-gray-700 dark:text-gray-200 outline-none focus:border-[#630027]"
+                      className="flex-1 text-xs border border-border dark:border-[#363636] rounded-lg px-2 py-1.5 bg-card dark:bg-[#252525] text-foreground/80 dark:text-gray-200 outline-none focus:border-primary"
                       value={urlEdit}
                       onChange={e => setUrlEdit(e.target.value)}
                       onKeyDown={e => { if (e.key === "Enter") handleGuardar(); if (e.key === "Escape") setEditando(false); }}
@@ -160,14 +160,14 @@ export default function SocialButton({ red }) {
                     <button onClick={handleGuardar} disabled={guardando} className="p-1.5 rounded-lg bg-green-500 hover:bg-green-600 text-white transition-colors">
                       <Check className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => setEditando(false)} className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-[#333] text-gray-500 transition-colors">
+                    <button onClick={() => setEditando(false)} className="p-1.5 rounded-lg bg-muted hover:bg-muted-foreground/20 dark:bg-[#333] text-muted-foreground transition-colors">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ) : (
                   <button
                     onClick={() => { setUrlEdit(url); setEditando(true); }}
-                    className="w-full flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 border border-dashed border-gray-200 dark:border-[#444] rounded-lg py-1.5 transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground/80 hover:text-foreground/70 dark:hover:text-gray-200 border border-dashed border-border dark:border-[#444] rounded-lg py-1.5 transition-colors min-h-9"
                   >
                     <Pencil className="w-3 h-3" /> Editar enlace
                   </button>

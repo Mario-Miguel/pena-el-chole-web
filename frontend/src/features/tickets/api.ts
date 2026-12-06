@@ -1,22 +1,22 @@
 // Entidades de tickets y proveedores, y subida de fotos.
 
 import { api } from "@/api/client";
-import { definirEntidad } from "@/api/entidades";
-import { comprimirImagen } from "./imagen";
+import { defineEntity } from "@/api/entities";
+import { compressImage } from "./image";
 import type {
-  DeudaProveedor, ItemCompraConTicket, Proveedor, TicketFactura,
-} from "./tipos";
+  SupplierDebt, PurchaseItemWithTicket, Supplier, Ticket,
+} from "./types";
 
-export const Tickets = definirEntidad<TicketFactura>("TicketFactura");
-export const Proveedores = definirEntidad<Proveedor>("Proveedor");
-export const DeudasProveedor = definirEntidad<DeudaProveedor>("DeudaProveedor");
+export const Tickets = defineEntity<Ticket>("TicketFactura");
+export const Suppliers = defineEntity<Supplier>("Proveedor");
+export const SupplierDebts = defineEntity<SupplierDebt>("DeudaProveedor");
 /** Sin endpoint todavía: el cliente devuelve [] al listar. */
-export const ItemsCompra = definirEntidad<ItemCompraConTicket>("ItemCompra");
+export const PurchaseItems = defineEntity<PurchaseItemWithTicket>("ItemCompra");
 
 /** Sube las fotos (reducidas para que el móvil tarde poco) y devuelve sus URLs en orden. */
-export async function subirFotos(archivos: File[]): Promise<string[]> {
+export async function uploadPhotos(archivos: File[]): Promise<string[]> {
   return Promise.all(archivos.map(async archivo => {
-    const { file_url } = await api.uploadFile({ file: await comprimirImagen(archivo) });
+    const { file_url } = await api.uploadFile({ file: await compressImage(archivo) });
     return file_url;
   }));
 }

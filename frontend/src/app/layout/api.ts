@@ -1,15 +1,15 @@
 // Entidades que lee el shell. AppConfig e Integrante son las compartidas
-// (@/api/configuracion y @/features/integrantes/api).
+// (@/api/config y @/features/members/api).
 
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { clavesEntidad, definirEntidad } from "@/api/entidades";
-import { ConfiguracionesApp, useValorConfig } from "@/api/configuracion";
+import { entityKeys, defineEntity } from "@/api/entities";
+import { AppConfigs, useConfigValue } from "@/api/config";
 import { DISABLED_PAGES_CONFIG_KEY } from "@/lib/menuConfig";
-import { useEventoVentana } from "@/shared/hooks/useEventoVentana";
-import type { DocumentoBusqueda } from "./tipos";
+import { useWindowEvent } from "@/shared/hooks/useWindowEvent";
+import type { SearchDocument } from "./types";
 
-export const DocumentosBusqueda = definirEntidad<DocumentoBusqueda>("Documento");
+export const SearchDocuments = defineEntity<SearchDocument>("Documento");
 
 function parsearLista(valor: string | null | undefined): string[] {
   if (!valor) return [];
@@ -26,11 +26,11 @@ function parsearLista(valor: string | null | undefined): string[] {
  * Se refresca por SSE y con el evento `menuConfigChanged` que lanza Admin.
  * Si falla la carga, no hay ninguna desactivada.
  */
-export function usePaginasDesactivadas(): string[] {
+export function useDisabledPages(): string[] {
   const qc = useQueryClient();
-  const { valor } = useValorConfig(DISABLED_PAGES_CONFIG_KEY);
-  useEventoVentana(["menuConfigChanged"], () => {
-    void qc.invalidateQueries({ queryKey: clavesEntidad.todas(ConfiguracionesApp.nombre) });
+  const { valor } = useConfigValue(DISABLED_PAGES_CONFIG_KEY);
+  useWindowEvent(["menuConfigChanged"], () => {
+    void qc.invalidateQueries({ queryKey: entityKeys.all(AppConfigs.nombre) });
   });
   return useMemo(() => parsearLista(valor), [valor]);
 }

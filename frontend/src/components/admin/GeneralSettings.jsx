@@ -1,0 +1,59 @@
+import React, { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { logAction } from "@/lib/auditLog";
+import { loadMonthlyFee, saveMonthlyFee, parseAmount, formatEuros } from "@/lib/fees";
+
+/** Admin → Ajustes → General: valores de la peña que usa toda la app. */
+export default function GeneralSettings() {
+  const [cuota, setCuota] = useState("");
+  const [guardada, setGuardada] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadMonthlyFee().then(v => { setGuardada(v); setCuota(String(v).replace(".", ",")); }).catch(() => {});
+  }, []);
+
+  const valor = parseAmount(cuota);
+  const valido = valor !== null && valor >= 0;
+  const cambiado = valido && valor !== guardada;
+
+  const handleGuardar = async () => {
+    if (!valido) return;
+    setGuardando(true);
+    setError("");
+    try {
+      await saveMonthlyFee(valor);
+      setGuardada(valor);
+      await logAction({ accion: "editar", entidad: "AppConfig", descripcion: `Cuota mensual: ${formatEuros(valor)}` });
+    } catch (e) {
+      setError(e.message || "No se ha podido guardar");
+    }
+    setGuardando(false);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="label uppercase tracking-wider mb-1">Cuota mensual</label>
+        <p className="hint mb-2">
+          Lo que paga cada socio al mes. Cada integrante marca en su perfil los meses que ha pagado y se le suma este importe.
+        </p>
+        <div className="flex items-center gap-2">
+          <div className="relative w-32">
+            <input inputMode="decimal" value={cuota} onChange={e => setCuota(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") handleGuardar(); }}
+              className={`w-full border rounded-xl pl-3 pr-7 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 ${valido || !cuota ? "border-border" : "border-red-300"}`} />
+            <span className="muted-text absolute right-3 top-1/2 -translate-y-1/2">€</span>
+          </div>
+          <Button onClick={handleGuardar} disabled={!cambiado || guardando}
+            className="text-sm">
+            {guardando ? "Guardando…" : "Guardar"}
+          </Button>
+        </div>
+        {!valido && cuota && <p className="text-xs text-red-500 mt-1">Escribe un importe válido (p. ej. 10 o 12,50)</p>}
+        {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+      </div>
+    </div>
+  );
+}

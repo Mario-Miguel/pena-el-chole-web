@@ -20,6 +20,6 @@ export function useMediaQuery(query: string): boolean {
  * cambiar Sidebar por BottomNav. Para estilos usa clases `md:`; esto es solo
  * para cambiar de componente (Dialog ↔ Drawer, tabla ↔ tarjetas).
  */
-export function useEsMovil(): boolean {
+export function useIsMobileScreen(): boolean {
   return !useMediaQuery(`(min-width: ${BREAKPOINTS.md}px)`);
 }

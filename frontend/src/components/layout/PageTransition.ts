@@ -1,1 +1,1 @@
-export { default } from "@/app/layout/components/TransicionPagina";
+export { default } from "@/app/layout/components/PageTransition";

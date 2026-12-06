@@ -1,3 +1,3 @@
 // Ajustes lee y guarda la selección del cajón con estos nombres.
-export { leerAppsCajon as getSelectedApps, guardarAppsCajon as saveSelectedApps, CLAVE_CAJON as LS_KEY } from "@/app/layout/cajonApps";
-export { CajonApps as default } from "@/app/layout/components/CajonApps";
+export { readDrawerApps as getSelectedApps, saveDrawerApps as saveSelectedApps, DRAWER_KEY as LS_KEY } from "@/app/layout/appDrawer";
+export { AppDrawer as default } from "@/app/layout/components/AppDrawer";

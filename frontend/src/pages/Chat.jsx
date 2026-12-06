@@ -1,4 +1,4 @@
-import { conBackend } from "@/components/shared/EnConstruccion";
+import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "@/api/client";
 import { Plus, ArrowLeft, Send, Upload, X, Users, Info, FileText, Link2, Camera, Paperclip, Image, Archive, Bot, Lock, MessageSquare, Trash2, Reply, SmilePlus } from "lucide-react";
@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../components/auth/AuthContext";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import TextoConEnlaces from "../components/TextoConEnlaces";
+import LinkifiedText from "../components/LinkifiedText";
 import { usePushNotifications } from "../components/notifications/usePushNotifications";
 import { useLocation } from "react-router-dom";
 
@@ -307,8 +307,8 @@ Mensaje del usuario: ${textoEnviar}`,
   };
 
   if (loading) return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-      <div className="w-8 h-8 border-4 border-[#630027]/20 border-t-[#630027] rounded-full animate-spin" />
+    <div className="screen-loader">
+      <div className="spinner" />
     </div>
   );
 
@@ -321,48 +321,48 @@ Mensaje del usuario: ${textoEnviar}`,
 
     return (
       <div className="max-w-2xl mx-auto flex flex-col h-[calc(100vh-4rem)]">
-        <div className="bg-[#630027] px-4 py-3 flex items-center gap-3 border-b border-white/10 sticky top-0 z-10">
+        <div className="bg-primary px-4 py-3 flex items-center gap-3 border-b border-white/10 sticky top-0 z-10">
           <button onClick={() => setInfoGrupo(false)} className="p-1.5 rounded-xl hover:bg-white/10 transition-colors">
             <ArrowLeft className="w-5 h-5 text-white" />
           </button>
           <p className="font-bold text-white flex-1">Info del grupo</p>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-6 bg-[#faf8f6]">
+        <div className="flex-1 overflow-y-auto px-4 py-6 bg-background">
           <div className="flex flex-col items-center mb-6">
             <div className="relative mb-3">
-              <div className={`w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden border-2 border-[#630027]/20 ${grupoActivo.es_bot ? "bg-[#630027]" : grupoActivo.es_general ? "bg-[#630027]" : "bg-gray-100"}`}>
+              <div className={`w-20 h-20 rounded-2xl flex items-center justify-center overflow-hidden border-2 border-primary/20 ${grupoActivo.es_bot ? "bg-primary" : grupoActivo.es_general ? "bg-primary" : "bg-muted"}`}>
                 {grupoActivo.avatar_url
                   ? <img src={grupoActivo.avatar_url} alt="" className="w-full h-full object-cover" />
                   : grupoActivo.es_bot
                     ? <Bot className="w-9 h-9 text-white" />
-                    : <Users className={`w-8 h-8 ${grupoActivo.es_general ? "text-white" : "text-gray-400"}`} />
+                    : <Users className={`w-8 h-8 ${grupoActivo.es_general ? "text-white" : "text-muted-foreground/80"}`} />
                 }
               </div>
               {!grupoActivo.es_bot && (
-                <button onClick={() => avatarRef.current?.click()} disabled={subiendoAvatar} className="bg-[#630027] rounded-full absolute -bottom-1 -right-1 w-7 h-7 flex items-center justify-center shadow hover:bg-[#4a001d] transition-colors">
+                <button onClick={() => avatarRef.current?.click()} disabled={subiendoAvatar} className="before:absolute before:-inset-[6px] before:content-[''] bg-primary rounded-full absolute -bottom-1 -right-1 w-7 h-7 flex items-center justify-center shadow hover:bg-primary/90 transition-colors">
                   {subiendoAvatar ? <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Camera className="w-3 h-3 text-white" />}
                 </button>
               )}
               <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleCambiarAvatarGrupo} />
             </div>
-            <p className="font-bold text-[#630027] text-lg">{grupoActivo.nombre}</p>
-            {grupoActivo.descripcion && <p className="text-sm text-gray-400">{grupoActivo.descripcion}</p>}
+            <p className="font-bold text-brand text-lg">{grupoActivo.nombre}</p>
+            {grupoActivo.descripcion && <p className="muted-text">{grupoActivo.descripcion}</p>}
           </div>
           <div className="grid grid-cols-3 gap-3 mb-5">
             {FILTROS.map((f) => {
               const count = f.value === "imagenes" ? msgsImagenes.length : f.value === "archivos" ? msgsArchivos.length : msgsEnlaces.length;
               const Icon = f.icon;
               return (
-                <button key={f.value} onClick={() => setFiltroInfo(f.value)} className={`p-3 text-center rounded-2xl transition-all border flex flex-col items-center gap-1 ${filtroInfo === f.value ? "bg-[#630027] text-white border-[#630027]" : "bg-white border-gray-100 text-gray-600 hover:bg-[#630027]/5 hover:text-[#630027]"}`}>
+                <button key={f.value} onClick={() => setFiltroInfo(f.value)} className={`p-3 text-center rounded-2xl transition-all border flex flex-col items-center gap-1 ${filtroInfo === f.value ? "bg-primary text-white border-primary" : "bg-card border-border/60 text-foreground/70 hover:bg-primary/5 hover:text-brand"}`}>
                   <Icon className="w-5 h-5" />
                   <p className="text-xs font-bold">{count}</p>
-                  <p className={`text-xs ${filtroInfo === f.value ? "text-white/80" : "text-gray-400"}`}>{f.label.split(" ")[1]}</p>
+                  <p className={`text-xs ${filtroInfo === f.value ? "text-white/80" : "text-muted-foreground/80"}`}>{f.label.split(" ")[1]}</p>
                 </button>
               );
             })}
           </div>
           {listaPorFiltro.length === 0
-            ? <div className="text-center py-8 text-gray-300 text-sm">Sin contenido en esta categoría</div>
+            ? <div className="text-center py-8 text-muted-foreground/50 text-sm">Sin contenido en esta categoría</div>
             : filtroInfo === "imagenes"
               ? <div className="grid grid-cols-3 gap-2">
                   {listaPorFiltro.map((m) => <a key={m.id} href={m.adjunto_url} target="_blank" rel="noreferrer"><img src={m.adjunto_url} alt="" className="w-full aspect-square object-cover rounded-xl" /></a>)}
@@ -370,20 +370,20 @@ Mensaje del usuario: ${textoEnviar}`,
               : <div className="space-y-2">
                   {filtroInfo === "archivos"
                     ? listaPorFiltro.map((m) => (
-                        <a key={m.id} href={m.adjunto_url} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-gray-100 hover:border-[#630027]/30 transition-colors">
-                          <FileText className="w-5 h-5 text-[#630027]/50 flex-shrink-0" />
+                        <a key={m.id} href={m.adjunto_url} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-card rounded-xl px-4 py-3 border border-border/60 hover:border-primary/30 transition-colors">
+                          <FileText className="w-5 h-5 text-brand/50 flex-shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-700 truncate">{m.pie_texto || "Archivo"}</p>
-                            <p className="text-xs text-gray-400">{m.autor_nombre}</p>
+                            <p className="text-sm font-medium text-foreground/80 truncate">{m.pie_texto || "Archivo"}</p>
+                            <p className="hint">{m.autor_nombre}</p>
                           </div>
                         </a>
                       ))
                     : listaPorFiltro.map((m) => extraerEnlaces(m.texto).map((link, i) => (
-                        <a key={`${m.id}-${i}`} href={link} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 border border-gray-100 hover:border-[#630027]/30 transition-colors">
-                          <Link2 className="w-5 h-5 text-[#630027] flex-shrink-0" />
+                        <a key={`${m.id}-${i}`} href={link} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-card rounded-xl px-4 py-3 border border-border/60 hover:border-primary/30 transition-colors">
+                          <Link2 className="w-5 h-5 text-brand flex-shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm text-[#630027] underline truncate">{link}</p>
-                            <p className="text-xs text-gray-400">{m.autor_nombre}</p>
+                            <p className="text-sm text-brand underline truncate">{link}</p>
+                            <p className="hint">{m.autor_nombre}</p>
                           </div>
                         </a>
                       )))
@@ -399,11 +399,11 @@ Mensaje del usuario: ${textoEnviar}`,
   if (grupoActivo) {
     return (
       <div className="max-w-2xl mx-auto flex flex-col h-[calc(100vh-4rem)]">
-        <div className="bg-[#630027] px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
+        <div className="bg-primary px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
           <button onClick={() => { setGrupoActivo(null); setMensajes([]); setInfoGrupo(false); }} className="p-1.5 rounded-xl hover:bg-white/10 transition-colors">
             <ArrowLeft className="w-5 h-5 text-white" />
           </button>
-          <button onClick={() => !grupoActivo.es_bot && setInfoGrupo(true)} className="flex items-center gap-2 flex-1 text-left hover:opacity-80 transition-opacity">
+          <button onClick={() => !grupoActivo.es_bot && setInfoGrupo(true)} className="flex items-center gap-2 flex-1 text-left hover:opacity-80 transition-opacity min-h-9">
             <div className={`w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 ${grupoActivo.es_bot ? "bg-white/20" : grupoActivo.es_privado ? "bg-white/10" : "bg-white/20"}`}>
               {grupoActivo.avatar_url
                 ? <img src={grupoActivo.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -432,9 +432,9 @@ Mensaje del usuario: ${textoEnviar}`,
           )}
         </div>
 
-        <div ref={mensajesRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#faf8f6]">
+        <div ref={mensajesRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-background">
           {mensajes.length === 0 && !botCargando && (
-            <div className="text-center py-12 text-gray-300 text-sm">
+            <div className="text-center py-12 text-muted-foreground/50 text-sm">
               {grupoActivo.es_bot
                 ? <><p className="text-4xl mb-3">🤖</p><p>¡Hola! Soy Cholín, el asistente de la Peña El Chole.<br />Pregúntame lo que quieras sobre la app.</p></>
                 : "Sin mensajes aún. ¡Sé el primero!"
@@ -453,10 +453,10 @@ Mensaje del usuario: ${textoEnviar}`,
               <div key={msg.id} className={`flex gap-2 ${esMio ? "flex-row-reverse" : "flex-row"} items-end group`}>
                 {/* Avatar en grupos */}
                 {mostrarAvatar && (
-                  <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 mb-1 bg-[#630027]/10 flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 mb-1 bg-primary/10 flex items-center justify-center">
                     {autorAvatar
                       ? <img src={autorAvatar} alt="" className="w-full h-full object-cover" />
-                      : <span className="text-[#630027] font-bold text-xs">{autorIniciales}</span>
+                      : <span className="text-brand font-bold text-xs">{autorIniciales}</span>
                     }
                   </div>
                 )}
@@ -465,12 +465,12 @@ Mensaje del usuario: ${textoEnviar}`,
                 <div className={`flex flex-col ${esMio ? "items-end" : "items-start"} max-w-[78%]`}>
                 {!esMio && (
                   <div className="flex items-center gap-1 mb-1 ml-1">
-                    <p className="text-xs text-[#630027]/60 font-semibold">{msg.autor_nombre}</p>
+                    <p className="text-xs text-brand/60 font-semibold">{msg.autor_nombre}</p>
                   </div>
                 )}
-                <div className={`max-w-[78%] rounded-2xl px-4 py-2.5 shadow-sm ${esMio ? "bg-[#630027] text-white rounded-br-sm" : esBot ? "bg-[#630027]/5 text-gray-800 rounded-bl-sm border border-[#630027]/20" : "bg-white text-gray-800 rounded-bl-sm border border-gray-100"} ${msg._temp ? "opacity-60" : ""}`}>
+                <div className={`max-w-[78%] rounded-2xl px-4 py-2.5 shadow-sm ${esMio ? "bg-primary text-white rounded-br-sm" : esBot ? "bg-primary/5 text-foreground rounded-bl-sm border border-primary/20" : "bg-card text-foreground rounded-bl-sm border border-border/60"} ${msg._temp ? "opacity-60" : ""}`}>
                   {msg.responde_a_id && (
-                    <div className={`mb-2 pl-2 border-l-2 rounded text-xs py-0.5 ${esMio ? "border-white/50 text-white/70" : "border-[#630027]/40 text-gray-500"}`}>
+                    <div className={`mb-2 pl-2 border-l-2 rounded text-xs py-0.5 ${esMio ? "border-white/50 text-white/70" : "border-primary/40 text-muted-foreground"}`}>
                       <p className="font-semibold leading-tight">{msg.responde_a_autor}</p>
                       <p className="truncate opacity-80">{msg.responde_a_texto}</p>
                     </div>
@@ -481,50 +481,50 @@ Mensaje del usuario: ${textoEnviar}`,
                         ? <a href={msg.adjunto_url} target="_blank" rel="noreferrer"><img src={msg.adjunto_url} alt="" className="rounded-xl max-w-full max-h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity" /></a>
                         : msg.adjunto_tipo === "video"
                           ? <video src={msg.adjunto_url} controls className="rounded-xl max-w-full max-h-48" />
-                          : <a href={msg.adjunto_url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 rounded-xl px-3 py-2 ${esMio ? "bg-white/10 hover:bg-white/20" : "bg-gray-50 hover:bg-gray-100"} transition-colors`}>
-                              <FileText className={`w-5 h-5 flex-shrink-0 ${esMio ? "text-white/70" : "text-[#630027]/50"}`} />
-                              <span className={`text-xs font-medium truncate ${esMio ? "text-white/90" : "text-gray-700"}`}>{msg.pie_texto || "Archivo"}</span>
+                          : <a href={msg.adjunto_url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 rounded-xl px-3 py-2 ${esMio ? "bg-white/10 hover:bg-white/20" : "bg-muted/50 hover:bg-muted"} transition-colors`}>
+                              <FileText className={`w-5 h-5 flex-shrink-0 ${esMio ? "text-white/70" : "text-brand/50"}`} />
+                              <span className={`text-xs font-medium truncate ${esMio ? "text-white/90" : "text-foreground/80"}`}>{msg.pie_texto || "Archivo"}</span>
                             </a>
                       }
                     </div>
                   )}
                   {msg.texto && (
-                    <TextoConEnlaces
+                    <LinkifiedText
                       texto={msg.texto}
                       className="text-sm leading-relaxed"
-                      linkClassName={esMio ? "underline text-white/80 hover:text-white" : "underline text-[#630027] hover:text-[#4a001d]"}
+                      linkClassName={esMio ? "underline text-white/80 hover:text-white" : "underline text-brand hover:text-brand"}
                     />
                   )}
                 </div>
                 <div className={`flex items-center gap-1.5 mt-0.5 ${esMio ? "justify-end mr-1" : "ml-1"}`}>
-                  <p className="text-xs text-gray-400">
+                  <p className="hint">
                     {format(new Date(msg.created_date), "HH:mm", { locale: es })}
                   </p>
                   {!msg._temp && !grupoActivo.es_bot && (
-                    <button onClick={() => setRespondiendo({ id: msg.id, texto: msg.texto || "", autor: msg.autor_nombre })} className="opacity-0 group-hover:opacity-100 transition-opacity" title="Responder">
-                      <Reply className="w-3 h-3 text-gray-400 hover:text-[#630027]" />
+                    <button onClick={() => setRespondiendo({ id: msg.id, texto: msg.texto || "", autor: msg.autor_nombre })} className="action md:opacity-0 md:group-hover:opacity-100 transition-opacity" title="Responder">
+                      <Reply className="w-3 h-3 text-muted-foreground/80 hover:text-brand" />
                     </button>
                   )}
                   {!msg._temp && !grupoActivo.es_bot && (
-                    <button onClick={() => setReaccionesVisibles(v => v === msg.id ? null : msg.id)} className="opacity-0 group-hover:opacity-100 transition-opacity" title="Reaccionar">
-                      <SmilePlus className="w-3 h-3 text-gray-400 hover:text-[#630027]" />
+                    <button onClick={() => setReaccionesVisibles(v => v === msg.id ? null : msg.id)} className="action md:opacity-0 md:group-hover:opacity-100 transition-opacity" title="Reaccionar">
+                      <SmilePlus className="w-3 h-3 text-muted-foreground/80 hover:text-brand" />
                     </button>
                   )}
                 </div>
                 {reaccionesVisibles === msg.id && (
-                  <div className={`flex gap-1 mt-1 ${esMio ? "justify-end mr-1" : "ml-1"} bg-white border border-gray-100 rounded-xl px-2 py-1.5 shadow-sm`}>
+                  <div className={`flex gap-1 mt-1 ${esMio ? "justify-end mr-1" : "ml-1"} bg-card border border-border/60 rounded-xl px-2 py-1.5 shadow-sm`}>
                     {["👍","❤️","😂","😮","😢","🔥"].map(emoji => (
-                      <button key={emoji} onClick={() => { handleReaccionar(msg, emoji); setReaccionesVisibles(null); }} className="text-lg hover:scale-125 transition-transform leading-none">
+                      <button key={emoji} onClick={() => { handleReaccionar(msg, emoji); setReaccionesVisibles(null); }} className="action text-lg hover:scale-125 transition-transform leading-none">
                         {emoji}
                       </button>
                     ))}
-                    <button onClick={() => setReaccionesVisibles(null)} className="text-xs text-gray-400 hover:text-gray-600 leading-none ml-1 px-1">✕</button>
+                    <button onClick={() => setReaccionesVisibles(null)} className="action text-xs hover:text-foreground/70 leading-none ml-1 px-1">✕</button>
                   </div>
                 )}
                 {msg.reacciones && Object.values(msg.reacciones).some(u => u.length > 0) && (
                   <div className={`flex flex-wrap gap-1 mt-1 ${esMio ? "justify-end mr-1" : "ml-1"}`}>
                     {Object.entries(msg.reacciones).filter(([, users]) => users.length > 0).map(([emoji, users]) => (
-                      <button key={emoji} onClick={() => handleReaccionar(msg, emoji)} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs border transition-colors ${users.includes(usuarioId) ? "bg-[#630027]/10 border-[#630027]/30 text-[#630027]" : "bg-white border-gray-200 text-gray-600 hover:border-[#630027]/30"}`}>
+                      <button key={emoji} onClick={() => handleReaccionar(msg, emoji)} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs border transition-colors ${users.includes(usuarioId) ? "bg-primary/10 border-primary/30 text-brand" : "bg-card border-border text-foreground/70 hover:border-primary/30"} min-h-8`}>
                         <span>{emoji}</span>
                         <span className="font-semibold">{users.length}</span>
                       </button>
@@ -538,14 +538,14 @@ Mensaje del usuario: ${textoEnviar}`,
           {(botCargando) && (
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-1 mb-1 ml-1">
-                <Bot className="w-3 h-3 text-[#630027]" />
-                <p className="text-xs text-[#630027]/60 font-semibold">{BOT_NOMBRE}</p>
+                <Bot className="w-3 h-3 text-brand" />
+                <p className="text-xs text-brand/60 font-semibold">{BOT_NOMBRE}</p>
               </div>
-              <div className="bg-[#630027]/5 border border-[#630027]/20 rounded-2xl rounded-bl-sm px-4 py-3">
+              <div className="bg-primary/5 border border-primary/20 rounded-2xl rounded-bl-sm px-4 py-3">
                 <div className="flex gap-1.5 items-center">
-                  <div className="w-2 h-2 bg-[#630027]/40 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <div className="w-2 h-2 bg-[#630027]/40 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <div className="w-2 h-2 bg-[#630027]/40 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                  <div className="w-2 h-2 bg-primary/40 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                  <div className="w-2 h-2 bg-primary/40 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                  <div className="w-2 h-2 bg-primary/40 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
                 </div>
               </div>
             </div>
@@ -553,41 +553,41 @@ Mensaje del usuario: ${textoEnviar}`,
         </div>
 
         {usuarioId ? (
-          <div className="bg-white border-t border-gray-100 px-4 py-3 space-y-2">
+          <div className="bg-card border-t border-border/60 px-4 py-3 space-y-2">
             {adjuntos.length > 0 && (
               <div className="flex gap-2 flex-wrap">
                 {adjuntos.map((adj, i) => (
-                  <div key={i} className="relative flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
-                    {adj.tipo === "imagen" ? <img src={adj.url} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" /> : <FileText className="w-5 h-5 text-gray-400 flex-shrink-0" />}
-                    <span className="text-xs text-gray-600 max-w-[80px] truncate">{adj.nombre}</span>
-                    <button onClick={() => setAdjuntos((prev) => prev.filter((_, idx) => idx !== i))} className="ml-1">
-                      <X className="w-3.5 h-3.5 text-gray-400 hover:text-red-400" />
+                  <div key={i} className="panel relative flex items-center gap-1.5 border border-border px-2.5 py-1.5">
+                    {adj.tipo === "imagen" ? <img src={adj.url} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" /> : <FileText className="w-5 h-5 text-muted-foreground/80 flex-shrink-0" />}
+                    <span className="text-xs text-foreground/70 max-w-[80px] truncate">{adj.nombre}</span>
+                    <button onClick={() => setAdjuntos((prev) => prev.filter((_, idx) => idx !== i))} className="action ml-1">
+                      <X className="w-3.5 h-3.5 text-muted-foreground/80 hover:text-red-400" />
                     </button>
                   </div>
                 ))}
               </div>
             )}
             {respondiendo && (
-              <div className="flex items-center gap-2 bg-[#630027]/5 border-l-2 border-[#630027] rounded-xl px-3 py-2">
+              <div className="flex items-center gap-2 bg-primary/5 border-l-2 border-primary rounded-xl px-3 py-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-[#630027]">{respondiendo.autor}</p>
-                  <p className="text-xs text-gray-500 truncate">{respondiendo.texto}</p>
+                  <p className="text-xs font-semibold text-brand">{respondiendo.autor}</p>
+                  <p className="hint truncate">{respondiendo.texto}</p>
                 </div>
-                <button onClick={() => setRespondiendo(null)}>
-                  <X className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                <button onClick={() => setRespondiendo(null)} className="action" aria-label="Cancelar respuesta">
+                  <X className="w-4 h-4 text-muted-foreground/80 hover:text-foreground/70" />
                 </button>
               </div>
             )}
             <div className="flex items-end gap-2">
               {!grupoActivo.es_bot && (
-                <button onClick={() => fileRef.current?.click()} disabled={subiendo} className="p-2 rounded-xl border border-gray-200 hover:border-[#630027]/30 text-gray-400 hover:text-[#630027] transition-colors flex-shrink-0">
-                  {subiendo ? <div className="w-5 h-5 border-2 border-[#630027]/20 border-t-[#630027] rounded-full animate-spin" /> : <Paperclip className="w-5 h-5" />}
+                <button onClick={() => fileRef.current?.click()} disabled={subiendo} className="p-2 rounded-xl border border-border hover:border-primary/30 text-muted-foreground/80 hover:text-brand transition-colors flex-shrink-0">
+                  {subiendo ? <div className="w-5 h-5 border-2 border-primary/20 border-t-primary rounded-full animate-spin" /> : <Paperclip className="w-5 h-5" />}
                 </button>
               )}
               <Textarea
                 ref={textareaRef}
                 placeholder={grupoActivo.es_bot ? "Pregúntale algo a Cholín..." : "Escribe un mensaje..."}
-                className="flex-1 rounded-xl border-gray-200 resize-none text-sm"
+                className="flex-1 resize-none text-sm"
                 rows={1}
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
@@ -596,7 +596,7 @@ Mensaje del usuario: ${textoEnviar}`,
               <Button
                 onClick={handleEnviar}
                 disabled={(!texto.trim() && adjuntos.length === 0) || enviando || botCargando}
-                className="bg-[#630027] hover:bg-[#4a001d] text-white rounded-xl h-9 flex-shrink-0 px-3"
+                className="h-9 flex-shrink-0 px-3"
               >
                 <Send className="w-4 h-4" />
               </Button>
@@ -604,7 +604,7 @@ Mensaje del usuario: ${textoEnviar}`,
             <input ref={fileRef} type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip" multiple className="hidden" onChange={handleAdjuntos} />
           </div>
         ) : (
-          <div className="bg-white border-t border-gray-100 px-4 py-3 text-center text-sm text-gray-400">
+          <div className="muted-text bg-card border-t border-border/60 px-4 py-3 text-center">
             Inicia sesión para enviar mensajes
           </div>
         )}
@@ -640,14 +640,14 @@ Mensaje del usuario: ${textoEnviar}`,
       <div className="flex items-center justify-between mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[#630027] text-3xl font-black">Chat</h1>
+            <h1 className="headline text-3xl">Chat</h1>
             <HelpIcon section="chat" />
           </div>
-          <p className="text-gray-400 text-sm mt-1">Mensajes de la peña</p>
+          <p className="muted-text mt-1">Mensajes de la peña</p>
         </div>
         <div className="flex gap-2">
           {puedeConfigurar && vista === "grupos" && (
-            <Button onClick={() => setFormGrupo({ nombre: "", descripcion: "" })} className="bg-[#630027] hover:bg-[#4a001d] text-white rounded-xl h-9 px-4 text-sm">
+            <Button onClick={() => setFormGrupo({ nombre: "", descripcion: "" })} className="h-9 px-4 text-sm">
               <Plus className="w-4 h-4 mr-1" /> Grupo
             </Button>
           )}
@@ -656,25 +656,25 @@ Mensaje del usuario: ${textoEnviar}`,
 
       {/* Tabs grupos / privados / bot */}
       <div className="flex gap-2 mb-5">
-        <button onClick={() => setVista("grupos")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "grupos" ? "bg-[#630027] text-white border-[#630027]" : "bg-white text-gray-600 border-gray-200"}`}>
+        <button onClick={() => setVista("grupos")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "grupos" ? "bg-primary text-white border-primary" : "bg-card text-foreground/70 border-border"}`}>
           <Users className="w-4 h-4 inline mr-1" /> Grupos
         </button>
-        <button onClick={() => setVista("privados")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "privados" ? "bg-[#630027] text-white border-[#630027]" : "bg-white text-gray-600 border-gray-200"}`}>
+        <button onClick={() => setVista("privados")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "privados" ? "bg-primary text-white border-primary" : "bg-card text-foreground/70 border-border"}`}>
           <Lock className="w-4 h-4 inline mr-1" /> Privados
         </button>
-        <button onClick={() => setVista("bot")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "bot" ? "bg-[#630027] text-white border-[#630027]" : "bg-white text-gray-600 border-gray-200"}`}>
+        <button onClick={() => setVista("bot")} className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-all ${vista === "bot" ? "bg-primary text-white border-primary" : "bg-card text-foreground/70 border-border"}`}>
           <Bot className="w-4 h-4 inline mr-1" /> Cholín
         </button>
       </div>
 
       <AnimatePresence>
         {formGrupo && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-6 space-y-3">
-            <Input placeholder="Nombre del grupo *" className="rounded-xl border-gray-200" value={formGrupo.nombre} onChange={(e) => setFormGrupo((v) => ({ ...v, nombre: e.target.value }))} autoFocus />
-            <Input placeholder="Descripción (opcional)" className="rounded-xl border-gray-200" value={formGrupo.descripcion} onChange={(e) => setFormGrupo((v) => ({ ...v, descripcion: e.target.value }))} />
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card p-4 mb-6 space-y-3">
+            <Input placeholder="Nombre del grupo *" value={formGrupo.nombre} onChange={(e) => setFormGrupo((v) => ({ ...v, nombre: e.target.value }))} autoFocus />
+            <Input placeholder="Descripción (opcional)" value={formGrupo.descripcion} onChange={(e) => setFormGrupo((v) => ({ ...v, descripcion: e.target.value }))} />
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setFormGrupo(null)} className="rounded-xl">Cancelar</Button>
-              <Button onClick={handleCrearGrupo} disabled={!formGrupo.nombre?.trim()} className="bg-[#630027] hover:bg-[#4a001d] text-white rounded-xl">Crear</Button>
+              <Button onClick={handleCrearGrupo} disabled={!formGrupo.nombre?.trim()}>Crear</Button>
             </div>
           </motion.div>
         )}
@@ -683,19 +683,19 @@ Mensaje del usuario: ${textoEnviar}`,
       {vista === "grupos" && (
         <div className="space-y-3">
           {gruposPublicos.map((grupo) => (
-            <motion.div key={grupo.id} whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupo); setInfoGrupo(false); }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden ${!grupo.avatar_url && (grupo.es_general ? "bg-[#630027]" : "bg-gray-100")}`}>
+            <motion.div key={grupo.id} whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupo); setInfoGrupo(false); }} className="card p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden ${!grupo.avatar_url && (grupo.es_general ? "bg-primary" : "bg-muted")}`}>
                 {grupo.avatar_url
                   ? <img src={grupo.avatar_url} alt="" className="w-full h-full object-cover" />
-                  : <Users className={`w-6 h-6 ${grupo.es_general ? "text-white" : "text-gray-400"}`} />
+                  : <Users className={`w-6 h-6 ${grupo.es_general ? "text-white" : "text-muted-foreground/80"}`} />
                 }
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[#630027] font-bold">{grupo.nombre}</p>
-                {grupo.descripcion && <p className="text-xs text-gray-400 truncate">{grupo.descripcion}</p>}
+                <p className="text-brand font-bold">{grupo.nombre}</p>
+                {grupo.descripcion && <p className="hint truncate">{grupo.descripcion}</p>}
               </div>
               <div className="flex gap-1.5">
-                {grupo.es_general && <span className="bg-[#630027]/10 text-[#630027] px-2 py-0.5 text-xs font-semibold rounded-full">General</span>}
+                {grupo.es_general && <span className="badge bg-primary/10 text-brand">General</span>}
               </div>
             </motion.div>
           ))}
@@ -705,38 +705,38 @@ Mensaje del usuario: ${textoEnviar}`,
       {vista === "bot" && (
         <div>
           {grupoBot ? (
-            <motion.div whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupoBot); setInfoGrupo(false); }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-[#630027]">
+            <motion.div whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupoBot); setInfoGrupo(false); }} className="card p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-primary">
                 <Bot className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[#630027] font-bold">{BOT_NOMBRE}</p>
-                <p className="text-xs text-gray-400">Asistente de la Peña El Chole</p>
+                <p className="text-brand font-bold">{BOT_NOMBRE}</p>
+                <p className="hint">Asistente de la Peña El Chole</p>
               </div>
-              <span className="bg-[#630027]/10 text-[#630027] px-2 py-0.5 text-xs font-semibold rounded-full">Bot</span>
+              <span className="badge bg-primary/10 text-brand">Bot</span>
             </motion.div>
           ) : (
-            <div className="text-center py-10 text-gray-300 text-sm">Cargando...</div>
+            <div className="text-center py-10 text-muted-foreground/50 text-sm">Cargando...</div>
           )}
         </div>
       )}
 
       {vista === "privados" && (
         <div className="space-y-3">
-          <Button onClick={() => setMostrarNuevoPrivado(v => !v)} className="w-full bg-[#630027] hover:bg-[#4a001d] text-white rounded-xl h-9 text-sm">
+          <Button onClick={() => setMostrarNuevoPrivado(v => !v)} className="w-full h-9 text-sm">
             <Plus className="w-4 h-4 mr-1" /> Nuevo chat privado
           </Button>
 
           <AnimatePresence>
             {mostrarNuevoPrivado && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Iniciar chat con...</p>
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card p-4 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider mb-2">Iniciar chat con...</p>
                 {integrantesParaPrivado.map(i => (
-                  <button key={i.id} onClick={() => handleIniciarPrivado(i)} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-[#630027]/5 transition-colors text-left">
-                    <div className="w-8 h-8 rounded-full bg-[#630027]/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[#630027] font-bold text-sm">{i.nombre[0]?.toUpperCase()}</span>
+                  <button key={i.id} onClick={() => handleIniciarPrivado(i)} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-primary/5 transition-colors text-left">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <span className="text-brand font-bold text-sm">{i.nombre[0]?.toUpperCase()}</span>
                     </div>
-                    <span className="font-medium text-gray-700 text-sm">{i.nombre}</span>
+                    <span className="font-medium text-foreground/80 text-sm">{i.nombre}</span>
                   </button>
                 ))}
               </motion.div>
@@ -744,7 +744,7 @@ Mensaje del usuario: ${textoEnviar}`,
           </AnimatePresence>
 
           {gruposPrivados.length === 0 && !mostrarNuevoPrivado && (
-            <div className="text-center py-10 text-gray-300">
+            <div className="text-center py-10 text-muted-foreground/50">
               <Lock className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p className="text-sm">Aún no tienes chats privados</p>
             </div>
@@ -760,13 +760,13 @@ Mensaje del usuario: ${textoEnviar}`,
               setConfirmEliminarPrivado({ grupo, nombre: nombreMostrar });
             };
             return (
-              <motion.div key={grupo.id} whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupo); setInfoGrupo(false); }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 rounded-full bg-[#630027]/10 flex items-center justify-center flex-shrink-0">
-                  <span className="text-[#630027] font-bold text-lg">{nombreMostrar?.[0]?.toUpperCase() || "?"}</span>
+              <motion.div key={grupo.id} whileHover={{ scale: 1.01 }} onClick={() => { setGrupoActivo(grupo); setInfoGrupo(false); }} className="card p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <span className="text-brand font-bold text-lg">{nombreMostrar?.[0]?.toUpperCase() || "?"}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#630027] font-bold">{nombreMostrar}</p>
-                  <p className="text-xs text-gray-400">Chat privado</p>
+                  <p className="text-brand font-bold">{nombreMostrar}</p>
+                  <p className="hint">Chat privado</p>
                 </div>
                 <button onClick={handleEliminarPrivado} className="p-1.5 rounded-lg text-red-300 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0">
                   <Trash2 className="w-4 h-4" />
@@ -780,4 +780,4 @@ Mensaje del usuario: ${textoEnviar}`,
   );
 }
 
-export default conBackend(Chat, ["ChatGrupo", "ChatMensaje"]);
+export default withBackend(Chat, ["ChatGrupo", "ChatMensaje"]);

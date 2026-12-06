@@ -12,60 +12,61 @@ import { prefetchAllPages, setupHoverPrefetch } from './lib/pagePrefetch';
 import PageTransition from './components/layout/PageTransition';
 
 // Eager load pages needed on first paint
-import Inicio from './pages/Inicio';
-import Acceso from './pages/Acceso';
+import HomePage from './pages/Home';
+import LoginPage from './pages/Login';
 
 // Lazy load the rest
 const Admin = lazy(() => import('./pages/Admin'));
-const Integrantes = lazy(() => import('./pages/Integrantes'));
-const Calendario = lazy(() => import('./pages/Calendario'));
-const Memoria = lazy(() => import('./pages/Memoria'));
-const Cuentas = lazy(() => import('./pages/Cuentas'));
-const Cerveza = lazy(() => import('./pages/Cerveza'));
-const ToDo = lazy(() => import('./pages/ToDo'));
-const Obra = lazy(() => import('./pages/Obra'));
-const Almacen = lazy(() => import('./pages/Almacen'));
-const Concurso = lazy(() => import('./pages/Concurso'));
-const Resultados = lazy(() => import('./pages/Resultados'));
-const Trofeos = lazy(() => import('./pages/Trofeos'));
-const Desfile = lazy(() => import('./pages/Desfile'));
-const Sugerencias = lazy(() => import('./pages/Sugerencias'));
-const Votaciones = lazy(() => import('./pages/Votaciones'));
-const Comunidad = lazy(() => import('./pages/Comunidad'));
-const NotasPersonales = lazy(() => import('./pages/NotasPersonales'));
-const Notificaciones = lazy(() => import('./pages/Notificaciones'));
+const Integrantes = lazy(() => import('./pages/Members'));
+const Calendario = lazy(() => import('./pages/Calendar'));
+const Memoria = lazy(() => import('./pages/AnnualReport'));
+const Cuentas = lazy(() => import('./pages/Shopping'));
+const Cerveza = lazy(() => import('./pages/Beer'));
+const ToDo = lazy(() => import('./pages/Todo'));
+const Obra = lazy(() => import('./pages/Play'));
+const Almacen = lazy(() => import('./pages/Warehouse'));
+const Concurso = lazy(() => import('./pages/Contest'));
+const Resultados = lazy(() => import('./pages/Results'));
+const Trofeos = lazy(() => import('./pages/Trophies'));
+const Desfile = lazy(() => import('./pages/Parade'));
+const Sugerencias = lazy(() => import('./pages/Suggestions'));
+const Votaciones = lazy(() => import('./pages/Polls'));
+const Comunidad = lazy(() => import('./pages/Community'));
+const NotasPersonales = lazy(() => import('./pages/PersonalNotes'));
+const Notificaciones = lazy(() => import('./pages/Notifications'));
 const Chat = lazy(() => import('./pages/Chat'));
-const Ajustes = lazy(() => import('./pages/Ajustes'));
-const Perfil = lazy(() => import('./pages/Perfil'));
-const PanelCargos = lazy(() => import('./pages/PanelCargos'));
-const Ayuda = lazy(() => import('./pages/Ayuda'));
-const Presupuesto = lazy(() => import('./pages/Presupuesto'));
-const Cuotas = lazy(() => import('./pages/Cuotas'));
-const Vehiculos = lazy(() => import('./pages/Vehiculos'));
-const Enlaces = lazy(() => import('./pages/Enlaces'));
-const GruposTrabajo = lazy(() => import('./pages/GruposTrabajo'));
-const Organizacion = lazy(() => import('./pages/Organizacion'));
-const TareasReunion = lazy(() => import('./pages/TareasReunion'));
-const LibroCaja = lazy(() => import('./pages/LibroCaja'));
-const GestionDocumental = lazy(() => import('./pages/GestionDocumental'));
-const ActasReunion = lazy(() => import('./pages/ActasReunion'));
-const Finanzas = lazy(() => import('./pages/Finanzas'));
-const Secretaria = lazy(() => import('./pages/Secretaria'));
-const Herramientas = lazy(() => import('./pages/Herramientas'));
-const Actividades = lazy(() => import('./pages/Actividades'));
-const Seguridad = lazy(() => import('./pages/Seguridad'));
-const GestionCargos = lazy(() => import('./pages/GestionCargos'));
-const Tesoreria = lazy(() => import('./pages/Tesoreria'));
-const Loteria = lazy(() => import('./pages/Loteria'));
+const Ajustes = lazy(() => import('./pages/Settings'));
+const Perfil = lazy(() => import('./pages/Profile'));
+const PanelCargos = lazy(() => import('./pages/RolePanel'));
+const Ayuda = lazy(() => import('./pages/Help'));
+const Presupuesto = lazy(() => import('./pages/Budget'));
+const Cuotas = lazy(() => import('./pages/Fees'));
+const Vehiculos = lazy(() => import('./pages/Vehicles'));
+const Enlaces = lazy(() => import('./pages/Links'));
+const GruposTrabajo = lazy(() => import('./pages/WorkGroups'));
+const Organizacion = lazy(() => import('./pages/Organization'));
+const TareasReunion = lazy(() => import('./pages/MeetingTasks'));
+const LibroCaja = lazy(() => import('./pages/Cashbook'));
+const GestionDocumental = lazy(() => import('./pages/Documents'));
+const ActasReunion = lazy(() => import('./pages/MeetingMinutes'));
+const Finanzas = lazy(() => import('./pages/Finance'));
+const Secretaria = lazy(() => import('./pages/Secretary'));
+const Herramientas = lazy(() => import('./pages/Tools'));
+const Actividades = lazy(() => import('./pages/Activities'));
+const Seguridad = lazy(() => import('./pages/Security'));
+const GestionCargos = lazy(() => import('./pages/RoleManagement'));
+const Tesoreria = lazy(() => import('./pages/Treasury'));
+const Loteria = lazy(() => import('./pages/Lottery'));
 const Tickets = lazy(() => import('./pages/Tickets'));
-const DatosPena = lazy(() => import('./pages/DatosPena'));
-const Contabilidad = lazy(() => import('./pages/Contabilidad'));
-const TourGuia = lazy(() => import('./pages/TourGuia'));
-const Logros = lazy(() => import('./pages/Logros'));
+const GuiaEstilo = lazy(() => import('./pages/StyleGuide'));
+const DatosPena = lazy(() => import('./pages/ClubInfo'));
+const Contabilidad = lazy(() => import('./pages/Accounting'));
+const TourGuia = lazy(() => import('./pages/GuidedTours'));
+const Logros = lazy(() => import('./pages/Achievements'));
 
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-    <div className="w-8 h-8 border-4 border-[#630027]/20 border-t-[#630027] rounded-full animate-spin" />
+  <div className="screen-loader">
+    <div className="spinner" />
   </div>
 );
 
@@ -101,8 +102,8 @@ const AppRoutes = () => {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Navigate to="/Inicio" replace />} />
-        <Route path="/Acceso" element={<LayoutWrapper currentPageName="Acceso"><Acceso /></LayoutWrapper>} />
-        <Route path="/Inicio" element={<LayoutWrapper currentPageName="Inicio"><Inicio /></LayoutWrapper>} />
+        <Route path="/Acceso" element={<LayoutWrapper currentPageName="Acceso"><LoginPage /></LayoutWrapper>} />
+        <Route path="/Inicio" element={<LayoutWrapper currentPageName="Inicio"><HomePage /></LayoutWrapper>} />
         <Route path="/Admin" element={<LayoutWrapper currentPageName="Admin"><Admin /></LayoutWrapper>} />
         <Route path="/Integrantes" element={<LayoutWrapper currentPageName="Integrantes"><Integrantes /></LayoutWrapper>} />
         <Route path="/Calendario" element={<LayoutWrapper currentPageName="Calendario"><Calendario /></LayoutWrapper>} />
@@ -148,6 +149,7 @@ const AppRoutes = () => {
         <Route path="/Tesoreria" element={<LayoutWrapper currentPageName="Tesoreria"><Tesoreria /></LayoutWrapper>} />
         <Route path="/Loteria" element={<LayoutWrapper currentPageName="Loteria"><Loteria /></LayoutWrapper>} />
         <Route path="/Tickets" element={<LayoutWrapper currentPageName="Tickets"><Tickets /></LayoutWrapper>} />
+        <Route path="/GuiaEstilo" element={<LayoutWrapper currentPageName="GuiaEstilo"><GuiaEstilo /></LayoutWrapper>} />
         <Route path="/DatosPena" element={<LayoutWrapper currentPageName="DatosPena"><DatosPena /></LayoutWrapper>} />
         <Route path="/Contabilidad" element={<LayoutWrapper currentPageName="Contabilidad"><Contabilidad /></LayoutWrapper>} />
         <Route path="/TourGuia" element={<LayoutWrapper currentPageName="TourGuia"><TourGuia /></LayoutWrapper>} />

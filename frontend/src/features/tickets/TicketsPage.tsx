@@ -2,65 +2,65 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Plus, Receipt, Search, ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Cargando, ErrorCarga, Estadistica, EstadoVacio, Pagina, RejillaEstadisticas, Seccion, SeccionPlegable } from "@/shared/ui";
-import { euros } from "@/shared/lib/formato";
-import { usePermisos } from "@/shared/lib/permisos";
-import { conBackend } from "@/components/shared/EnConstruccion";
-import { Integrantes } from "@/features/integrantes/api";
-import { ItemsCompra, Proveedores, Tickets } from "./api";
-import { useCarpetas } from "./carpetas";
+import { Loading, LoadError, Stat, EmptyState, Page, StatGrid, Section, CollapsibleSection } from "@/shared/ui";
+import { euros } from "@/shared/lib/format";
+import { usePermissions } from "@/shared/lib/permissions";
+import { withBackend } from "@/components/shared/UnderConstruction";
+import { Members } from "@/features/members/api";
+import { PurchaseItems, Suppliers, Tickets } from "./api";
+import { useFolders } from "./folders";
 import {
-  contarPorCarpeta, filtrarCompras, filtrarTickets, FILTROS_INICIALES, hayFiltrosExtra,
-  hoyISO, listaProveedores, resumenTickets,
-} from "./logica";
-import type { FiltrosTickets, ItemCompraConTicket, TicketFactura } from "./tipos";
-import { CarpetasBarra } from "./components/CarpetasBarra";
-import { CompraFotosDialogo } from "./components/CompraFotosDialogo";
-import { CompraTicketTarjeta } from "./components/CompraTicketTarjeta";
-import DeudasSeccion from "./components/DeudasSeccion";
-import { FiltrosPanel } from "./components/FiltrosPanel";
-import { ProveedoresSeccion } from "./components/ProveedoresSeccion";
-import { TicketDetalle } from "./components/TicketDetalle";
-import { TicketFormulario } from "./components/TicketFormulario";
-import { TicketTarjeta } from "./components/TicketTarjeta";
-import { avisarFallo } from "@/shared/lib/avisos";
+  countByFolder, filterPurchases, filterTickets, INITIAL_FILTERS, hasExtraFilters,
+  todayISO, supplierList, ticketsSummary,
+} from "./logic";
+import type { TicketFilters, PurchaseItemWithTicket, Ticket } from "./types";
+import { FoldersBar } from "./components/FoldersBar";
+import { PurchasePhotosDialog } from "./components/PurchasePhotosDialog";
+import { PurchaseTicketCard } from "./components/PurchaseTicketCard";
+import DebtsSection from "./components/DebtsSection";
+import { FiltersPanel } from "./components/FiltersPanel";
+import { SuppliersSection } from "./components/SuppliersSection";
+import { TicketDetail } from "./components/TicketDetail";
+import { TicketForm } from "./components/TicketForm";
+import { TicketCard } from "./components/TicketCard";
+import { notifyFailure } from "@/shared/lib/toasts";
 
-interface FormularioAbierto { ticket: TicketFactura | null; archivos?: File[] }
+interface FormularioAbierto { ticket: Ticket | null; archivos?: File[] }
 
 function TicketsPage() {
-  const { sesion, esAdmin } = usePermisos();
+  const { sesion, esAdmin } = usePermissions();
   const puedeEditar = !!sesion && !sesion.soloLectura;
   // Cualquier cargo (o admin) lleva los pagos, los proveedores y las deudas
   const puedeGestionar = puedeEditar && (esAdmin || !!sesion?.cargo);
 
-  const tickets = Tickets.useLista({ sort: "-created_date" });
-  const { data: compras = [] } = ItemsCompra.useLista({ sort: "-created_date" });
-  const { data: integrantes = [] } = Integrantes.useLista({ sort: "nombre" });
-  const { data: proveedores = [] } = Proveedores.useLista({ sort: "nombre" });
-  const actualizar = Tickets.useActualizar();
-  const { carpetas, crear: crearCarpeta, borrar: borrarCarpeta } = useCarpetas();
+  const tickets = Tickets.useList({ sort: "-created_date" });
+  const { data: compras = [] } = PurchaseItems.useList({ sort: "-created_date" });
+  const { data: integrantes = [] } = Members.useList({ sort: "nombre" });
+  const { data: proveedores = [] } = Suppliers.useList({ sort: "nombre" });
+  const actualizar = Tickets.useUpdate();
+  const { carpetas, crear: crearCarpeta, borrar: borrarCarpeta } = useFolders();
 
-  const [filtros, setFiltros] = useState<FiltrosTickets>(FILTROS_INICIALES);
+  const [filtros, setFiltros] = useState<TicketFilters>(INITIAL_FILTERS);
   const [verFiltros, setVerFiltros] = useState(false);
   const [detalleId, setDetalleId] = useState<string | null>(null);
   const [formulario, setFormulario] = useState<FormularioAbierto | null>(null);
-  const [compra, setCompra] = useState<ItemCompraConTicket | null>(null);
+  const [compra, setCompra] = useState<PurchaseItemWithTicket | null>(null);
   const fotoRapida = useRef<HTMLInputElement>(null);
 
   const todos = tickets.data ?? [];
-  const filtrados = useMemo(() => filtrarTickets(todos, filtros), [todos, filtros]);
-  const resumen = useMemo(() => resumenTickets(filtrados), [filtrados]);
-  const comprasFiltradas = useMemo(() => filtrarCompras(compras, filtros.busqueda), [compras, filtros.busqueda]);
-  const nombresProveedor = useMemo(() => listaProveedores(proveedores, todos), [proveedores, todos]);
-  const porCarpeta = useMemo(() => contarPorCarpeta(todos), [todos]);
+  const filtrados = useMemo(() => filterTickets(todos, filtros), [todos, filtros]);
+  const resumen = useMemo(() => ticketsSummary(filtrados), [filtrados]);
+  const comprasFiltradas = useMemo(() => filterPurchases(compras, filtros.busqueda), [compras, filtros.busqueda]);
+  const nombresProveedor = useMemo(() => supplierList(proveedores, todos), [proveedores, todos]);
+  const porCarpeta = useMemo(() => countByFolder(todos), [todos]);
   const detalle = detalleId ? todos.find(t => t.id === detalleId) ?? null : null;
 
-  const cambiar = (cambios: Partial<FiltrosTickets>) => setFiltros(f => ({ ...f, ...cambios }));
+  const cambiar = (cambios: Partial<TicketFilters>) => setFiltros(f => ({ ...f, ...cambios }));
 
-  const cambiarPago = (t: TicketFactura) => {
+  const cambiarPago = (t: Ticket) => {
     const pagado = !t.pagado;
-    actualizar.mutate({ id: t.id, cambios: { pagado, fecha_pago: pagado ? hoyISO() : "" } }, {
-      onError: e => avisarFallo(e, "No se pudo cambiar el estado de pago"),
+    actualizar.mutate({ id: t.id, changes: { pagado, fecha_pago: pagado ? todayISO() : "" } }, {
+      onError: e => notifyFailure(e, "No se pudo cambiar el estado de pago"),
     });
   };
 
@@ -71,9 +71,9 @@ function TicketsPage() {
   };
 
   return (
-    <Pagina titulo="Tickets y facturas" icono={Receipt}
-      descripcion={resumen.total > 0 ? <>Total{filtros.carpeta ? ` (${filtros.carpeta})` : ""}: <span className="font-semibold text-marca">{euros(resumen.total)}</span></> : undefined}
-      acciones={puedeEditar && <>
+    <Page title="Tickets y facturas" icon={Receipt}
+      description={resumen.total > 0 ? <>Total{filtros.carpeta ? ` (${filtros.carpeta})` : ""}: <span className="font-semibold text-brand">{euros(resumen.total)}</span></> : undefined}
+      actions={puedeEditar && <>
         <Button variant="outline" className="h-10" onClick={() => fotoRapida.current?.click()}><Camera />Foto de ticket</Button>
         <Button className="h-10" onClick={() => setFormulario({ ticket: null })}><Plus />Añadir</Button>
       </>}>
@@ -86,67 +86,67 @@ function TicketsPage() {
             <Input className="h-10 bg-card pl-9" placeholder="Buscar tickets..." aria-label="Buscar tickets"
               value={filtros.busqueda} onChange={e => cambiar({ busqueda: e.target.value })} />
           </div>
-          <Button variant={verFiltros || hayFiltrosExtra(filtros) ? "default" : "outline"} className="h-10"
+          <Button variant={verFiltros || hasExtraFilters(filtros) ? "default" : "outline"} className="h-10"
             onClick={() => setVerFiltros(v => !v)} aria-expanded={verFiltros}>
             <SlidersHorizontal />Filtros
           </Button>
         </div>
-        {verFiltros && <FiltrosPanel filtros={filtros} onCambiar={cambiar} proveedores={nombresProveedor} integrantes={integrantes} />}
+        {verFiltros && <FiltersPanel filtros={filtros} onCambiar={cambiar} proveedores={nombresProveedor} integrantes={integrantes} />}
         {puedeGestionar && filtrados.length > 0 && (
-          <RejillaEstadisticas className="lg:grid-cols-2">
-            <Estadistica etiqueta="Pendiente de pago" valor={euros(resumen.pendiente)} tono="peligro" />
-            <Estadistica etiqueta="Pagado" valor={euros(resumen.pagado)} tono="exito" />
-          </RejillaEstadisticas>
+          <StatGrid className="lg:grid-cols-2">
+            <Stat label="Pendiente de pago" value={euros(resumen.pendiente)} tone="danger" />
+            <Stat label="Pagado" value={euros(resumen.pagado)} tone="success" />
+          </StatGrid>
         )}
       </div>
 
-      <CarpetasBarra carpetas={carpetas} activa={filtros.carpeta} cuenta={porCarpeta}
+      <FoldersBar carpetas={carpetas} activa={filtros.carpeta} cuenta={porCarpeta}
         onElegir={carpeta => cambiar({ carpeta })} onCrear={crearCarpeta}
         onBorrar={c => { borrarCarpeta(c); if (filtros.carpeta === c) cambiar({ carpeta: null }); }} />
 
-      {puedeGestionar && <ProveedoresSeccion proveedores={proveedores} puedeBorrar={esAdmin} />}
-      {puedeGestionar && <DeudasSeccion proveedores={proveedores} />}
+      {puedeGestionar && <SuppliersSection proveedores={proveedores} puedeBorrar={esAdmin} />}
+      {puedeGestionar && <DebtsSection proveedores={proveedores} />}
 
       {!filtros.carpeta && comprasFiltradas.length > 0 && (
-        <SeccionPlegable inicialAbierta titulo={`De compras con foto de ticket (${comprasFiltradas.length})`}
-          icono={<ShoppingCart className="h-4 w-4 text-marca" />}>
+        <CollapsibleSection defaultOpen title={`De compras con foto de ticket (${comprasFiltradas.length})`}
+          icon={<ShoppingCart className="h-4 w-4 text-brand" />}>
           <div className="divide-y divide-border">
-            {comprasFiltradas.map(c => <CompraTicketTarjeta key={c.id} compra={c} onAbrir={() => setCompra(c)} />)}
+            {comprasFiltradas.map(c => <PurchaseTicketCard key={c.id} compra={c} onAbrir={() => setCompra(c)} />)}
           </div>
-        </SeccionPlegable>
+        </CollapsibleSection>
       )}
 
-      <Seccion sinRelleno titulo={`${filtros.carpeta ?? "Tickets y facturas"} (${filtrados.length})`}>
-        {tickets.isLoading ? <Cargando />
-          : tickets.isError ? <ErrorCarga error={tickets.error} onReintentar={() => void tickets.refetch()} />
+      <Section noPadding title={`${filtros.carpeta ?? "Tickets y facturas"} (${filtrados.length})`}>
+        {tickets.isLoading ? <Loading />
+          : tickets.isError ? <LoadError error={tickets.error} onRetry={() => void tickets.refetch()} />
           : filtrados.length === 0
-            ? <EstadoVacio icono={Receipt} titulo={`Sin tickets${filtros.carpeta ? ` en "${filtros.carpeta}"` : ""}`} />
+            ? <EmptyState icon={Receipt} title={`Sin tickets${filtros.carpeta ? ` en "${filtros.carpeta}"` : ""}`} />
             : (
               <div className="divide-y divide-border">
                 {filtrados.map(t => (
-                  <TicketTarjeta key={t.id} ticket={t} puedeGestionar={puedeGestionar} puedeEditar={puedeEditar}
+                  <TicketCard key={t.id} ticket={t} puedeGestionar={puedeGestionar} puedeEditar={puedeEditar}
                     onVer={() => setDetalleId(t.id)} onEditar={() => setFormulario({ ticket: t })} onCambiarPago={() => cambiarPago(t)} />
                 ))}
               </div>
             )}
-      </Seccion>
+      </Section>
 
       {detalle && (
-        <TicketDetalle ticket={detalle} puedeGestionar={puedeGestionar} puedeEditar={puedeEditar}
+        <TicketDetail ticket={detalle} puedeGestionar={puedeGestionar} puedeEditar={puedeEditar}
           cambiandoPago={actualizar.isPending} onCerrar={() => setDetalleId(null)}
           onCambiarPago={cambiarPago}
           onEditar={() => { setFormulario({ ticket: detalle }); setDetalleId(null); }} />
       )}
 
       {formulario && (
-        <TicketFormulario ticket={formulario.ticket} archivosIniciales={formulario.archivos}
+        <TicketForm ticket={formulario.ticket} archivosIniciales={formulario.archivos}
           integrantes={integrantes} carpetas={carpetas} proveedores={proveedores} puedeGestionar={puedeGestionar}
           onCerrar={() => setFormulario(null)} />
       )}
 
-      {compra && <CompraFotosDialogo compra={compra} onCerrar={() => setCompra(null)} />}
-    </Pagina>
+      {compra && <PurchasePhotosDialog compra={compra} onCerrar={() => setCompra(null)} />}
+    </Page>
   );
 }
 
-export default conBackend(TicketsPage, ["TicketFactura", "Proveedor"]);
+export default withBackend(TicketsPage, ["TicketFactura", "Proveedor"]);

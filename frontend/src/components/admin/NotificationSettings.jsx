@@ -1,0 +1,83 @@
+import React, { useState, useEffect } from "react";
+import { api } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { Bell, Mail, Smartphone } from "lucide-react";
+
+const CONFIG_KEY = "config_notificaciones";
+
+const OPCIONES = [
+  { key: "correo", label: "Notificaciones por correo", icon: Mail },
+  { key: "sms",    label: "Notificaciones por SMS",    icon: Smartphone },
+  { key: "push",   label: "Notificaciones push",       icon: Bell },
+];
+
+const DEFAULT_CONFIG = { correo: true, sms: false, push: true };
+
+export default function NotificationSettings() {
+  const [config, setConfig]     = useState(DEFAULT_CONFIG);
+  const [guardado, setGuardado] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [configId, setConfigId] = useState(null);
+  const [loading, setLoading]   = useState(true);
+
+  useEffect(() => {
+    api.entities.AppConfig.filter({ clave: CONFIG_KEY }).then(data => {
+      if (data.length > 0) {
+        setConfigId(data[0].id);
+        try { setConfig(JSON.parse(data[0].valor)); } catch {}
+      }
+      setLoading(false);
+    });
+  }, []);
+
+  const handleToggle = (key) => {
+    setConfig(prev => ({ ...prev, [key]: !prev[key] }));
+    setGuardado(false);
+  };
+
+  const handleGuardar = async () => {
+    setGuardando(true);
+    const valor = JSON.stringify(config);
+    if (configId) {
+      await api.entities.AppConfig.update(configId, { valor });
+    } else {
+      const created = await api.entities.AppConfig.create({ clave: CONFIG_KEY, valor });
+      setConfigId(created.id);
+    }
+    setGuardando(false);
+    setGuardado(true);
+    setTimeout(() => setGuardado(false), 2500);
+  };
+
+  if (loading) return (
+    <div className="flex justify-center py-10">
+      <div className="spinner w-7 h-7" />
+    </div>
+  );
+
+  return (
+    <div className="space-y-4">
+      <p className="muted-text mb-2">Configura qué canales de notificación estarán activos para la app.</p>
+      {OPCIONES.map(({ key, label, icon: Icon }) => (
+        <div key={key} className="card p-4 flex items-center gap-4">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${config[key] ? "bg-primary/10" : "bg-muted"}`}>
+            <Icon className={`w-5 h-5 ${config[key] ? "text-brand" : "text-muted-foreground/50"}`} />
+          </div>
+          <span className="flex-1 text-sm font-medium text-foreground/80">{label}</span>
+          <button
+            onClick={() => handleToggle(key)}
+            className={`before:absolute before:-inset-y-[8px] before:inset-x-0 before:content-[''] relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${config[key] ? "bg-primary" : "bg-muted-foreground/20"}`}
+          >
+            <span className={`inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform ${config[key] ? "translate-x-6" : "translate-x-1"}`} />
+          </button>
+        </div>
+      ))}
+      <div className="flex items-center gap-3 pt-2">
+        <Button onClick={handleGuardar} disabled={guardando}>
+          {guardando ? "Guardando…" : "Guardar cambios"}
+        </Button>
+        {guardado && <span className="text-sm text-green-600 font-medium">✓ Guardado</span>}
+      </div>
+    </div>
+  );
+}

@@ -7,21 +7,21 @@ import { createPageUrl } from "@/utils";
 import { api } from "@/api/client";
 import { AuthProvider, useAuth } from "@/components/auth/AuthContext";
 import ChatBubble from "@/components/chat/ChatBubble";
-import NotasBubble from "@/components/notas/NotasBubble";
+import NotesBubble from "@/components/notes/NotesBubble";
 import NotifPushBanner from "@/components/notifications/NotifPushBanner";
 import TourOverlay from "@/components/tour/TourOverlay";
 import { TOUR_SECCIONES } from "@/lib/tourData";
 import { syncAppConfigFromDB } from "@/lib/appConfig";
-import { Cargando } from "@/shared/ui";
+import { Loading } from "@/shared/ui";
 import { cn } from "@/lib/utils";
-import { leerBooleano, useApaisado, useEstadoBarraInferior, usePreferenciasUi } from "./hooks";
-import { useEventoVentana, useValorSincronizado } from "@/shared/hooks/useEventoVentana";
-import { rellenoInferior } from "./logica";
-import { useNotificacionesNavegador } from "./notificacionesNavegador";
-import { Cabecera } from "./components/Cabecera";
-import { BarraLateral } from "./components/BarraLateral";
-import { BarraInferior } from "./components/BarraInferior";
-import { MigasDePan } from "./components/MigasDePan";
+import { readBoolean, useLandscape, useBottomBarState, useUiPrefs } from "./hooks";
+import { useWindowEvent, useSyncedValue } from "@/shared/hooks/useWindowEvent";
+import { bottomPadding } from "./logic";
+import { useBrowserNotifications } from "./browserNotifications";
+import { AppHeader } from "./components/AppHeader";
+import { AppSidebar } from "./components/AppSidebar";
+import { BottomBar } from "./components/BottomBar";
+import { Breadcrumbs } from "./components/Breadcrumbs";
 
 // Fuente Limelight del nombre de la app
 if (typeof document !== "undefined" && !document.getElementById("limelight-font")) {
@@ -66,18 +66,18 @@ function useRecargaTrasInactividad() {
 function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombrePagina: string }) {
   const { sesion, loading } = useAuth();
   const navigate = useNavigate();
-  const preferencias = usePreferenciasUi();
-  const barra = useEstadoBarraInferior();
-  const apaisado = useApaisado();
-  const [plegada, setPlegada] = useState(() => leerBooleano("pena_sidebar_collapsed"));
-  const lateralOculta = useValorSincronizado(() => leerBooleano("pena_sidebar_hidden"), ["sidebarVisibilityChanged"]);
+  const preferencias = useUiPrefs();
+  const barra = useBottomBarState();
+  const apaisado = useLandscape();
+  const [plegada, setPlegada] = useState(() => readBoolean("pena_sidebar_collapsed"));
+  const lateralOculta = useSyncedValue(() => readBoolean("pena_sidebar_hidden"), ["sidebarVisibilityChanged"]);
   const [tour, setTour] = useState<Tour | null>(null);
   const esPublica = PAGINAS_PUBLICAS.includes(nombrePagina);
 
-  useEventoVentana(["startTour"], e => setTour((e as CustomEvent<Tour>).detail));
+  useWindowEvent(["startTour"], e => setTour((e as CustomEvent<Tour>).detail));
   useEffect(() => { void syncAppConfigFromDB(api); }, []);
   useRecargaTrasInactividad();
-  useNotificacionesNavegador(!!sesion);
+  useBrowserNotifications(!!sesion);
 
   useEffect(() => {
     if (loading) return;
@@ -88,7 +88,7 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <Cargando />
+        <Loading />
       </div>
     );
   }
@@ -112,7 +112,7 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
   const burbujaChat = nombrePagina !== "Chat" && preferencias.burbujaChat;
   // NotasBubble no se pinta para el admin
   const burbujaNotas = nombrePagina !== "NotasPersonales" && preferencias.burbujaNotas;
-  const relleno = rellenoInferior({
+  const relleno = bottomPadding({
     barraInferior: barra.mostrada && !apaisado,
     accesosVisibles: barra.accesosVisibles,
     burbujaChat,
@@ -121,7 +121,7 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Cabecera
+      <AppHeader
         sesion={sesion}
         nombrePagina={nombrePagina}
         preferencias={preferencias}
@@ -131,11 +131,11 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
       />
 
       <div className="flex min-h-0 flex-1">
-        {!lateralOculta && <BarraLateral plegada={plegada} onAlternarPlegada={alternarPlegada} />}
+        {!lateralOculta && <AppSidebar plegada={plegada} onAlternarPlegada={alternarPlegada} />}
         <div className={cn("flex min-w-0 flex-1 flex-col", barra.mostrada && apaisado && "pl-14 md:pl-0")}>
-          {preferencias.migasDePan && <MigasDePan />}
+          {preferencias.migasDePan && <Breadcrumbs />}
           <main
-            className="relleno-inferior-app flex-1"
+            className="app-bottom-padding flex-1"
             style={{ "--relleno-movil": `${relleno.movil}px`, "--relleno-escritorio": `${relleno.escritorio}px` } as CSSProperties}
           >
             {children}
@@ -145,12 +145,12 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
 
       {/* Las burbujas se colocan con `bottom` fijo; esta capa las sube por encima del safe-area */}
       {(burbujaChat || burbujaNotas) && (
-        <div className="capa-flotante-segura">
+        <div className="safe-floating-layer">
           {burbujaChat && <ChatBubble />}
-          {burbujaNotas && <NotasBubble />}
+          {burbujaNotas && <NotesBubble />}
         </div>
       )}
-      <BarraInferior />
+      <BottomBar />
       <NotifPushBanner />
       {tour && <TourOverlay tour={tour} onClose={() => setTour(null)} onComplete={() => setTour(null)} />}
     </div>

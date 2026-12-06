@@ -1,1 +1,1 @@
-export { default } from "@/app/layout/components/ConfigBarraInferior";
+export { default } from "@/app/layout/components/BottomBarSettings";

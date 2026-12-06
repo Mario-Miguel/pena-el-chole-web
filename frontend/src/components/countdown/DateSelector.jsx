@@ -13,9 +13,9 @@ export default function DateSelector({ targetDate, onDateSelect, onClear }) {
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            className="bg-white border-[#630027]/20 text-[#630027] hover:bg-[#630027]/5 hover:border-[#630027]/40 rounded-xl px-6 py-5 text-base font-medium shadow-sm transition-all"
+            className="bg-card border-primary/20 text-brand hover:bg-primary/5 hover:border-primary/40 rounded-xl px-6 py-5 text-base font-medium shadow-sm transition-all"
           >
-            <CalendarDays className="w-5 h-5 mr-3 text-[#630027]/60" />
+            <CalendarDays className="w-5 h-5 mr-3 text-brand/60" />
             {targetDate
               ? format(targetDate, "d 'de' MMMM, yyyy", { locale: es })
               : "Seleccionar fecha"}
@@ -37,7 +37,7 @@ export default function DateSelector({ targetDate, onDateSelect, onClear }) {
           variant="ghost"
           size="icon"
           onClick={onClear}
-          className="text-[#630027]/40 hover:text-[#630027] hover:bg-[#630027]/5 rounded-full"
+          className="text-brand/40 hover:text-brand hover:bg-primary/5 rounded-full"
         >
           <X className="w-5 h-5" />
         </Button>

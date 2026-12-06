@@ -1,7 +1,7 @@
 // Tipos del cliente HTTP (client.js). El contrato está en backend/API.md.
 
 /** Campos que el backend añade a todas las entidades. */
-export interface EntidadBase {
+export interface EntityBase {
   id: string;
   created_date: string;
   updated_date: string;
@@ -9,33 +9,33 @@ export interface EntidadBase {
 }
 
 /** Datos para crear: sin los campos que pone el backend. */
-export type NuevaEntidad<T extends EntidadBase> = Omit<T, keyof EntidadBase>;
-export type CambiosEntidad<T extends EntidadBase> = Partial<NuevaEntidad<T>>;
+export type NewEntity<T extends EntityBase> = Omit<T, keyof EntityBase>;
+export type EntityChanges<T extends EntityBase> = Partial<NewEntity<T>>;
 
-export type TipoEventoEntidad = "create" | "update" | "delete";
+export type EntityEventType = "create" | "update" | "delete";
 
-export interface EventoEntidad<T = unknown> {
+export interface EntityEvent<T = unknown> {
   entity: string;
-  type: TipoEventoEntidad;
+  type: EntityEventType;
   id: string;
   data?: T;
 }
 
-export interface EntityClient<T extends EntidadBase = EntidadBase & Record<string, any>> {
+export interface EntityClient<T extends EntityBase = EntityBase & Record<string, any>> {
   /** `sort` es un campo, con `-` delante para orden descendente. */
   list(sort?: string, limit?: number, skip?: number): Promise<T[]>;
   filter(query?: Record<string, unknown>, sort?: string, limit?: number, skip?: number): Promise<T[]>;
   get(id: string): Promise<T>;
-  create(data: NuevaEntidad<T> | Record<string, unknown>): Promise<T>;
-  bulkCreate(items: Array<NuevaEntidad<T> | Record<string, unknown>>): Promise<T[]>;
-  update(id: string, data: CambiosEntidad<T> | Record<string, unknown>): Promise<T>;
+  create(data: NewEntity<T> | Record<string, unknown>): Promise<T>;
+  bulkCreate(items: Array<NewEntity<T> | Record<string, unknown>>): Promise<T[]>;
+  update(id: string, data: EntityChanges<T> | Record<string, unknown>): Promise<T>;
   delete(id: string): Promise<null>;
   deleteMany(ids: string[] | { id: { $in: string[] } }): Promise<unknown>;
   schema(): Promise<unknown>;
-  subscribe(callback: (evento: EventoEntidad<T>) => void): () => void;
+  subscribe(callback: (evento: EntityEvent<T>) => void): () => void;
 }
 
-export interface Sesion {
+export interface Session {
   integranteId: string;
   nombre: string;
   cargo?: string | null;
@@ -50,7 +50,7 @@ export declare class ApiError extends Error {
   constructor(message: string, status: number, body: unknown);
 }
 
-export declare class NoImplementadoError extends ApiError {
+export declare class NotImplementedError extends ApiError {
   entidad: string;
   noImplementado: true;
 }
@@ -60,8 +60,8 @@ export declare function getToken(): string | null;
 export declare const api: {
   entities: Record<string, EntityClient>;
   auth: {
-    login(usuario: string, contrasena: string): Promise<Sesion>;
-    me(): Promise<Sesion>;
+    login(usuario: string, contrasena: string): Promise<Session>;
+    me(): Promise<Session>;
     usuariosAcceso(): Promise<Array<{ id: string; nombre: string; usuarioLogin: string }>>;
     logout(): void;
     isAuthenticated(): boolean;

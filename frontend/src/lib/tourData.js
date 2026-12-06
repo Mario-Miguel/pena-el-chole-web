@@ -14,8 +14,8 @@ export const TOUR_GENERAL = {
   titulo: "Tour general de la app",
   emoji: "🗺️",
   descripcion: "Recorre las funciones principales de la app paso a paso.",
-  color: "text-[#630027]",
-  bg: "bg-[#630027]/10",
+  color: "text-brand",
+  bg: "bg-primary/10",
   steps: [
     {
       titulo: "Bienvenido a la app de la Peña",
@@ -75,8 +75,8 @@ export const TOUR_SECCIONES = [
     titulo: "Inicio",
     emoji: "🏠",
     descripcion: "La pantalla de inicio es el corazón de la app.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Widgets de resumen", descripcion: "En la parte superior verás tarjetas con KPIs rápidos: tareas pendientes, artículos con stock bajo, votaciones activas y mensajes nuevos del chat. Estos datos se actualizan en tiempo real." },
       { titulo: "Widget del tiempo", descripcion: "Muestra la temperatura actual, viento y humedad para Valdesoto (Siero, Asturias). Útil para planificar trabajos al aire libre o el día del desfile." },
@@ -165,8 +165,8 @@ export const TOUR_SECCIONES = [
     titulo: "Inventario y compras",
     emoji: "📦",
     descripcion: "Inventario completo de materiales y herramientas.",
-    color: "text-slate-600",
-    bg: "bg-slate-50",
+    color: "text-foreground/70",
+    bg: "bg-muted/50",
     steps: [
       { titulo: "Lista de artículos", descripcion: "Verás todos los artículos del inventario con su cantidad actual, categoría y stock mínimo. Los artículos con stock bajo aparecen destacados." },
       { titulo: "Añadir artículo", descripcion: "Pulsa el botón '+' para añadir un nuevo artículo con nombre, categoría, cantidad, stock mínimo, proveedor y datos de contacto." },
@@ -252,7 +252,7 @@ export const TOUR_SECCIONES = [
     steps: [
       { titulo: "Añadir enlaces", descripcion: "Los cargos y administradores pueden añadir enlaces con título, URL, descripción e icono personalizado." },
       { titulo: "Organización por carpetas", descripcion: "Organiza los enlaces en carpetas temáticas (proveedores, organismos, documentación...) para tener todo ordenado." },
-      { titulo: "Abrir enlaces", descripcion: "Al pulsar un enlace se abre directamente en el navegador del dispositivo, sin salir de la app." },
+      { titulo: "Abrir enlaces", descripcion: "Al pulsar un link se abre directamente en el navegador del dispositivo, sin salir de la app." },
       { titulo: "Filtrar por carpeta", descripcion: "Filtra los enlaces por carpeta para encontrar rápidamente lo que buscas sin tener que navegar por toda la lista." },
     ],
     faqs: [
@@ -283,8 +283,8 @@ export const TOUR_SECCIONES = [
     titulo: "Herramientas",
     emoji: "🛠️",
     descripcion: "Calculadoras para la construcción de la carroza y manual de primeros auxilios.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Calculadora de volumen", descripcion: "Calcula el volumen, superficie y perímetro de bloques de materiales introduciendo las dimensiones (largo, ancho, alto)." },
       { titulo: "Calculadora de círculos", descripcion: "Calcula el radio, diámetro, circunferencia y área de elementos circulares para la construcción de la carroza." },
@@ -326,8 +326,8 @@ export const TOUR_SECCIONES = [
     titulo: "Contabilidad",
     emoji: "📊",
     descripcion: "Contabilidad general de la peña con gastos, ingresos y balances.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Consolidación automática", descripcion: "La página de Contabilidad consolida automáticamente todos los movimientos de la peña: tickets, cervezas, cuotas, lotería, deudas y pagos, sin que tengas que hacer nada manual." },
       { titulo: "Pestaña Resumen", descripcion: "Muestra KPIs de ingresos totales, gastos totales y balance. Incluye un gráfico de barras comparando ingresos vs gastos por categoría." },
@@ -348,8 +348,8 @@ export const TOUR_SECCIONES = [
     titulo: "Datos de la Peña",
     emoji: "🏛️",
     descripcion: "Información oficial de la asociación.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Datos oficiales", descripcion: "Consulta y edita los datos oficiales de la peña: NIF, IBAN, domicilio, teléfono, email y otros datos de la asociación." },
       { titulo: "Edición por cargos", descripcion: "Los cargos y administradores pueden editar cualquier campo pulsando el icono de lápiz. Los cambios se guardan automáticamente." },
@@ -366,8 +366,8 @@ export const TOUR_SECCIONES = [
     titulo: "Lotería",
     emoji: "🎫",
     descripcion: "Gestión de talonarios de lotería y recaudación.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Crear campañas", descripcion: "Los cargos pueden crear campañas de lotería con precio por participación, precio de carroza (lo que se juega), total de papeletas, número oficial y fecha límite de entrega." },
       { titulo: "Asignar talonarios", descripcion: "Asigna talonarios con rango de números (desde-hasta) a cada socio. El sistema controla cuántas participaciones tiene asignadas cada uno." },
@@ -387,8 +387,8 @@ export const TOUR_SECCIONES = [
     titulo: "Actividades",
     emoji: "🎯",
     descripcion: "Eventos y actividades organizadas por la asociación.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Lista de actividades", descripcion: "Consulta todas las actividades programadas: excursiones, comidas, eventos deportivos, culturales, reuniones sociales y más." },
       { titulo: "Inscripción directa", descripcion: "Pulsa el botón de inscribirte en cualquier actividad para apuntarte directamente desde la app. Verás quién más está inscrito." },
@@ -448,8 +448,8 @@ export const TOUR_SECCIONES = [
     titulo: "Mi perfil",
     emoji: "👤",
     descripcion: "Configuración personal de tu cuenta.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Foto de avatar", descripcion: "Cambia tu foto de avatar que aparece en el encabezado, en el chat y en la página de inicio. Pulsa sobre la imagen para subir una nueva." },
       { titulo: "Nombre visible", descripcion: "Edita tu nombre visible en la app. Este nombre aparece en el chat, votaciones y otras secciones donde interactúas." },
@@ -469,8 +469,8 @@ export const TOUR_SECCIONES = [
     titulo: "Ajustes",
     emoji: "⚙️",
     descripcion: "Personalización de la experiencia en la app.",
-    color: "text-gray-600",
-    bg: "bg-gray-100",
+    color: "text-foreground/70",
+    bg: "bg-muted",
     steps: [
       { titulo: "Modo oscuro", descripcion: "Activa o desactiva el modo oscuro (dark mode) para toda la app. Reduce la fatiga visual en ambientes con poca luz." },
       { titulo: "Barra de navegación inferior", descripcion: "Configura qué botones aparecen en la barra inferior (mínimo 2, máximo 6) y en qué orden. Arrastra y suelta para reorganizar." },
@@ -519,8 +519,8 @@ export const TOUR_CARGOS = [
     titulo: "Área de Cargos",
     emoji: "💼",
     descripcion: "Panel integral para cada cargo de la junta directiva.",
-    color: "text-[#630027]",
-    bg: "bg-[#630027]/10",
+    color: "text-brand",
+    bg: "bg-primary/10",
     steps: [
       { titulo: "Panel del Presidente", descripcion: "Dashboard ejecutivo con visión general de toda la peña: estadísticas, documentos importantes, actas, presupuesto y gestión de socios." },
       { titulo: "Panel del Secretario", descripcion: "Gestión de actas de reunión, documentación oficial y censo de socios. Crea actas, rellena plantillas y mantén el censo actualizado." },

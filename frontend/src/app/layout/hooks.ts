@@ -2,26 +2,26 @@
 // cambian y anuncian con eventos de `window` (uiPrefChanged, appLabelsChanged...).
 
 import { getPref } from "@/lib/uiPrefs";
-import { getStoredLabels, getStoredNombre } from "@/lib/appConfig";
+import { getStoredLabels, getStoredName } from "@/lib/appConfig";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
-import { useValorSincronizado } from "@/shared/hooks/useEventoVentana";
-import type { Etiquetas } from "./navegacion";
-import type { PreferenciasUi } from "./tipos";
+import { useSyncedValue } from "@/shared/hooks/useWindowEvent";
+import type { Labels } from "./navigation";
+import type { UiPrefs } from "./types";
 
 /** Booleano en localStorage ("true"/"false"). */
-export function leerBooleano(clave: string): boolean {
+export function readBoolean(clave: string): boolean {
   return localStorage.getItem(clave) === "true";
 }
 
-export function useEtiquetas(): Etiquetas {
-  return useValorSincronizado<Etiquetas>(() => getStoredLabels() ?? {}, ["appLabelsChanged"]);
+export function useLabels(): Labels {
+  return useSyncedValue<Labels>(() => getStoredLabels() ?? {}, ["appLabelsChanged"]);
 }
 
-export function useNombreApp(): string {
-  return useValorSincronizado(getStoredNombre, ["appNombreChanged"]);
+export function useAppName(): string {
+  return useSyncedValue(getStoredName, ["appNombreChanged"]);
 }
 
-function leerPreferencias(): PreferenciasUi {
+function leerPreferencias(): UiPrefs {
   return {
     botonTema: getPref("pena_show_theme_toggle", true),
     busqueda: getPref("pena_show_search", false),
@@ -38,11 +38,11 @@ function leerPreferencias(): PreferenciasUi {
 }
 
 /** Preferencias de UI por dispositivo (Ajustes). `pena_burbuja_chat_changed` es el evento antiguo. */
-export function usePreferenciasUi(): PreferenciasUi {
-  return useValorSincronizado(leerPreferencias, ["uiPrefChanged", "pena_burbuja_chat_changed"]);
+export function useUiPrefs(): UiPrefs {
+  return useSyncedValue(leerPreferencias, ["uiPrefChanged", "pena_burbuja_chat_changed"]);
 }
 
-export interface EstadoBarraInferior {
+export interface BottomBarState {
   /** Accesos directos activados (pena_bottom_nav_hidden ≠ "true"). */
   accesosVisibles: boolean;
   /** Modo cajón de apps (solo el botón de la cuadrícula). */
@@ -53,8 +53,8 @@ export interface EstadoBarraInferior {
   mostrada: boolean;
 }
 
-function leerEstadoBarra(): EstadoBarraInferior {
-  const accesosVisibles = !leerBooleano("pena_bottom_nav_hidden");
+function leerEstadoBarra(): BottomBarState {
+  const accesosVisibles = !readBoolean("pena_bottom_nav_hidden");
   const modoCajon = getPref("pena_show_app_drawer", true);
   return {
     accesosVisibles,
@@ -64,11 +64,11 @@ function leerEstadoBarra(): EstadoBarraInferior {
   };
 }
 
-export function useEstadoBarraInferior(): EstadoBarraInferior {
-  return useValorSincronizado(leerEstadoBarra, ["uiPrefChanged", "bottomNavVisibilityChanged"]);
+export function useBottomBarState(): BottomBarState {
+  return useSyncedValue(leerEstadoBarra, ["uiPrefChanged", "bottomNavVisibilityChanged"]);
 }
 
 /** Móvil o tablet en horizontal: la barra inferior pasa a ser una columna a la izquierda. */
-export function useApaisado(): boolean {
+export function useLandscape(): boolean {
   return useMediaQuery("(orientation: landscape) and (max-width: 1024px)");
 }

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import type { Sesion } from "@/api/client";
+import type { Session } from "@/api/client";
 
 export interface AuthValue {
-  sesion: Sesion | null;
+  sesion: Session | null;
   loading: boolean;
-  login(usuario: string, contrasena: string): Promise<Sesion>;
+  login(usuario: string, contrasena: string): Promise<Session>;
   logout(): void;
   refreshSesion(): Promise<void>;
   /** Admin, presidente o vicepresidente. */

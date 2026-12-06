@@ -7,8 +7,8 @@
  */
 
 import {
-  configurarSonda, estaNoImplementada, marcarImplementada, marcarNoImplementada,
-} from "@/lib/backendDisponible";
+  configureProbe, isNotImplemented, markImplemented, markNotImplemented,
+} from "@/lib/backendAvailability";
 
 const API_URL =`${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/api`;
 
@@ -77,9 +77,9 @@ async function request(method, path, { body, query, form } = {}) {
 // Si el endpoint de una entidad no existe todavía (404 en la colección), las
 // lecturas devuelven [] para que las vistas que mezclan varias entidades sigan
 // funcionando, y las escrituras fallan con un mensaje claro. Las secciones
-// propias de esa entidad muestran <EnConstruccion> (ver components/shared).
+// propias de esa entidad muestran <UnderConstruction> (ver components/shared).
 
-export class NoImplementadoError extends ApiError {
+export class NotImplementedError extends ApiError {
   constructor(entidad) {
     super("Esta función todavía está en construcción", 404, null);
     this.entidad = entidad;
@@ -89,19 +89,19 @@ export class NoImplementadoError extends ApiError {
 
 // Rutas de colección: un 404 en ellas solo puede significar "no existe el endpoint"
 async function requestEntidad(entidad, method, path, opts, { esColeccion = false, vacioSiFalta = false } = {}) {
-  if (estaNoImplementada(entidad)) {
+  if (isNotImplemented(entidad)) {
     if (vacioSiFalta) return [];
-    throw new NoImplementadoError(entidad);
+    throw new NotImplementedError(entidad);
   }
   try {
     const data = await request(method, path, opts);
-    if (esColeccion) marcarImplementada(entidad);
+    if (esColeccion) markImplemented(entidad);
     return data;
   } catch (e) {
     if (esColeccion && e instanceof ApiError && e.status === 404) {
-      marcarNoImplementada(entidad);
+      markNotImplemented(entidad);
       if (vacioSiFalta) return [];
-      throw new NoImplementadoError(entidad);
+      throw new NotImplementedError(entidad);
     }
     throw e;
   }
@@ -244,5 +244,5 @@ async function generateImage({ prompt }) {
 
 export const api = { entities, auth, informes, uploadFile, invokeLLM, generateImage };
 
-// <EnConstruccion> pregunta por cada entidad con un listado de 1 elemento
-configurarSonda((entidad) => entities[entidad].list(undefined, 1));
+// <UnderConstruction> pregunta por cada entidad con un listado de 1 elemento
+configureProbe((entidad) => entities[entidad].list(undefined, 1));

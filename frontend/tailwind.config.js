@@ -40,18 +40,18 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive) / <alpha-value>)',
   				foreground: 'hsl(var(--destructive-foreground) / <alpha-value>)'
   			},
-  			marca: 'hsl(var(--marca) / <alpha-value>)',
-  			dorado: {
-  				DEFAULT: 'hsl(var(--dorado) / <alpha-value>)',
-  				foreground: 'hsl(var(--dorado-foreground) / <alpha-value>)'
+  			brand: 'hsl(var(--brand) / <alpha-value>)',
+  			gold: {
+  				DEFAULT: 'hsl(var(--gold) / <alpha-value>)',
+  				foreground: 'hsl(var(--gold-foreground) / <alpha-value>)'
   			},
-  			exito: {
-  				DEFAULT: 'hsl(var(--exito) / <alpha-value>)',
-  				foreground: 'hsl(var(--exito-foreground) / <alpha-value>)'
+  			success: {
+  				DEFAULT: 'hsl(var(--success) / <alpha-value>)',
+  				foreground: 'hsl(var(--success-foreground) / <alpha-value>)'
   			},
-  			aviso: {
-  				DEFAULT: 'hsl(var(--aviso) / <alpha-value>)',
-  				foreground: 'hsl(var(--aviso-foreground) / <alpha-value>)'
+  			warning: {
+  				DEFAULT: 'hsl(var(--warning) / <alpha-value>)',
+  				foreground: 'hsl(var(--warning-foreground) / <alpha-value>)'
   			},
   			info: {
   				DEFAULT: 'hsl(var(--info) / <alpha-value>)',

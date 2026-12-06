@@ -1,0 +1,61 @@
+/*
+ * BOTONES Y ENLACES
+ *
+ * Botón = .btn + una variante (+ un tamaño opcional):
+ *   variantes: .btn-primary .btn-secondary .btn-outline .btn-ghost
+ *              .btn-soft (tinte de marca) .btn-success .btn-danger .btn-danger-soft
+ *   tamaños:   (normal, 40 px) .btn-sm (36 px) .btn-lg (44 px)
+ *              .btn-icon (cuadrado 40 px) .btn-icon-sm (cuadrado 36 px)
+ *   ancho:     .btn-block (todo el ancho)
+ * El <Button> de shadcn (@/components/ui/button) usa estas mismas clases.
+ *
+ * Otros:
+ *   .link           enlace de texto en color de marca (min. 36 px de alto)
+ *   .link-subtle     modificador: gris hasta pasar el ratón
+ *   .action           botón de icono discreto (editar, borrar...) de 36×36
+ *   .action-danger   modificador: rojo al pasar el ratón
+ *   .touch-target      amplía el área táctil de un elemento pequeño sin cambiar su aspecto
+ *
+ * Mínimo táctil: nada pulsable por debajo de 36 px.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4
+           text-sm font-semibold transition-colors
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40
+           disabled:pointer-events-none disabled:opacity-50;
+  }
+  /* :where() deja que una clase de tamaño puesta en el icono (h-3 w-3) gane */
+  .btn :where(svg) { @apply pointer-events-none h-4 w-4 shrink-0; }
+
+  .btn-primary      { @apply bg-primary text-primary-foreground shadow-sm hover:bg-primary/90; }
+  .btn-secondary    { @apply bg-secondary text-secondary-foreground hover:bg-secondary/80; }
+  .btn-outline      { @apply border border-input bg-card text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground; }
+  .btn-ghost      { @apply hover:bg-accent hover:text-accent-foreground; }
+  .btn-soft         { @apply bg-primary/10 text-brand hover:bg-primary/15; }
+  .btn-success         { @apply bg-success text-success-foreground shadow-sm hover:bg-success/90; }
+  .btn-danger       { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+  .btn-danger-soft { @apply bg-destructive/10 text-destructive hover:bg-destructive/15; }
+
+  .btn-sm       { @apply h-9 rounded-lg px-3 text-xs; }
+  .btn-lg       { @apply h-11 px-6 text-base; }
+  .btn-icon    { @apply h-10 w-10 px-0; }
+  .btn-icon-sm { @apply h-9 w-9 rounded-lg px-0; }
+  .btn-block   { @apply w-full; }
+
+  .link {
+    @apply inline-flex min-h-9 items-center gap-1 font-semibold text-brand underline underline-offset-2
+           transition-opacity hover:opacity-80;
+  }
+  .link-subtle { @apply font-medium text-muted-foreground no-underline hover:text-brand hover:opacity-100; }
+
+  .action {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground
+           transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40;
+  }
+  .action :where(svg) { @apply h-4 w-4; }
+  .action-danger { @apply hover:bg-destructive/10 hover:text-destructive; }
+
+  .touch-target { @apply relative; }
+  .touch-target::before { content: ""; position: absolute; inset: -8px; }
+}
