@@ -187,10 +187,11 @@ public class GoogleAuthService {
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteLinkedAccount(String memberId) {
         UserAccount account = userAccountRepository.findByMemberId(memberId)
-                .orElseThrow(() -> new ResourceNotFoundException("La cuenta no existe"));
+                .filter(a -> a.getGoogleSub() != null)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ese integrante no tiene una cuenta de Google vinculada"));
 
         unlinkGoogle(account);
-        userAccountRepository.saveAndFlush(account);
     }
 
     private UserAccount newAccountForGoogle(GoogleAuthApplication application) {

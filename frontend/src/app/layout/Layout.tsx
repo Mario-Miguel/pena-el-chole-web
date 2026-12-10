@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { api } from "@/api/client";
 import { AuthProvider, useAuth } from "@/app/auth/AuthContext";
+import { usePreferencesSync } from "@/app/preferences";
 import ChatBubble from "@/components/chat/ChatBubble";
 import NotesBubble from "@/components/notes/NotesBubble";
 import NotifPushBanner from "@/components/notifications/NotifPushBanner";
@@ -78,6 +79,7 @@ function ContenidoApp({ children, nombrePagina }: { children: ReactNode; nombreP
   useEffect(() => { void syncAppConfigFromDB(api); }, []);
   useRecargaTrasInactividad();
   useBrowserNotifications(!!sesion);
+  usePreferencesSync(sesion);
 
   useEffect(() => {
     if (loading) return;

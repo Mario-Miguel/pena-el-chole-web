@@ -9,6 +9,7 @@ import {
 } from "../navigation";
 import { useDisabledPages } from "../api";
 import { useLabels } from "../hooks";
+import { writePreference } from "@/app/preferences";
 
 const LS_WIDGETS_ACTIVOS = "pena_widgets_activos_v2";
 const LS_WIDGETS_ORDEN = "pena_widgets_orden_v2";
@@ -26,11 +27,11 @@ function leerListaLocal(clave: string): string[] {
 function sincronizarWidgetAccesos(conCajon: boolean) {
   const activos = leerListaLocal(LS_WIDGETS_ACTIVOS);
   if (conCajon) {
-    localStorage.setItem(LS_WIDGETS_ACTIVOS, JSON.stringify(activos.filter(id => id !== "accesos")));
+    writePreference(LS_WIDGETS_ACTIVOS, JSON.stringify(activos.filter(id => id !== "accesos")));
   } else if (!activos.includes("accesos")) {
-    localStorage.setItem(LS_WIDGETS_ACTIVOS, JSON.stringify(["accesos", ...activos]));
+    writePreference(LS_WIDGETS_ACTIVOS, JSON.stringify(["accesos", ...activos]));
     const orden = leerListaLocal(LS_WIDGETS_ORDEN);
-    if (!orden.includes("accesos")) localStorage.setItem(LS_WIDGETS_ORDEN, JSON.stringify(["accesos", ...orden]));
+    if (!orden.includes("accesos")) writePreference(LS_WIDGETS_ORDEN, JSON.stringify(["accesos", ...orden]));
   }
 }
 

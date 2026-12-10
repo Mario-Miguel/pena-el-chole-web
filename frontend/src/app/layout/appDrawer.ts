@@ -1,7 +1,9 @@
-// Selección de apps del cajón (por dispositivo, en localStorage).
+// Selección de apps del cajón (en localStorage, sincronizada con el servidor;
+// ver app/preferences). El tamaño del icono es del dispositivo.
 // Ajustes también la lee y la escribe (vía el shim components/layout/AppDrawer).
 
 import { ALL_PAGES } from "@/lib/menuConfig";
+import { writePreference } from "@/app/preferences";
 
 export const DRAWER_KEY = "pena_drawer_apps_v1";
 const CLAVE_TAMANO_ICONO = "pena_drawer_icon_size";
@@ -44,8 +46,8 @@ export function readDrawerApps(): string[] {
 }
 
 export function saveDrawerApps(apps: string[]) {
-  localStorage.setItem(DRAWER_KEY, JSON.stringify(apps));
-  localStorage.setItem(CLAVE_CONOCIDAS, JSON.stringify(todasLasPaginas()));
+  writePreference(DRAWER_KEY, JSON.stringify(apps));
+  writePreference(CLAVE_CONOCIDAS, JSON.stringify(todasLasPaginas()));
   window.dispatchEvent(new Event("drawerAppsChanged"));
 }
 

@@ -1,6 +1,7 @@
 import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
+import { writePreference } from "@/app/preferences";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Pin, Trash2, ChevronDown, ChevronUp, Settings, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -160,7 +161,7 @@ function MultipleCuentasAtras({ puedeConfigurar }) {
 
   const fijar = (id) => {
     setFijadaId(id);
-    localStorage.setItem("pena_cuenta_fijada", id);
+    writePreference("pena_cuenta_fijada", id);
   };
 
   const crear = async (datos) => {
@@ -182,8 +183,7 @@ function MultipleCuentasAtras({ puedeConfigurar }) {
     if (fijadaId === id) {
       const nueva = restantes[0];
       setFijadaId(nueva?.id || null);
-      if (nueva) localStorage.setItem("pena_cuenta_fijada", nueva.id);
-      else localStorage.removeItem("pena_cuenta_fijada");
+      writePreference("pena_cuenta_fijada", nueva?.id ?? null);
     }
     await cargar();
   };

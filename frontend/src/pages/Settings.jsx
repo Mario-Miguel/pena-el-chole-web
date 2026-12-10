@@ -11,6 +11,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/app/auth/AuthContext";
 import { usePushNotifications } from "../components/notifications/usePushNotifications";
 import { api } from "@/api/client";
+import { writePreference } from "@/app/preferences";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ALL_PAGES, getSavedMenuOrder } from "../lib/menuConfig";
@@ -231,11 +232,12 @@ export default function SettingsPage() {
 
   const saveOrder = (order) => {
     setMenuOrder(order);
-    localStorage.setItem("pena_menu_order", JSON.stringify([
+    writePreference("pena_menu_order", JSON.stringify([
       ...FIXED_FIRST.map(i => i.page),
       ...order,
       ...FIXED.map(i => i.page),
     ]));
+    window.dispatchEvent(new Event("menuOrderChanged"));
   };
 
   const orderedItems = menuOrder.map(page => REORDERABLE.find(i => i.page === page)).filter(Boolean);

@@ -115,6 +115,19 @@ Unlinks the current user's Google account. Returns the updated `sesion` (`google
 #### `DELETE /api/auth/google/vinculo/{integranteId}`: admins
 Unlinks a member's Google account (from Admin → Miembros → Accesos). 204; 404 if the member has none.
 
+### User preferences
+
+The UI preferences that follow a member across devices (home widgets, bottom bar, app drawer, menu order, header toggles…). The frontend keeps them in `localStorage` as a cache and syncs them here (`src/app/preferences/`). The backend doesn't interpret `data`: it's one JSON document per member whose keys are the frontend's `localStorage` keys. `__admin__` has no preferences on the server (its stay in the browser).
+
+#### `GET /api/auth/preferencias`
+```json
+{ "integranteId": "<id>", "data": { "pena_bottom_nav": ["Inicio", "Chat"], "pena_show_search": true }, "updatedDate": "2026-12-10T10:00:00Z" }
+```
+**404** if the member has saved nothing yet (the frontend then uploads what the browser has).
+
+#### `PUT /api/auth/preferencias`
+The body is the whole `data` object; it **replaces** the stored one. Returns the same shape as `GET`.
+
 ---
 
 ## 2. Entities (generic CRUD)

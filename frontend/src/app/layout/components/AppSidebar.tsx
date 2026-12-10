@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/app/auth/AuthContext";
 import { groupIntoSections, itemsForRole, menuItems, pageFromPath } from "../navigation";
 import { useDisabledPages } from "../api";
-import { useLabels } from "../hooks";
+import { useLabels, useMenuOrder } from "../hooks";
 import type { MenuItem } from "../types";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -24,11 +24,12 @@ export function AppSidebar({ plegada, onAlternarPlegada }: AppSidebarProps) {
   const { sesion } = useAuth();
   const desactivadas = useDisabledPages();
   const etiquetas = useLabels();
+  const orden = useMenuOrder();
   const actual = pageFromPath(location.pathname);
 
   const secciones = useMemo(
-    () => groupIntoSections([...menuItems(desactivadas, etiquetas), ...itemsForRole(sesion, "corto")]),
-    [desactivadas, etiquetas, sesion],
+    () => groupIntoSections([...menuItems(desactivadas, etiquetas, orden), ...itemsForRole(sesion, "corto")]),
+    [desactivadas, etiquetas, orden, sesion],
   );
 
   return (

@@ -73,6 +73,14 @@ export interface GoogleUnlinked {
 
 export type GoogleLoginResult = { vinculada: true; sesion: Session } | GoogleUnlinked;
 
+/** Preferencias de interfaz de un integrante (`/auth/preferencias`). */
+export interface UserPreferences {
+  integranteId: string;
+  /** Clave de localStorage → valor (JSON ya interpretado). */
+  data: Record<string, unknown>;
+  updatedDate: string | null;
+}
+
 export declare class ApiError extends Error {
   status: number;
   body: unknown;
@@ -102,6 +110,11 @@ export declare const api: {
       aprobar(id: string): Promise<null>;
       rechazar(id: string): Promise<null>;
       desvincularIntegrante(integranteId: string): Promise<null>;
+    };
+    preferences: {
+      /** ApiError 404 si el usuario aún no tiene preferencias guardadas. */
+      get(): Promise<UserPreferences>;
+      save(data: Record<string, unknown>, opciones?: { keepalive?: boolean }): Promise<UserPreferences>;
     };
     logout(): void;
     isAuthenticated(): boolean;

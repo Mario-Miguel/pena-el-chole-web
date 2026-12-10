@@ -10,6 +10,7 @@ import {
   Settings, X, Plus, Check, GripVertical
 } from "lucide-react";
 import { getPref } from "../../lib/uiPrefs";
+import { PREFERENCES_SYNCED, writePreference } from "@/app/preferences";
 
 // ─── Definición de todos los widgets disponibles ──────────────
 const TODOS_LOS_WIDGETS = [
@@ -499,11 +500,11 @@ export default function DashboardWidgets({ sesion }) {
   const toggleWidget = useCallback((id) => {
     setActivos(prev => {
       const next = prev.includes(id) ? prev.filter(w => w !== id) : [...prev, id];
-      localStorage.setItem(LS_KEY_ACTIVOS, JSON.stringify(next));
+      writePreference(LS_KEY_ACTIVOS, JSON.stringify(next));
       // Si se añade, asegurarlo en el orden
       setOrden(ord => {
         const nuevoOrden = ord.includes(id) ? ord : [id, ...ord];
-        localStorage.setItem(LS_KEY_ORDEN, JSON.stringify(nuevoOrden));
+        writePreference(LS_KEY_ORDEN, JSON.stringify(nuevoOrden));
         return nuevoOrden;
       });
       return next;
@@ -512,7 +513,17 @@ export default function DashboardWidgets({ sesion }) {
 
   const handleReorder = useCallback((nuevoOrden) => {
     setOrden(nuevoOrden);
-    localStorage.setItem(LS_KEY_ORDEN, JSON.stringify(nuevoOrden));
+    writePreference(LS_KEY_ORDEN, JSON.stringify(nuevoOrden));
+  }, []);
+
+  // Si llegan del servidor los widgets elegidos en otro dispositivo
+  useEffect(() => {
+    const releer = () => {
+      setActivos(getGuardado(LS_KEY_ACTIVOS, WIDGETS_DEFAULT));
+      setOrden(getGuardado(LS_KEY_ORDEN, TODOS_LOS_WIDGETS.map(w => w.id)));
+    };
+    window.addEventListener(PREFERENCES_SYNCED, releer);
+    return () => window.removeEventListener(PREFERENCES_SYNCED, releer);
   }, []);
 
   const necesita = useCallback((ids) => ids.some(id => activos.includes(id)), [activos]);

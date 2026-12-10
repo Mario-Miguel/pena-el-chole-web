@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Session } from "@/api/client";
 import { ALL_PAGES, getSavedMenuOrder } from "@/lib/menuConfig";
+import { writePreference } from "@/app/preferences";
 import type { MenuItem } from "./types";
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -53,9 +54,11 @@ export function labelFor(pagina: string, etiquetas: Labels = {}): string | null 
 }
 
 /** Páginas del menú en el orden guardado, sin las desactivadas por el admin. */
-export function menuItems(desactivadas: readonly string[], etiquetas: Labels): MenuItem[] {
+export function menuItems(
+  desactivadas: readonly string[], etiquetas: Labels, orden: readonly string[] = getSavedMenuOrder(),
+): MenuItem[] {
   const elementos: MenuItem[] = [];
-  for (const pagina of getSavedMenuOrder() as string[]) {
+  for (const pagina of orden) {
     if (desactivadas.includes(pagina)) continue;
     const info = ALL_PAGES.find(p => p.page === pagina);
     if (!info) continue;
@@ -145,7 +148,7 @@ export function readSavedBar(): string[] | null {
 }
 
 export function saveBar(claves: string[]) {
-  localStorage.setItem(BOTTOM_BAR_KEY, JSON.stringify(claves));
+  writePreference(BOTTOM_BAR_KEY, JSON.stringify(claves));
   window.dispatchEvent(new Event("bottomNavUpdated"));
 }
 

@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import { writePreference } from "@/app/preferences";
 
 export const UI_PREFS = [
   { key: "pena_show_theme_toggle", label: "Botón modo claro/oscuro", group: "Cabecera", default: true },
@@ -15,6 +16,7 @@ export function getPref(key, defaultVal = true) {
   return stored === "true";
 }
 
+// Las de la cabecera, burbujas... se sincronizan con el servidor (ver app/preferences)
 export function setPref(key, value) {
-  localStorage.setItem(key, String(value));
+  writePreference(key, String(value));
 }

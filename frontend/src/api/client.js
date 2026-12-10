@@ -47,7 +47,7 @@ function buildQuery(params = {}) {
 // Rutas de acceso cuyo 401 es "credenciales incorrectas", no "sesión caducada"
 const RUTAS_PUBLICAS_AUTH = new Set(["/auth/login", "/auth/google", "/auth/google/solicitudes"]);
 
-async function request(method, path, { body, query, form } = {}) {
+async function request(method, path, { body, query, form, keepalive } = {}) {
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -57,6 +57,8 @@ async function request(method, path, { body, query, form } = {}) {
     method,
     headers,
     body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
+    // keepalive: la petición termina aunque se cierre la pestaña
+    keepalive,
   });
 
   if (res.status === 204) return null;
@@ -216,6 +218,12 @@ const auth = {
     rechazar: (id) => request("POST", `/auth/google/solicitudes/${encodeURIComponent(id)}/rechazar`),
     desvincularIntegrante: (integranteId) =>
       request("DELETE", `/auth/google/vinculo/${encodeURIComponent(integranteId)}`),
+  },
+  // Preferencias de interfaz del usuario actual (no del admin): { integranteId, data, updatedDate }.
+  // 404 si aún no tiene ninguna guardada. save reemplaza el documento entero.
+  preferences: {
+    get: () => request("GET", "/auth/preferencias"),
+    save: (data, { keepalive = false } = {}) => request("PUT", "/auth/preferencias", { body: data, keepalive }),
   },
   logout() {
     clearToken();

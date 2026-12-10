@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/app/auth/AuthContext";
 import { itemsForRole, menuItems } from "../navigation";
 import { useDisabledPages } from "../api";
-import { useLabels } from "../hooks";
+import { useLabels, useMenuOrder } from "../hooks";
 import { useWindowEvent } from "@/shared/hooks/useWindowEvent";
 
 /** Menú desplegable de la cabecera con todas las páginas (opcional en Ajustes). */
@@ -17,10 +17,11 @@ export function HamburgerMenu() {
   const location = useLocation();
   const desactivadas = useDisabledPages();
   const etiquetas = useLabels();
+  const orden = useMenuOrder();
 
   const elementos = useMemo(
-    () => [...menuItems(desactivadas, etiquetas), ...itemsForRole(sesion, "largo")],
-    [desactivadas, etiquetas, sesion],
+    () => [...menuItems(desactivadas, etiquetas, orden), ...itemsForRole(sesion, "largo")],
+    [desactivadas, etiquetas, orden, sesion],
   );
 
   useEffect(() => { setAbierto(false); }, [location.pathname]);

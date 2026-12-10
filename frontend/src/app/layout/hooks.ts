@@ -3,6 +3,7 @@
 
 import { getPref } from "@/lib/uiPrefs";
 import { getStoredLabels, getStoredName } from "@/lib/appConfig";
+import { getSavedMenuOrder } from "@/lib/menuConfig";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { useSyncedValue } from "@/shared/hooks/useWindowEvent";
 import type { Labels } from "./navigation";
@@ -15,6 +16,11 @@ export function readBoolean(clave: string): boolean {
 
 export function useLabels(): Labels {
   return useSyncedValue<Labels>(() => getStoredLabels() ?? {}, ["appLabelsChanged"]);
+}
+
+/** Orden del menú elegido en Ajustes (o llegado del servidor). */
+export function useMenuOrder(): string[] {
+  return useSyncedValue(() => getSavedMenuOrder() as string[], ["menuOrderChanged"]);
 }
 
 export function useAppName(): string {

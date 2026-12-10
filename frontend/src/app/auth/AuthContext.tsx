@@ -3,6 +3,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, type GoogleLoginResult, type Session } from "@/api/client";
+import { clearPreferencesOnLogout } from "@/app/preferences/store";
 
 /** Usuario especial de administración; la contraseña la valida el backend. */
 export const ADMIN_ID = "__admin__";
@@ -69,10 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [guardarSesion]);
 
   const logout = useCallback(() => {
+    // Antes de borrar el token: sube las preferencias pendientes
+    clearPreferencesOnLogout(sesion?.integranteId === ADMIN_ID);
     api.auth.logout();
     setSesion(null);
     localStorage.removeItem(SESION_KEY);
-  }, []);
+  }, [sesion]);
 
   const refreshSesion = useCallback(async () => {
     const s = await api.auth.me();

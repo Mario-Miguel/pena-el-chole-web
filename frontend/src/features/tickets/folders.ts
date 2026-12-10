@@ -1,7 +1,8 @@
-// Carpetas de tickets (2025, Verano 2024...). Solo existen en este
-// dispositivo (localStorage); el ticket guarda el nombre en `carpeta`.
+// Carpetas de tickets (2025, Verano 2024...). Son preferencias del usuario
+// (localStorage, sincronizado con el servidor); el ticket guarda el nombre en `carpeta`.
 
 import { useCallback, useState } from "react";
+import { writePreference } from "@/app/preferences";
 
 const CLAVE = "tickets_carpetas_v1";
 
@@ -15,7 +16,7 @@ function leerCarpetas(): string[] {
 }
 
 function guardar(carpetas: string[]) {
-  localStorage.setItem(CLAVE, JSON.stringify(carpetas));
+  writePreference(CLAVE, JSON.stringify(carpetas));
   return carpetas;
 }
 

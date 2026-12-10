@@ -199,7 +199,7 @@ class FinanceExportControllerTest {
             // Cuotas: Ana pagó marzo; Luis sale con 0
             assertThat(cell(wb, "Cuotas", "B3").getStringCellValue()).isEqualTo("Ana");
             assertThat(number(wb, "Cuotas", "C3")).isEqualTo(10);
-            assertThat(number(wb, "Cuotas", "G3")).isEqualTo(1); // Marzo
+            assertThat(cell(wb, "Cuotas", "G3").getBooleanCellValue()).isTrue(); // Marzo pagado
             assertThat(cell(wb, "Cuotas", "B4").getStringCellValue()).isEqualTo("Luis");
             assertThat(number(wb, "Cuotas", "C5")).isEqualTo(10); // fila de totales
 
@@ -239,7 +239,7 @@ class FinanceExportControllerTest {
             assertThat(cell(wb, "Lotería", "D3").getStringCellValue()).isEqualTo("Ana");
             assertThat(cell(wb, "Lotería", "D4").getStringCellValue()).isEqualTo("Luis");
             assertThat(number(wb, "Lotería", "G5")).isZero(); // nada vendido aún
-            assertThat(cell(wb, "Lotería", "K3").getStringCellValue()).isEqualTo("No");
+            assertThat(cell(wb, "Lotería", "K3").getBooleanCellValue()).isFalse(); // sin entregar
         }
         // y no sale también en el informe del año del sorteo
         try (XSSFWorkbook wb = download("?desde=" + (year + 1) + "-01-01&hasta=" + (year + 1) + "-12-31")) {
