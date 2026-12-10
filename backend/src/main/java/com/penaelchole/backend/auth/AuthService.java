@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import com.penaelchole.backend.account.UserAccount;
 import com.penaelchole.backend.account.UserAccountRepository;
-import com.penaelchole.backend.member.Member;
 import com.penaelchole.backend.member.MemberRepository;
 
 @Service
@@ -43,13 +42,8 @@ public class AuthService {
                 .orElseThrow(InvalidCredentialsException::new);
         if (account.isDisabled() || !passwordEncoder.matches(request.password(), account.getPasswordHash()))
             throw new InvalidCredentialsException();
-        UserSession session = toSession(account);
+        UserSession session = SessionService.toSession(account, memberRepository);
         return session;
-    }
-
-    private UserSession toSession(UserAccount account) {
-        Member member = memberRepository.findById(account.getMemberId()).orElseThrow(InvalidCredentialsException::new);
-        return new UserSession(member.getId(), member.getName(), member.getRole(), account.getAvatarUrl(), false);
     }
 
     private UserSession loginAdmin(String password) {
@@ -60,7 +54,7 @@ public class AuthService {
     }
 
     private static UserSession adminSession() {
-        return new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true);
+        return new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true, null);
     }
 
     public UserSession me(String memberId) {
@@ -69,7 +63,7 @@ public class AuthService {
         }
         UserAccount account = userAccountRepository.findByMemberId(memberId).filter(a -> !a.isDisabled())
                 .orElseThrow(InvalidCredentialsException::new);
-        return toSession(account);
+        return SessionService.toSession(account, memberRepository);
     }
 
     public List<UsersResponse> users() {

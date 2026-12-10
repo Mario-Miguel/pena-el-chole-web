@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import {
   Plus, Trash2, RefreshCw, Eye, Users, MessageSquare, Bell,
   Shield, RotateCcw, ToggleLeft, ToggleRight, Database, Code,
-  Settings, Activity, Wrench, ChevronDown, Trophy
+  Settings, Activity, Wrench, ChevronDown, Trophy, Unlink
 } from "lucide-react";
+import { GoogleLinkRequestsPanel } from "@/features/auth/components/GoogleLinkRequestsPanel";
 import { ALL_PAGES, UNDISABLEABLE, DISABLED_PAGES_CONFIG_KEY } from "../lib/menuConfig";
 import HelpIcon from "../components/layout/HelpIcon";
 import { Button } from "@/components/ui/button";
@@ -202,6 +203,19 @@ export default function AdminPage() {
     cargar();
   };
 
+  const handleDesvincularGoogle = async (integranteId) => {
+    const s = sesiones.find(s => s.integrante_id === integranteId);
+    const intNombre = integrantes.find(i => i.id === integranteId)?.nombre || integranteId;
+    if (!s?.google_email || !confirm(`¿Desvincular la cuenta de Google ${s.google_email} de ${intNombre}?`)) return;
+    try {
+      await api.auth.google.desvincularIntegrante(integranteId);
+      await logAction({ accion: "editar", entidad: "SesionUsuario", descripcion: `Cuenta de Google desvinculada de ${intNombre} (${s.google_email})`, autorNombre: sesion?.nombre });
+    } catch (e) {
+      alert(e.message || "No se pudo desvincular la cuenta de Google");
+    }
+    cargar();
+  };
+
   const handleToggleDisabled = async (integranteId) => {
     const s = sesiones.find(s => s.integrante_id === integranteId);
     if (!s) return;
@@ -324,6 +338,8 @@ export default function AdminPage() {
 
               {(subTab.miembros || "accesos") === "accesos" && (
                 <div className="space-y-2">
+                  <GoogleLinkRequestsPanel className="mb-4" onResolved={cargar} />
+
                   <SectionHeader
                     title={`${integrantes.length} integrantes`}
                     action={
@@ -377,6 +393,7 @@ export default function AdminPage() {
                                 ? <span className="text-xs text-red-500 font-semibold">Desactivado</span>
                                 : <>
                                     <span className="text-xs text-muted-foreground font-semibold">@{s.usuario || int.nombre}</span>
+                                    {s.google_email && <span className="text-xs text-muted-foreground truncate">· Google: {s.google_email}</span>}
                                   </>
                               }
                             </div>
@@ -395,6 +412,11 @@ export default function AdminPage() {
                           <button onClick={() => handleResetPass(int.id)} title="Resetear" className="p-1.5 rounded-lg hover:bg-amber-50 text-amber-400 transition-colors">
                             <RefreshCw className="w-3.5 h-3.5" />
                           </button>
+                          {s?.google_email && (
+                            <button onClick={() => handleDesvincularGoogle(int.id)} title="Desvincular Google" className="action min-h-9 min-w-9">
+                              <Unlink className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           {s && (
                             <button onClick={() => handleEliminarSesion(int.id)} title="Revocar" className="p-1.5 rounded-lg hover:bg-red-50 text-red-300 hover:text-red-500 transition-colors">
                               <Trash2 className="w-3.5 h-3.5" />

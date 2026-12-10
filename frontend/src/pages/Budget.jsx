@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, ChevronDown, ChevronUp, PiggyBank, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Selector } from "@/shared/ui";
 
 const CATEGORIAS = ["Materiales", "Transporte", "Servicios", "Alimentación", "Decoración", "Otros"];

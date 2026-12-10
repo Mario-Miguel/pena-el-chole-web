@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
 import PollCard from "../components/polls/PollCard";
 import NewPollDialog from "../components/polls/NewPollDialog";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 export default function PollsPage() {
   const { sesion, puedeConfigurar } = useAuth();

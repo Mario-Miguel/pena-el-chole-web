@@ -3,7 +3,7 @@ import { api } from "@/api/client";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { ChevronDown, ChevronUp, Download } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 export default function TreasurerPanel({ soloLectura = false }) {
   const { sesion } = useAuth();

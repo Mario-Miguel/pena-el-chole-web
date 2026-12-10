@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Loader2, Save, Pencil, Gavel, ScrollText } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import MediaGallery from "../shared/MediaGallery";
 
 export default function JuryScript({ obraAnioId, obraAnio, titulo, descripcion, campoTexto, seccion, placeholder, icon: Icon }) {

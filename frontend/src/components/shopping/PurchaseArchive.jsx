@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Archive, ChevronDown, ChevronUp, Trash2, ShoppingBag, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

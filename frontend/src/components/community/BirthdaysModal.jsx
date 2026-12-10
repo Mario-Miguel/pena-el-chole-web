@@ -3,7 +3,7 @@ import { api } from "@/api/client";
 import { X, Cake } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import BirthdaysPanel from "../members/BirthdaysPanel";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 

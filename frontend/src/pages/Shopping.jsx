@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, ChevronDown, ChevronUp, ShoppingCart, CheckCircle2, CreditCard } from "lucide-react";
 import HelpIcon from "../components/layout/HelpIcon";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
 import PurchaseItemCard from "../components/shopping/PurchaseItemCard";

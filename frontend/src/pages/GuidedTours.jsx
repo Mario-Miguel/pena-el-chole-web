@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Compass, Search, Play, Shield, Crown, Sparkles, ChevronRight, BookOpen } from "lucide-react";
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { TOUR_GENERAL, TOUR_SECCIONES, TOUR_CARGOS, getToursForUser } from "@/lib/tourData";
 // TourOverlay se renderiza en Layout via evento startTour
 

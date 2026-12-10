@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { motion } from "framer-motion";
 import { Trophy, Medal, Lock, Star } from "lucide-react";
 import { ACHIEVEMENT_CATEGORIES, computeGamification } from "../lib/gamification";

@@ -5,7 +5,7 @@ import { createPageUrl } from "@/utils";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/shared/ui";
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { itemsForRole, menuItems } from "../navigation";
 import { useDisabledPages } from "../api";
 import { useLabels } from "../hooks";

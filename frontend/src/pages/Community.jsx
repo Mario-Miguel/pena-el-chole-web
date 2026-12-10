@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MessageSquare, BarChart2, Bell, MessageCircle, ArrowRight, BookOpen, Cake } from "lucide-react";
 import HelpIcon from "../components/layout/HelpIcon";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import BirthdaysModal from "../components/community/BirthdaysModal";
 
 const SugerenciasContent = React.lazy(() => import("../components/community/SuggestionsContent"));

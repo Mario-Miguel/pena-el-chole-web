@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PlayYearCard from "../play/PlayYearCard";
 import NewYearDialog from "../play/NewYearDialog";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 function ObraContent() {
   const { sesion } = useAuth();

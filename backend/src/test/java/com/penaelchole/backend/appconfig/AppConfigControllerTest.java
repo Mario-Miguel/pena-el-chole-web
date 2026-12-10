@@ -64,12 +64,12 @@ class AppConfigControllerTest {
     // --- tokens ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false, null));
     }
 
     private String adminToken() {
         return tokenService.createToken(
-                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true));
+                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true, null));
     }
 
     // --- peticiones ---

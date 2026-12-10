@@ -71,7 +71,7 @@ class LotteryControllerTest {
     }
 
     private String token(String cargo) {
-        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, false, null));
     }
 
     private String managerToken() {

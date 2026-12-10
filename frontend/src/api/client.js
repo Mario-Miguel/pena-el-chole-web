@@ -44,6 +44,9 @@ function buildQuery(params = {}) {
   return s ? `?${s}` : "";
 }
 
+// Rutas de acceso cuyo 401 es "credenciales incorrectas", no "sesión caducada"
+const RUTAS_PUBLICAS_AUTH = new Set(["/auth/login", "/auth/google", "/auth/google/solicitudes"]);
+
 async function request(method, path, { body, query, form } = {}) {
   const headers = {};
   const token = getToken();
@@ -62,7 +65,7 @@ async function request(method, path, { body, query, form } = {}) {
 
   if (!res.ok) {
     // Token caducado o inválido: cerrar sesión y volver al login
-    if (res.status === 401 && path !== "/auth/login") {
+    if (res.status === 401 && !(method === "POST" && RUTAS_PUBLICAS_AUTH.has(path))) {
       clearToken();
       localStorage.removeItem(SESION_KEY);
       if (!window.location.pathname.startsWith("/Acceso")) window.location.href = "/Acceso";
@@ -188,6 +191,32 @@ const auth = {
   me: () => request("GET", "/auth/me"),
   // Público: [{ id, nombre, usuarioLogin }] para el selector rápido del login
   usuariosAcceso: () => request("GET", "/auth/usuarios"),
+  google: {
+    // Público: { clientId } (null si el acceso con Google no está configurado)
+    config: () => request("GET", "/auth/google/config"),
+    // Público. Cuenta vinculada: guarda el token y devuelve { sesion };
+    // sin vincular: { vinculada: false, email, nombre, solicitud, miembros }
+    async login(credential) {
+      const res = await request("POST", "/auth/google", { body: { credential } });
+      if (res?.token) {
+        setToken(res.token);
+        return { vinculada: true, sesion: res.sesion };
+      }
+      return res;
+    },
+    // Público: pide vincular la cuenta de Google al integrante (lo aprueba un admin)
+    solicitar: (credential, integranteId) =>
+      request("POST", "/auth/google/solicitudes", { body: { credential, integranteId } }),
+    // Vincula / desvincula la cuenta de Google del usuario actual -> sesion
+    vincular: (credential) => request("POST", "/auth/google/vinculo", { body: { credential } }),
+    desvincular: () => request("DELETE", "/auth/google/vinculo"),
+    // Admins
+    solicitudes: () => request("GET", "/auth/google/solicitudes"),
+    aprobar: (id) => request("POST", `/auth/google/solicitudes/${encodeURIComponent(id)}/aprobar`),
+    rechazar: (id) => request("POST", `/auth/google/solicitudes/${encodeURIComponent(id)}/rechazar`),
+    desvincularIntegrante: (integranteId) =>
+      request("DELETE", `/auth/google/vinculo/${encodeURIComponent(integranteId)}`),
+  },
   logout() {
     clearToken();
     eventSource?.close();

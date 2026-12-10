@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { motion } from "framer-motion";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import MultipleCountdowns from "../components/countdown/MultipleCountdowns";

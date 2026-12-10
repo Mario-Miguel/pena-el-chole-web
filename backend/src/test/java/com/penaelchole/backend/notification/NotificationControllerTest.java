@@ -71,12 +71,12 @@ class NotificationControllerTest {
     // --- tokens y peticiones ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("pepe", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("pepe", "Pepe", "vocal", null, false, null));
     }
 
     private String adminToken() {
         return tokenService.createToken(
-                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true));
+                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true, null));
     }
 
     /** Por defecto, como usuario normal (crear y marcar como leída son para todos). */

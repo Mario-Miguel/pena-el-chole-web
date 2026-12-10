@@ -8,7 +8,7 @@ import CalendarGrid from "./CalendarGrid";
 import DayDrawer from "./DayDrawer";
 import DeadlineLegend from "./DeadlineLegend";
 import AddDeadlineDialog from "./AddDeadlineDialog";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 function CalendarioInicio({ cuentasAtras = [] }) {
   const { sesion } = useAuth();

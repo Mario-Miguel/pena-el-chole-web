@@ -5,7 +5,7 @@ import HelpIcon from "../components/layout/HelpIcon";
 import { Button } from "@/components/ui/button";
 import PlayYearCard from "../components/play/PlayYearCard";
 import NewYearDialog from "../components/play/NewYearDialog";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 export default function PlayPage() {
   const { sesion } = useAuth();

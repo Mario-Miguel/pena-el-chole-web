@@ -31,8 +31,8 @@ import com.penaelchole.backend.auth.UserSession;
 /**
  * /api/entities/Logro. Los cuerpos imitan lo que manda el frontend:
  * - GamificacionesPanel.jsx: bulkCreate(LOGROS_POR_DEFECTO) (sin "activo"),
- *   create/update({ ...editLogro }) (objeto entero, con id y fechas en el update)
- *   y update(id, { activo: !logro.activo }).
+ * create/update({ ...editLogro }) (objeto entero, con id y fechas en el update)
+ * y update(id, { activo: !logro.activo }).
  * - Logros.jsx: list() como usuario normal.
  * Leer es para cualquier usuario; crear, modificar y borrar, solo para admins.
  */
@@ -67,12 +67,12 @@ class AchievementControllerTest {
     // --- tokens y peticiones ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false, null));
     }
 
     private String adminToken() {
         return tokenService.createToken(
-                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true));
+                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true, null));
     }
 
     private ResultActions perform(MockHttpServletRequestBuilder request, String token) throws Exception {
@@ -136,7 +136,8 @@ class AchievementControllerTest {
 
     @Test
     void adminCreatesLikeNuevoLogro() throws Exception {
-        // GamificacionesPanel: setEditLogro({ nombre, descripcion, icono, categoria, puntos, umbral, activo: true })
+        // GamificacionesPanel: setEditLogro({ nombre, descripcion, icono, categoria,
+        // puntos, umbral, activo: true })
         postJson(URL, """
                 {"nombre": "Votante Cívico", "descripcion": "Participar en 5 votaciones", "icono": "🗳️",
                  "categoria": "votaciones", "puntos": 20, "umbral": 5, "activo": true}
@@ -237,7 +238,8 @@ class AchievementControllerTest {
 
     @Test
     void editWholeObjectLikeEditarLogro() throws Exception {
-        // GamificacionesPanel: update(editLogro.id, { ...editLogro }), con id y fechas incluidos
+        // GamificacionesPanel: update(editLogro.id, { ...editLogro }), con id y fechas
+        // incluidos
         patchLogro(catador.getId(), """
                 {"id": "%s", "nombre": "Catador Experto", "descripcion": "Consumir 10 cervezas",
                  "icono": "🍺", "categoria": "cerveza", "puntos": 20, "umbral": 10, "activo": true,

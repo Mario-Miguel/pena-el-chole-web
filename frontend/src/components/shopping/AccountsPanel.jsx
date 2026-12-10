@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { api } from "@/api/client";
 import { X, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";

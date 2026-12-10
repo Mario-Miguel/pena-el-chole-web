@@ -94,12 +94,12 @@ class FeeControllerTest {
     }
 
     private String token(String cargo) {
-        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, false, null));
     }
 
     /** Token de un integrante concreto (el "sub" es su id). */
     private String memberToken(Member m) {
-        return tokenService.createToken(new UserSession(m.getId(), m.getName(), null, null, false));
+        return tokenService.createToken(new UserSession(m.getId(), m.getName(), null, null, false, null));
     }
 
     private void configureMonthlyFee(String value) {

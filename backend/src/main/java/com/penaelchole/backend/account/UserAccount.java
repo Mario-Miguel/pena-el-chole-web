@@ -29,7 +29,6 @@ public class UserAccount extends BaseEntity {
     private String username;
 
     @NotFilterable
-    @Column(nullable = false)
     private String passwordHash;
 
     @ApiName("disabled")
@@ -38,6 +37,10 @@ public class UserAccount extends BaseEntity {
 
     @ApiName("avatar_url")
     private String avatarUrl;
+
+    private String googleSub;
+
+    private String googleEmail;
 
     protected UserAccount() {
     }
@@ -93,5 +96,21 @@ public class UserAccount extends BaseEntity {
 
     public void setAvatarUrl(String avatarUrl) {
         this.avatarUrl = avatarUrl;
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public void setGoogleSub(String googleSub) {
+        this.googleSub = googleSub;
+    }
+
+    public String getGoogleEmail() {
+        return googleEmail;
+    }
+
+    public void setGoogleEmail(String GoogleEmail) {
+        this.googleEmail = GoogleEmail;
     }
 }

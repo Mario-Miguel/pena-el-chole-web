@@ -24,7 +24,8 @@ This is what the frontend expects from the backend. The frontend client lives in
     "cargo": "tesorero",        // null | presidente | vicepresidente | tesorero | secretario | vocal | ...
     "avatarUrl": "/api/files/x.jpg",  // or null
     "esAdmin": false,
-    "soloLectura": false         // optional; the UI shows a read-only banner in Admin
+    "soloLectura": false,        // optional; the UI shows a read-only banner in Admin
+    "googleEmail": "pepe@gmail.com"  // email of the linked Google account, or null (see "Google sign-in")
   }
 }
 ```
@@ -44,6 +45,75 @@ This feeds the quick user picker on the login page. Return only **active** accou
 `usuarioLogin` is `SesionUsuario.usuario`, falling back to `Integrante.nombre`.
 
 Logout is client-side only (the token is discarded).
+
+### Google sign-in
+
+Members can sign in with their Google account instead of user/password. The frontend uses Google Identity Services: the Google button gives it an **ID token** (a JWT signed by Google, called `credential`), which it sends as-is. The backend must **verify** it on every call that receives one (signature with Google's public keys, `iss` = `accounts.google.com` or `https://accounts.google.com`, `aud` = our client ID, not expired, `email_verified = true`). With the Java Google API client this is `GoogleIdTokenVerifier` with `setAudience(List.of(clientId))`. An invalid token is **401** `{ "message": "No se pudo verificar la cuenta de Google" }`.
+
+- Identify the Google account by the token's `sub` (stable), not by `email` (it can change). Store both on the account (`SesionUsuario`): `google_sub` (unique, never returned) and `google_email` (for display; refresh it on each Google login).
+- A Google account can be linked to **one** member, and a member has **one** Google account.
+- The client ID is backend config (e.g. env `GOOGLE_OAUTH_CLIENT_ID`; an OAuth 2.0 "Web application" client in Google Cloud whose *Authorized JavaScript origins* include the app's URL and `http://localhost:5173`). No client secret is needed. If it isn't set, the feature is off.
+- `__admin__` can't link a Google account (**400**).
+
+#### `GET /api/auth/google/config`: **public**
+`{ "clientId": "1234-abc.apps.googleusercontent.com" }`, or `{ "clientId": null }` when Google sign-in is off (the frontend then hides every Google button).
+
+#### `POST /api/auth/google`: **public**
+```json
+// request
+{ "credential": "<Google ID token>" }
+```
+- Linked to an account (`google_sub` matches): same response as `/auth/login` (`{ token, sesion }`). A `disabled` account is **403** `{ "message": "Tu cuenta está desactivada" }`.
+- Not linked: **200** with
+```json
+{
+  "vinculada": false,
+  "email": "pepe@gmail.com",
+  "nombre": "Pepe Pérez",          // name in the Google account, may be null
+  "solicitud": null,                // or this Google account's latest request (see below)
+  "miembros": [ { "id": "<integranteId>", "nombre": "Pepe Pérez" } ]
+}
+```
+`miembros` is the list the user picks from: members with `categoria != "patitas"` whose account has no Google account linked (members without an account are included). It's only returned after a valid Google token, so member names aren't fully public.
+
+#### `POST /api/auth/google/solicitudes`: **public**
+Someone who signed in with an unlinked Google account asks to be a member; an admin has to approve it.
+```json
+// request
+{ "credential": "<Google ID token>", "integranteId": "<id>" }
+// 201 response: the request
+{
+  "id": "…", "integranteId": "<id>", "integranteNombre": "Pepe Pérez",
+  "email": "pepe@gmail.com", "nombreGoogle": "Pepe Pérez",
+  "estado": "pendiente", "created_date": "2026-12-08T10:00:00Z"
+}
+```
+- `estado` is `pendiente` or `rechazada` (approving links the account and deletes the request, so there is no `aprobada`).
+- One request per Google account: a new one **replaces** the previous one (pending or rejected).
+- **409** if the Google account is already linked, or the member already has a Google account (`"Ese miembro ya tiene una cuenta de Google vinculada"`). Unknown `integranteId` or a `patitas` member: **400**.
+- Store it in a table of its own (e.g. `google_link_request`: `id`, `member_id` FK, `google_sub`, `email`, `google_name`, `status`, `created_date`). Broadcast SSE events with `entity: "SolicitudGoogle"` when a request is created, approved or rejected, so the admin panel refreshes.
+
+#### `GET /api/auth/google/solicitudes`: admins
+Pending requests (same shape as above), oldest first. Admins are `esAdmin`, `presidente` and `vicepresidente`, as for writing `SesionUsuario`; anyone else is **403**.
+
+#### `POST /api/auth/google/solicitudes/{id}/aprobar`: admins
+Links the request's `google_sub`/`email` to the member's account and deletes the request. If the member has no `SesionUsuario`, create one with `usuario` = the Google email and **no password** (password login always fails for it until an admin sets one). **409** if, since the request was made, the member got a Google account or this Google account got linked elsewhere. 204.
+
+#### `POST /api/auth/google/solicitudes/{id}/rechazar`: admins
+Sets `estado` to `rechazada` (the user sees it the next time they try Google sign-in). 204.
+
+#### `POST /api/auth/google/vinculo`
+A signed-in member links their own Google account, with no approval (they already proved who they are with their password).
+```json
+{ "credential": "<Google ID token>" }
+```
+Returns the updated `sesion` (with `googleEmail`). **409** `"Esa cuenta de Google ya está vinculada a otro miembro"` if `google_sub` is taken. Delete any pending request from that Google account.
+
+#### `DELETE /api/auth/google/vinculo`
+Unlinks the current user's Google account. Returns the updated `sesion` (`googleEmail: null`).
+
+#### `DELETE /api/auth/google/vinculo/{integranteId}`: admins
+Unlinks a member's Google account (from Admin → Miembros → Accesos). 204; 404 if the member has none.
 
 ---
 
@@ -83,7 +153,8 @@ Field names are snake_case (`integrante_id`, `fecha_entrega`, …). Clients may 
   `sort`, `limit` and `skip` are reserved names, so no entity field can be filtered with them.
 
 ### Special rules for `SesionUsuario` (login accounts)
-Fields: `integrante_id`, `usuario`, `contrasena`, `disabled`, `avatar_url`.
+Fields: `integrante_id`, `usuario`, `contrasena`, `disabled`, `avatar_url`, `google_email`.
+- `google_email` is **read-only**: the email of the linked Google account, or `null`. It's set and cleared only through the `/api/auth/google/...` endpoints; sent in a `POST`/`PATCH` it's ignored. `google_sub` is never returned.
 - `contrasena` is **write-only**. On create and update, hash it (e.g. BCrypt) and **never** return it in any response.
 - Who may write: admins (`esAdmin`, `presidente`, `vicepresidente`) can create, update and delete any account. A regular user may only update **their own** account (`integrante_id` = their `integranteId`), and only the `contrasena` and `avatar_url` fields (the profile page changes the password and avatar this way).
 - Anything else returns **403** with `{ "message": ... }` (e.g. `"Solo puedes modificar tu propia cuenta"`, `"Solo puedes cambiar tu contraseña y tu avatar"`). The permission check runs before validation, so a user without permission gets 403 rather than a 400 like `"Ese usuario ya existe"`. Reading accounts (`list`/`filter`/`get`) is open to any authenticated user.
@@ -159,7 +230,7 @@ Send each change to an entity as a default (unnamed) SSE message whose `data` is
 ```
 `type` is `create`, `update` or `delete` (for `delete`, `data` may be just `{ "id": ... }`).
 
-The frontend currently listens to: `ChatMensaje` (live chat), `Tarea`, `Votacion`, `ActaReunion` and `Actividad` (browser notifications on `create`). Broadcasting every entity is fine.
+The frontend currently listens to: `ChatMensaje` (live chat), `SolicitudGoogle` (Google link requests, admin panel; not a CRUD entity, see "Google sign-in"), `Tarea`, `Votacion`, `ActaReunion` and `Actividad` (browser notifications on `create`). Broadcasting every entity is fine.
 
 ---
 

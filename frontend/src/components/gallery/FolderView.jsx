@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/api/client";
 import { motion, AnimatePresence } from "framer-motion";
 import MediaViewer from "./MediaViewer";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 
 export default function FolderView({ carpeta, onBack, onRefresh }) {

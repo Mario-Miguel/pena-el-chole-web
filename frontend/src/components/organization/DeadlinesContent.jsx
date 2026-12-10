@@ -9,7 +9,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format, eachDayOfInterval, parseISO, isWithinInterval } from "date-fns";
 import { es } from "date-fns/locale";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 // Fases de la carroza con colores fijos
 const FASES = [

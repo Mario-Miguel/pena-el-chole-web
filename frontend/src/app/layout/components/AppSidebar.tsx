@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { groupIntoSections, itemsForRole, menuItems, pageFromPath } from "../navigation";
 import { useDisabledPages } from "../api";
 import { useLabels } from "../hooks";

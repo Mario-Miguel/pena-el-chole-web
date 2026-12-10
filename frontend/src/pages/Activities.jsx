@@ -4,7 +4,7 @@ import { api } from "@/api/client";
 import { Plus, Calendar, Lightbulb, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import ActivityCard from "../components/activities/ActivityCard";
 import ActivityDialog from "../components/activities/ActivityDialog";
 import ActivitySuggestions from "../components/activities/ActivitySuggestions";

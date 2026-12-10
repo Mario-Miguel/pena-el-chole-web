@@ -2,7 +2,7 @@ import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Upload, Loader2, Trash2, Link as LinkIcon, Youtube, Video, X, Download, Plus, ExternalLink, FileText, Play } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 function getYoutubeId(url) {
   const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;

@@ -1,7 +1,7 @@
 // Permisos derivados de la sesión. Centraliza las listas de cargos que antes
 // se repetían en cada página (CARGOS_EDIT, CARGOS_PERMITIDOS...).
 
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import type { Session } from "@/api/client";
 
 export type Role = "presidente" | "vicepresidente" | "tesorero" | "secretario" | "vocal" | (string & {});

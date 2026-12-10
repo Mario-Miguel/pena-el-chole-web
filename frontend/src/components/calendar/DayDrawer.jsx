@@ -6,7 +6,7 @@ import { es } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 export default function DayDrawer({ dia, onClose, onUpdate, actividades = [], tareas = [] }) {
   const { sesion } = useAuth();

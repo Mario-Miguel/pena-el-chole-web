@@ -49,6 +49,9 @@ public class SecurityConfig {
     private static final RequestMatcher PUBLIC = new OrRequestMatcher(
             PathPatternRequestMatcher.withDefaults().matcher("/api/auth/login"),
             PathPatternRequestMatcher.withDefaults().matcher("/api/auth/usuarios"),
+            PathPatternRequestMatcher.withDefaults().matcher("/api/auth/google/config"),
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/auth/google"),
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/auth/google/solicitudes"),
             PathPatternRequestMatcher.withDefaults().matcher("/error"),
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/files/**"));
 

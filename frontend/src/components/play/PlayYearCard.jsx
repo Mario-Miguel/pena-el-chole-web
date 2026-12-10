@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Trash2, Edit2, Check, X, ScrollText } from "luc
 import { motion, AnimatePresence } from "framer-motion";
 import PlaySection from "./PlaySection";
 import JuryScript from "./JuryScript";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { api } from "@/api/client";
 import { Input } from "@/components/ui/input";
 

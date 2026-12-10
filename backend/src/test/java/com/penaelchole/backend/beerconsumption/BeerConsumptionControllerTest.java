@@ -95,7 +95,7 @@ class BeerConsumptionControllerTest {
     // --- tokens y peticiones ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false, null));
     }
 
     private ResultActions perform(MockHttpServletRequestBuilder request) throws Exception {
@@ -351,7 +351,7 @@ class BeerConsumptionControllerTest {
 
     @Test
     void memberWithConsumptionsCannotBeDeleted() throws Exception {
-        String adminToken = tokenService.createToken(new UserSession("__admin__", "Admin", null, null, true));
+        String adminToken = tokenService.createToken(new UserSession("__admin__", "Admin", null, null, true, null));
         mockMvc.perform(delete("/api/entities/Integrante/{id}", lucia.getId())
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isConflict())

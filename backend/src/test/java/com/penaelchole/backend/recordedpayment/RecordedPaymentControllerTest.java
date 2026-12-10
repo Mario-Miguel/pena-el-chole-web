@@ -80,7 +80,7 @@ class RecordedPaymentControllerTest {
     }
 
     private String token(String memberId, String cargo, boolean admin) {
-        return tokenService.createToken(new UserSession(memberId, "Alguien", cargo, null, admin));
+        return tokenService.createToken(new UserSession(memberId, "Alguien", cargo, null, admin, null));
     }
 
     private String treasurerToken() {

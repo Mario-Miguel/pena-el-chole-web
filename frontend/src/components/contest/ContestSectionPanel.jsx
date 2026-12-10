@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Upload, Loader2, Trash2, FileText, ExternalLink, Save, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 const TITULOS = {
   bases: { label: "Bases", emoji: "📋" },

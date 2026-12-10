@@ -1,7 +1,7 @@
 import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Plus, CheckSquare, Square, Trash2, ChevronDown, ChevronUp, Check, Pencil, FolderOpen } from "lucide-react";
 import ConfirmDialog from "../ConfirmDialog";
 import MinutesTasksPanel from "./MinutesTasksPanel";

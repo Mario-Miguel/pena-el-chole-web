@@ -70,7 +70,7 @@ class BeerBatchControllerTest {
     // --- tokens y peticiones ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false, null));
     }
 
     private ResultActions perform(MockHttpServletRequestBuilder request, String token) throws Exception {

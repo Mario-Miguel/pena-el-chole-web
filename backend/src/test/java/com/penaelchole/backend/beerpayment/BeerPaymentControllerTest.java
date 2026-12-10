@@ -98,11 +98,11 @@ class BeerPaymentControllerTest {
     // --- tokens y peticiones ---
 
     private String userToken() {
-        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false));
+        return tokenService.createToken(new UserSession("socio-1", "Pepe", "vocal", null, false, null));
     }
 
     private String presidentToken() {
-        return tokenService.createToken(new UserSession("socio-2", "Presi", "presidente", null, false));
+        return tokenService.createToken(new UserSession("socio-2", "Presi", "presidente", null, false, null));
     }
 
     private ResultActions perform(MockHttpServletRequestBuilder request, String token) throws Exception {

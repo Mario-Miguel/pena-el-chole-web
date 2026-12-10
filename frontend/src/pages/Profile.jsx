@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { LogOut, Camera, Eye, EyeOff, Save, Beer, Wallet, Cake, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import NotesButton from "../components/notes/NotesButton";
 import MyBeerProfile from "../components/beer/MyBeerProfile";
 import MyFeeMonths from "../components/finance/MyFeeMonths";
 import { loadMyBeerAccount, loadBeerPrice } from "@/lib/beer";
+import { GoogleAccountCard } from "@/features/auth/components/GoogleAccountCard";
 
 export default function ProfilePage() {
   const { sesion, logout, refreshSesion } = useAuth();
@@ -346,6 +347,9 @@ export default function ProfilePage() {
 
         {/* Mi cuenta de cervezas */}
         {!sesion.esAdmin && <MyBeerProfile sesion={sesion} />}
+
+        {/* Acceso con Google */}
+        <GoogleAccountCard sesion={sesion} onChanged={refreshSesion} className="mb-6" />
 
         {/* Cambiar contraseña */}
         {!sesion.esAdmin &&

@@ -70,6 +70,11 @@ export interface UserSession extends EntityBase {
   disabled: boolean;
   /** Foto de perfil (URL de un archivo subido). */
   avatar_url?: string | null;
+  /**
+   * Email de la cuenta de Google vinculada (solo lectura). Se vincula y
+   * desvincula con `api.auth.google`, no con PATCH.
+   */
+  google_email?: string | null;
 }
 
 /**

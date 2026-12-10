@@ -96,19 +96,22 @@ class UserAccountControllerTest {
     // --- tokens ---
 
     private String tokenFor(Member m) {
-        return tokenService.createToken(new UserSession(m.getId(), m.getName(), m.getRole(), null, false));
+        return tokenService.createToken(new UserSession(m.getId(), m.getName(), m.getRole(), null, false, null));
     }
 
     private String tokenWithRole(Member m, String role) {
-        return tokenService.createToken(new UserSession(m.getId(), m.getName(), role, null, false));
+        return tokenService.createToken(new UserSession(m.getId(), m.getName(), role, null, false, null));
     }
 
     private String adminToken() {
         return tokenService.createToken(
-                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true));
+                new UserSession(UserAccount.ADMIN_USERNAME, "Admin", null, null, true, null));
     }
 
-    /** Token firmado a mano sin claims "admin" ni "role" (p. ej. de una versión antigua). */
+    /**
+     * Token firmado a mano sin claims "admin" ni "role" (p. ej. de una versión
+     * antigua).
+     */
     private String tokenWithoutClaims(Member m) {
         var key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         Instant now = Instant.now();

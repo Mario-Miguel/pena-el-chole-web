@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { api } from "@/api/client";
-import { AuthProvider, useAuth } from "@/components/auth/AuthContext";
+import { AuthProvider, useAuth } from "@/app/auth/AuthContext";
 import ChatBubble from "@/components/chat/ChatBubble";
 import NotesBubble from "@/components/notes/NotesBubble";
 import NotifPushBanner from "@/components/notifications/NotifPushBanner";

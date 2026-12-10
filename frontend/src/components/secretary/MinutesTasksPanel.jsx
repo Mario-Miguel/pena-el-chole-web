@@ -1,7 +1,7 @@
 import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Plus, Trash2, CheckCircle2, Circle, Clock, User, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";

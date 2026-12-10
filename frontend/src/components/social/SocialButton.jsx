@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { api } from "@/api/client";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { ExternalLink, Pencil, Check, X, Copy, CheckCheck } from "lucide-react";
 
 const DEFAULT_URLS = {

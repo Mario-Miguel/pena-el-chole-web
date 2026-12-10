@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loading, LoadError, Page } from "@/shared/ui";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { useAccounting } from "./useAccounting";
 import { UserBalances } from "./components/accounting/UserBalances";
 import { ConsolidatedMovements } from "./components/accounting/ConsolidatedMovements";

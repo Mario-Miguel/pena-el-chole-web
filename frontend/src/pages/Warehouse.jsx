@@ -20,7 +20,7 @@ import PurchaseItemCard from "../components/shopping/PurchaseItemCard";
 import AccountsPanelFixed from "../components/shopping/AccountsPanelFixed";
 import PurchaseArchive from "../components/shopping/PurchaseArchive";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 function CategoriasDropdown({ categorias, items, categoriaActiva, setCategoriaActiva }) {
   const [open, setOpen] = useState(false);

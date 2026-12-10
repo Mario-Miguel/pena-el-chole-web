@@ -8,7 +8,7 @@ import HelpIcon from "../components/layout/HelpIcon";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import BottomNavConfig from "../components/layout/BottomNavConfig";
 import { motion } from "framer-motion";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { usePushNotifications } from "../components/notifications/usePushNotifications";
 import { api } from "@/api/client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

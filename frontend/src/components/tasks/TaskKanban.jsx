@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { User, Calendar, Trash2, Filter } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Selector } from "@/shared/ui";
 
 const COLUMNAS = [

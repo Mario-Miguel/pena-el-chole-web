@@ -84,7 +84,7 @@ class InvoiceControllerTest {
     }
 
     private String token(String cargo, boolean admin) {
-        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, admin));
+        return tokenService.createToken(new UserSession("socio-1", "Alguien", cargo, null, admin, null));
     }
 
     private String userToken() {

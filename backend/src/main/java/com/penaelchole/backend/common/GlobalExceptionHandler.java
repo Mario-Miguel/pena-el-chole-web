@@ -61,7 +61,8 @@ public class GlobalExceptionHandler {
         return Map.of("message", msg);
     }
 
-    // Bean Validation de la entidad al guardar (Hibernate la comprueba antes del INSERT/UPDATE)
+    // Bean Validation de la entidad al guardar (Hibernate la comprueba antes del
+    // INSERT/UPDATE)
     @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> entityNotValid(jakarta.validation.ConstraintViolationException e) {

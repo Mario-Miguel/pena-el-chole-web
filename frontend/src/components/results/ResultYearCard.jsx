@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { api } from "@/api/client";
 import { ChevronDown, ChevronUp, Trash2, Plus, ImageIcon, FileSpreadsheet, FileText, Download, X, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import MediaGallery from "../shared/MediaGallery";
 
 function getFileType(url) {

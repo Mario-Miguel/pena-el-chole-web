@@ -28,7 +28,7 @@ There is no frontend test suite. `pnpm run typecheck` runs `tsc --noEmit` (stric
 
 - All backend access goes through `src/api/client.js` (`import { api } from "@/api/client"`). It mimics the old Base44 SDK shape so call sites stayed the same:
   - `api.entities.<Entity>.list/filter/get/create/bulkCreate/update/delete/deleteMany/schema/subscribe`
-  - `api.auth.login/me/logout/usuariosAcceso`
+  - `api.auth.login/me/logout/usuariosAcceso`, and `api.auth.google.*` (Google sign-in and linking a Google account to a member; UI in `src/features/auth/`)
   - `api.uploadFile`, `api.invokeLLM`, `api.generateImage`
 - `api.entities` is a Proxy, so dynamic names (`api.entities[key]`) work.
 - **`backend/API.md` is the source of truth for endpoints.** If you change or add a call in `client.js`, update `API.md` in the same change.
@@ -49,7 +49,7 @@ The sections below describe the legacy code, which is still most of the app.
 
 **Routing:** `src/App.jsx` defines all routes by hand (`/<PageName>`, matching the files in `src/pages/`). Most pages are `React.lazy` loaded; `Home` (`/Inicio`) and `Login` (`/Acceso`) load eagerly. Many legacy pages are now `<Navigate>` redirects to consolidated pages (e.g. Cuotas/LibroCaja/Presupuesto → Finanzas; ToDo/GruposTrabajo/TareasReunion → Organizacion; Concurso/Resultados/Trofeos/Obra → Desfile). `src/pages.config.js` is a leftover Base44 file and isn't imported. To add a page, add a route in `App.jsx`, an entry in `src/lib/pagePrefetch.js` (`pageImports`) and, if it belongs in navigation, an entry in `ALL_PAGES` in `src/lib/menuConfig.js`. Build links with `createPageUrl(name)` from `@/utils`.
 
-**Auth/session:** `src/components/auth/AuthContext.jsx` is provided inside `Layout.jsx`. `login()` calls the backend. The session `{ integranteId, nombre, cargo, avatarUrl, esAdmin, soloLectura? }` is cached in `localStorage["pena_sesion"]`, and `refreshSesion()` re-reads it from `/api/auth/me`. Permissions come from `cargo` (presidente, vicepresidente, tesorero, secretario, vocal…) and `esAdmin` (e.g. `puedeConfigurar`). `Layout.jsx` redirects users without a session to `/Acceso`. The special admin username is `ADMIN_ID = "__admin__"`; the backend checks its password.
+**Auth/session (migrated, TS):** `src/app/auth/AuthContext.tsx` is provided inside `Layout.tsx`. `login()` and `loginWithGoogle()` call the backend; the login page and the Google sign-in pieces live in `src/features/auth/`. The session `{ integranteId, nombre, cargo, avatarUrl, esAdmin, soloLectura? }` is cached in `localStorage["pena_sesion"]`, and `refreshSesion()` re-reads it from `/api/auth/me`. Permissions come from `cargo` (presidente, vicepresidente, tesorero, secretario, vocal…) and `esAdmin` (e.g. `puedeConfigurar`). `Layout.jsx` redirects users without a session to `/Acceso`. The special admin username is `ADMIN_ID = "__admin__"`; the backend checks its password.
 
 **Layout (migrated, TS):** `src/app/layout/Layout.tsx` (re-exported by `src/Layout.jsx`) wraps every page: `AppHeader`, `AppSidebar` (desktop), `HamburgerMenu`/`BottomBar` (mobile), `AppDrawer`, `GlobalSearch`, chat/notes bubbles, and browser notifications (`browserNotifications.ts`). Navigation data is in `navigation.ts`. `components/layout/{HelpIcon,PageTransition,BottomNavConfig,AppDrawer}` are shims.
 

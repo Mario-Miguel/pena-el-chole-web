@@ -42,7 +42,36 @@ export interface Session {
   avatarUrl?: string | null;
   esAdmin: boolean;
   soloLectura?: boolean;
+  /** Email de la cuenta de Google vinculada, o null. */
+  googleEmail?: string | null;
 }
+
+/** Estado de una solicitud para vincular una cuenta de Google a un integrante. */
+export type GoogleLinkStatus = "pendiente" | "rechazada";
+
+export interface GoogleLinkRequest {
+  id: string;
+  integranteId: string;
+  integranteNombre: string;
+  email: string;
+  /** Nombre que figura en la cuenta de Google. */
+  nombreGoogle?: string | null;
+  estado: GoogleLinkStatus;
+  created_date: string;
+}
+
+/** Respuesta de `POST /auth/google` cuando la cuenta aún no está vinculada. */
+export interface GoogleUnlinked {
+  vinculada: false;
+  email: string;
+  nombre?: string | null;
+  /** La última solicitud de esta cuenta de Google, si hay. */
+  solicitud: GoogleLinkRequest | null;
+  /** Integrantes que se pueden pedir (sin cuenta de Google vinculada). */
+  miembros: Array<{ id: string; nombre: string }>;
+}
+
+export type GoogleLoginResult = { vinculada: true; sesion: Session } | GoogleUnlinked;
 
 export declare class ApiError extends Error {
   status: number;
@@ -63,6 +92,17 @@ export declare const api: {
     login(usuario: string, contrasena: string): Promise<Session>;
     me(): Promise<Session>;
     usuariosAcceso(): Promise<Array<{ id: string; nombre: string; usuarioLogin: string }>>;
+    google: {
+      config(): Promise<{ clientId: string | null }>;
+      login(credential: string): Promise<GoogleLoginResult>;
+      solicitar(credential: string, integranteId: string): Promise<GoogleLinkRequest>;
+      vincular(credential: string): Promise<Session>;
+      desvincular(): Promise<Session>;
+      solicitudes(): Promise<GoogleLinkRequest[]>;
+      aprobar(id: string): Promise<null>;
+      rechazar(id: string): Promise<null>;
+      desvincularIntegrante(integranteId: string): Promise<null>;
+    };
     logout(): void;
     isAuthenticated(): boolean;
   };

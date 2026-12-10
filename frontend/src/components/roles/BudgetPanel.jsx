@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
 import { Plus, Trash2, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { FINANCE_ROLES, hasRole } from "@/shared/lib/permissions";
 
 // Estructura del presupuesto: 3 apartados fijos

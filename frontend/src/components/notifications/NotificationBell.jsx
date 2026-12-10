@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { api } from "@/api/client";
 import { Bell, MessageCircle, BarChart2 } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 

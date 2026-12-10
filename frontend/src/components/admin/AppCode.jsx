@@ -1,18 +1,32 @@
 import React, { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import JSZip from "jszip";
-import { Code, Download, Copy, Check, ChevronDown, ChevronRight, RefreshCw, FolderTree, Smartphone, FileCode, Sparkles } from "lucide-react";
+import {
+  Code,
+  Download,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  RefreshCw,
+  FolderTree,
+  Smartphone,
+  FileCode,
+  Sparkles,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ALL_PAGES, EXTRA_HELP_PAGES, UNDISABLEABLE } from "../../lib/menuConfig";
 import { UI_PREFS } from "../../lib/uiPrefs";
-import { WEB_SOURCE_FILES, ENTITY_NAMES } from "../../lib/webSourceFiles";
 import { getSrcFiles } from "../../lib/sourceFilesCollector";
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   URL.revokeObjectURL(url);
 }
 
@@ -30,18 +44,23 @@ export default function AppCode() {
   const [apkZipping, setApkZipping] = useState(false);
 
   useEffect(() => {
-    api.entities.AppConfig.list("clave").then(setAppConfigs).catch(() => {});
+    api.entities.AppConfig.list("clave")
+      .then(setAppConfigs)
+      .catch(() => {});
   }, []);
 
   const fetchSchema = async (name) => {
-    if (schemas[name]) { setExpanded(expanded === name ? null : name); return; }
-    setLoading(prev => ({ ...prev, [name]: true }));
+    if (schemas[name]) {
+      setExpanded(expanded === name ? null : name);
+      return;
+    }
+    setLoading((prev) => ({ ...prev, [name]: true }));
     try {
       const schema = await api.entities[name].schema();
-      setSchemas(prev => ({ ...prev, [name]: schema }));
+      setSchemas((prev) => ({ ...prev, [name]: schema }));
       setExpanded(name);
     } catch {}
-    setLoading(prev => ({ ...prev, [name]: false }));
+    setLoading((prev) => ({ ...prev, [name]: false }));
   };
 
   const handleCopy = (text, id) => {
@@ -59,19 +78,19 @@ export default function AppCode() {
 
       // Código fuente REAL de src/ (pages, components, lib, App.jsx, Layout.jsx, etc.)
       const srcFiles = await getSrcFiles();
-      srcFiles.forEach(f => root.file(f.path, f.content));
+      srcFiles.forEach((f) => root.file(f.path, f.content));
 
-      // Archivos de configuración raíz (index.html, package.json, vite.config.js, etc.)
-      WEB_SOURCE_FILES.forEach(f => root.file(f.path, f.content));
+      // // Archivos de configuración raíz (index.html, package.json, vite.config.js, etc.)
+      // WEB_SOURCE_FILES.forEach(f => root.file(f.path, f.content));
 
       // Esquemas de entidades (todos, vía SDK)
-      const entitiesFolder = root.folder("entities");
-      for (const name of ENTITY_NAMES) {
-        try {
-          const schema = await api.entities[name].schema();
-          entitiesFolder.file(`${name}.jsonc`, JSON.stringify(schema, null, 2));
-        } catch {}
-      }
+      // const entitiesFolder = root.folder("entities");
+      // for (const name of ENTITY_NAMES) {
+      //   try {
+      //     const schema = await api.entities[name].schema();
+      //     entitiesFolder.file(`${name}.jsonc`, JSON.stringify(schema, null, 2));
+      //   } catch {}
+      // }
 
       // Configuración dinámica
       root.file("src/lib/menuConfig.json", JSON.stringify(ALL_PAGES, null, 2));
@@ -121,7 +140,12 @@ export default function AppCode() {
           root.folder("public").file(`icon-${sz}.png`, pngBuf);
         }
       } catch {}
-      root.folder("public").file("sw.js", `// Service Worker básico\nconst CACHE='el-chole-v1';\nself.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add('/')));});\nself.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`);
+      root
+        .folder("public")
+        .file(
+          "sw.js",
+          `// Service Worker básico\nconst CACHE='el-chole-v1';\nself.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add('/')));});\nself.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`,
+        );
 
       // README
       root.file("README.md", README_CONTENT);
@@ -189,22 +213,32 @@ export default function AppCode() {
       root.file("GUIA_APK.md", APK_GUIDE);
 
       // Configuración PWABuilder
-      root.file("pwabuilder.json", JSON.stringify({
-        appUrl: "https://pena-el-chole-copy-3a25cef1.base44.app",
-        appName: "Peña El Chole",
-        packageName: "com.penaelchole.app",
-        appVersion: "1.0.0",
-        appVersionCode: 1,
-        themeColor: "#630027",
-        backgroundColor: "#faf8f6",
-        displayMode: "standalone",
-        orientation: "portrait",
-        signInUrl: "",
-        signingConfig: { keyAlias: "el-chole", keyPassword: "", keystoreFile: "", keystorePassword: "" },
-      }, null, 2));
+      root.file(
+        "pwabuilder.json",
+        JSON.stringify(
+          {
+            appUrl: "https://pena-el-chole-copy-3a25cef1.base44.app",
+            appName: "Peña El Chole",
+            packageName: "com.penaelchole.app",
+            appVersion: "1.0.0",
+            appVersionCode: 1,
+            themeColor: "#630027",
+            backgroundColor: "#faf8f6",
+            displayMode: "standalone",
+            orientation: "portrait",
+            signInUrl: "",
+            signingConfig: { keyAlias: "el-chole", keyPassword: "", keystoreFile: "", keystorePassword: "" },
+          },
+          null,
+          2,
+        ),
+      );
 
       // Service worker
-      root.file("public/sw.js", `const CACHE='el-chole-v1';\nself.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add('/')));self.skipWaiting();});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));});\nself.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`);
+      root.file(
+        "public/sw.js",
+        `const CACHE='el-chole-v1';\nself.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add('/')));self.skipWaiting();});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));});\nself.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`,
+      );
 
       const blob = await zip.generateAsync({ type: "blob" });
       downloadBlob(blob, `pena-el-chole-apk_${new Date().toISOString().split("T")[0]}.zip`);
@@ -228,12 +262,26 @@ export default function AppCode() {
           </div>
           <div className="flex-1">
             <h3 className="font-bold text-base">Descargar web completa</h3>
-            <p className="text-white/70 text-xs mt-0.5">Código fuente completo de src/ (pages, components, lib, App.jsx, Layout.jsx), esquemas de todas las entidades y configuración.</p>
+            <p className="text-white/70 text-xs mt-0.5">
+              Código fuente completo de src/ (pages, components, lib, App.jsx, Layout.jsx), esquemas de todas las
+              entidades y configuración.
+            </p>
           </div>
         </div>
-        <button onClick={handleDownloadWeb} disabled={zipping}
-          className="w-full flex items-center justify-center gap-2 bg-white text-[#630027] hover:bg-white/90 disabled:opacity-50 text-sm font-bold py-2.5 rounded-xl transition-colors">
-          {zipping ? <><RefreshCw className="w-4 h-4 animate-spin" /> Generando ZIP...</> : <><Download className="w-4 h-4" /> Descargar .ZIP</>}
+        <button
+          onClick={handleDownloadWeb}
+          disabled={zipping}
+          className="w-full flex items-center justify-center gap-2 bg-white text-[#630027] hover:bg-white/90 disabled:opacity-50 text-sm font-bold py-2.5 rounded-xl transition-colors"
+        >
+          {zipping ? (
+            <>
+              <RefreshCw className="w-4 h-4 animate-spin" /> Generando ZIP...
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" /> Descargar .ZIP
+            </>
+          )}
         </button>
       </div>
 
@@ -245,17 +293,32 @@ export default function AppCode() {
           </div>
           <div className="flex-1">
             <h3 className="font-bold text-base">Exportar a APK</h3>
-            <p className="text-white/70 text-xs mt-0.5">Descarga los archivos necesarios y la guía paso a paso para generar el APK instalable.</p>
+            <p className="text-white/70 text-xs mt-0.5">
+              Descarga los archivos necesarios y la guía paso a paso para generar el APK instalable.
+            </p>
           </div>
         </div>
-        <button onClick={handleDownloadApk} disabled={apkZipping}
-          className="w-full flex items-center justify-center gap-2 bg-white text-emerald-700 hover:bg-white/90 disabled:opacity-50 text-sm font-bold py-2.5 rounded-xl transition-colors">
-          {apkZipping ? <><RefreshCw className="w-4 h-4 animate-spin" /> Generando...</> : <><Download className="w-4 h-4" /> Descargar paquete APK</>}
+        <button
+          onClick={handleDownloadApk}
+          disabled={apkZipping}
+          className="w-full flex items-center justify-center gap-2 bg-white text-emerald-700 hover:bg-white/90 disabled:opacity-50 text-sm font-bold py-2.5 rounded-xl transition-colors"
+        >
+          {apkZipping ? (
+            <>
+              <RefreshCw className="w-4 h-4 animate-spin" /> Generando...
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" /> Descargar paquete APK
+            </>
+          )}
         </button>
         <div className="mt-3 bg-white/10 rounded-xl p-3 space-y-1.5">
           <p className="text-[11px] font-bold text-white/80 uppercase tracking-wider">Pasos rápidos</p>
           <p className="text-[11px] text-white/60">1. Descarga el paquete y descomprímelo</p>
-          <p className="text-[11px] text-white/60">2. Abre <span className="font-mono bg-white/10 px-1 rounded">pwabuilder.com</span> y pega la URL de la app</p>
+          <p className="text-[11px] text-white/60">
+            2. Abre <span className="font-mono bg-white/10 px-1 rounded">pwabuilder.com</span> y pega la URL de la app
+          </p>
           <p className="text-[11px] text-white/60">3. Genera el APK con la configuración incluida</p>
           <p className="text-[11px] text-white/60">4. Instala el APK en tu Android</p>
         </div>
@@ -273,24 +336,38 @@ export default function AppCode() {
       </div>
 
       {/* ═══ Páginas del menú ═══ */}
-      <SectionCard title="Páginas del menú" icon="📋" filename="menuConfig.json"
-        content={menuConfigJson} copied={copied === "menuConfig"}
-        onCopy={() => handleCopy(menuConfigJson, "menuConfig")}>
+      <SectionCard
+        title="Páginas del menú"
+        icon="📋"
+        filename="menuConfig.json"
+        content={menuConfigJson}
+        copied={copied === "menuConfig"}
+        onCopy={() => handleCopy(menuConfigJson, "menuConfig")}
+      >
         <div className="flex flex-wrap gap-1.5">
-          {ALL_PAGES.map(p => (
-            <span key={p.page} className="text-[11px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg flex items-center gap-1">
-              <span>{p.emoji}</span><span>{p.label}</span>
+          {ALL_PAGES.map((p) => (
+            <span
+              key={p.page}
+              className="text-[11px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg flex items-center gap-1"
+            >
+              <span>{p.emoji}</span>
+              <span>{p.label}</span>
             </span>
           ))}
         </div>
       </SectionCard>
 
       {/* ═══ Preferencias UI ═══ */}
-      <SectionCard title="Preferencias UI" icon="⚙️" filename="uiPrefs.json"
-        content={uiPrefsJson} copied={copied === "uiPrefs"}
-        onCopy={() => handleCopy(uiPrefsJson, "uiPrefs")}>
+      <SectionCard
+        title="Preferencias UI"
+        icon="⚙️"
+        filename="uiPrefs.json"
+        content={uiPrefsJson}
+        copied={copied === "uiPrefs"}
+        onCopy={() => handleCopy(uiPrefsJson, "uiPrefs")}
+      >
         <div className="space-y-1">
-          {UI_PREFS.map(p => (
+          {UI_PREFS.map((p) => (
             <div key={p.key} className="flex items-center gap-2 text-xs">
               <span className="font-mono text-gray-500">{p.key}</span>
               <span className="text-gray-300">=</span>
@@ -304,41 +381,43 @@ export default function AppCode() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
         <div className="flex items-center gap-2 mb-3">
           <Code className="w-4 h-4 text-[#630027]" />
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Esquemas de entidades ({ENTITY_NAMES.length})</p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {ENTITY_NAMES.map(name => {
-            const active = expanded === name;
-            return (
-              <button key={name} onClick={() => fetchSchema(name)}
-                className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all text-xs font-semibold ${
-                  active ? "bg-[#630027] text-white border-[#630027]" : "bg-white border-gray-200 text-gray-600 hover:border-[#630027]/40"
-                }`}>
-                {loading[name] ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> :
-                  active ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5 text-gray-300" />}
-                <span className="flex-1 leading-tight">{name}</span>
-              </button>
-            );
-          })}
-        </div>
+
         <AnimatePresence>
           {expanded && schemas[expanded] && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
               <div className="mt-3 border-t border-gray-50 pt-3">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-[11px] text-gray-400">{expanded} — schema</p>
                   <div className="flex gap-1">
-                    <button onClick={() => handleCopy(JSON.stringify(schemas[expanded], null, 2), `schema_${expanded}`)}
-                      className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]">
-                      {copied === `schema_${expanded}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    <button
+                      onClick={() => handleCopy(JSON.stringify(schemas[expanded], null, 2), `schema_${expanded}`)}
+                      className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]"
+                    >
+                      {copied === `schema_${expanded}` ? (
+                        <Check className="w-3.5 h-3.5 text-green-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
                     </button>
-                    <button onClick={() => downloadText(`${expanded}.schema.json`, JSON.stringify(schemas[expanded], null, 2))}
-                      className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]">
+                    <button
+                      onClick={() =>
+                        downloadText(`${expanded}.schema.json`, JSON.stringify(schemas[expanded], null, 2))
+                      }
+                      className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]"
+                    >
                       <Download className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-                <pre className="bg-gray-50 rounded-xl p-3 text-[10px] text-gray-600 overflow-x-auto max-h-60 font-mono">{JSON.stringify(schemas[expanded], null, 2)}</pre>
+                <pre className="bg-gray-50 rounded-xl p-3 text-[10px] text-gray-600 overflow-x-auto max-h-60 font-mono">
+                  {JSON.stringify(schemas[expanded], null, 2)}
+                </pre>
               </div>
             </motion.div>
           )}
@@ -346,11 +425,16 @@ export default function AppCode() {
       </div>
 
       {/* ═══ Configuración BD ═══ */}
-      <SectionCard title="Configuración (AppConfig)" icon="🗃️" filename="appConfig.json"
-        content={appConfigJson} copied={copied === "appConfig"}
-        onCopy={() => handleCopy(appConfigJson, "appConfig")}>
+      <SectionCard
+        title="Configuración (AppConfig)"
+        icon="🗃️"
+        filename="appConfig.json"
+        content={appConfigJson}
+        copied={copied === "appConfig"}
+        onCopy={() => handleCopy(appConfigJson, "appConfig")}
+      >
         <div className="space-y-1 max-h-40 overflow-y-auto">
-          {appConfigs.map(c => (
+          {appConfigs.map((c) => (
             <div key={c.id} className="flex items-center gap-2 text-xs">
               <span className="font-mono text-gray-500 truncate flex-1">{c.clave}</span>
               <span className="text-gray-300 truncate max-w-[120px]">{c.valor}</span>
@@ -385,10 +469,16 @@ function SectionCard({ title, icon, filename, content, copied, onCopy, children 
           <button onClick={onCopy} className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]">
             {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
-          <button onClick={() => downloadText(filename, content)} className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]">
+          <button
+            onClick={() => downloadText(filename, content)}
+            className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]"
+          >
             <Download className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setOpen(!open)} className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]">
+          <button
+            onClick={() => setOpen(!open)}
+            className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#630027]"
+          >
             {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         </div>
@@ -396,8 +486,15 @@ function SectionCard({ title, icon, filename, content, copied, onCopy, children 
       {children}
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-            <pre className="mt-3 bg-gray-50 rounded-xl p-3 text-[10px] text-gray-600 overflow-x-auto max-h-80 font-mono">{content}</pre>
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <pre className="mt-3 bg-gray-50 rounded-xl p-3 text-[10px] text-gray-600 overflow-x-auto max-h-80 font-mono">
+              {content}
+            </pre>
           </motion.div>
         )}
       </AnimatePresence>
@@ -406,14 +503,14 @@ function SectionCard({ title, icon, filename, content, copied, onCopy, children 
 }
 
 const ALL_PAGES_DEFAULT = [
-  { emoji: '🏠', label: 'Inicio', page: 'Inicio' },
-  { emoji: '👥', label: 'Integrantes', page: 'Integrantes' },
-  { emoji: '🍺', label: 'La despensa de Simón', page: 'Cerveza' },
-  { emoji: '📦', label: 'Inventario y compras', page: 'Almacen' },
-  { emoji: '💰', label: 'Finanzas', page: 'Finanzas' },
-  { emoji: '🎪', label: 'Desfile', page: 'Desfile' },
-  { emoji: '💬', label: 'Comunidad', page: 'Comunidad' },
-  { emoji: '🛠️', label: 'Herramientas', page: 'Herramientas' },
+  { emoji: "🏠", label: "Inicio", page: "Inicio" },
+  { emoji: "👥", label: "Integrantes", page: "Integrantes" },
+  { emoji: "🍺", label: "La despensa de Simón", page: "Cerveza" },
+  { emoji: "📦", label: "Inventario y compras", page: "Almacen" },
+  { emoji: "💰", label: "Finanzas", page: "Finanzas" },
+  { emoji: "🎪", label: "Desfile", page: "Desfile" },
+  { emoji: "💬", label: "Comunidad", page: "Comunidad" },
+  { emoji: "🛠️", label: "Herramientas", page: "Herramientas" },
 ];
 
 const README_CONTENT = `# Peña El Chole — Web App
@@ -472,7 +569,7 @@ npm run dev
 
 ## Páginas principales
 
-${ALL_PAGES_DEFAULT.map(p => `- ${p.emoji} **${p.label}** (\`/${p.page}\`)`).join('\n')}
+${ALL_PAGES_DEFAULT.map((p) => `- ${p.emoji} **${p.label}** (\`/${p.page}\`)`).join("\n")}
 `;
 
 const APK_GUIDE = `# Guía para generar el APK de Peña El Chole

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { Building2, Pencil, Check, X, Plus, Trash2 } from "lucide-react";
-import { useAuth } from "@/components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 const CAMPOS = [
   { clave: "pena_nombre_oficial", label: "Nombre oficial de la asociación" },

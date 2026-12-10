@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, HelpCircle, Home, Users, CalendarDays,
   ScrollText, Lightbulb, StickyNote, Bell, MessageSquare, BarChart2,
   User, Settings, Shield, Briefcase } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { ALL_PAGES, EXTRA_HELP_PAGES, getSavedMenuOrder } from "../lib/menuConfig";
 
 const ICON_MAP = {

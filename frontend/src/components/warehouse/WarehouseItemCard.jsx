@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { api } from "@/api/client";
 import { Plus, Minus, Trash2, Package, ShoppingCart, AlertTriangle, Wrench } from "lucide-react";
 import { getEstadoMantenimiento } from "./MaintenancePanel";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 
 export default function WarehouseItemCard({ item, onUpdate, onDelete, onAbrirDetalle, onCrearCompra }) {
   const { sesion } = useAuth();

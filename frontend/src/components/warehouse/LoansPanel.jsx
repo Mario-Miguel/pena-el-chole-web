@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import ConfirmDialog from "../ConfirmDialog";
 import { Selector } from "@/shared/ui";
 

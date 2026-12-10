@@ -1,7 +1,7 @@
 import { withBackend } from "@/components/shared/UnderConstruction";
 import React, { useState, useEffect, useCallback } from "react";
 import { api } from "@/api/client";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { Plus, Trash2, Save, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

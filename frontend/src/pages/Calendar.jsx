@@ -4,7 +4,7 @@ import { api } from "@/api/client";
 import { Plus } from "lucide-react";
 import HelpIcon from "../components/layout/HelpIcon";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "../components/auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import { format } from "date-fns";
 import CalendarGrid from "../components/calendar/CalendarGrid";
 import DayDrawer from "../components/calendar/DayDrawer";

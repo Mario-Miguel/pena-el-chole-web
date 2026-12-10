@@ -85,7 +85,7 @@ class LotteryBookControllerTest {
     }
 
     private String token(String memberId, String cargo) {
-        return tokenService.createToken(new UserSession(memberId, "Alguien", cargo, null, false));
+        return tokenService.createToken(new UserSession(memberId, "Alguien", cargo, null, false, null));
     }
 
     private String managerToken() {

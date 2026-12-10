@@ -4,7 +4,7 @@ import { api } from "@/api/client";
 import { Plus, Trash2, Users, UserPlus, UserMinus, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "@/app/auth/AuthContext";
 import ConfirmDialog from "../ConfirmDialog";
 import { Selector } from "@/shared/ui";
 
