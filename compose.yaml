@@ -40,6 +40,7 @@ services:
       GOOGLE_SHEETS_SPREADSHEET_ID: ${GOOGLE_SHEETS_SPREADSHEET_ID:-}
       GOOGLE_SHEETS_TEMPLATE_ID: ${GOOGLE_SHEETS_TEMPLATE_ID:-}
       GOOGLE_SHEETS_CREDENTIALS_FILE: /run/secrets/google_credentials
+      GOOGLE_AUTH_CLIENT_ID: ${GOOGLE_AUTH_CLIENT_ID:-}
     secrets:
       - google_credentials
     depends_on:
